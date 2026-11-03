@@ -1,4 +1,11 @@
-# BTL AI — nhận diện thành viên và điều khiển động cơ bằng cử chỉ
+# BTL AI — Face Anti-Spoofing
+
+**Phạm vi phần việc hiện tại của người thực hiện: Face Anti-Spoofing.** Bàn giao
+passive PAD, thử thách ngẫu nhiên và kết quả theo từng khuôn mặt/track:
+`LIVE / SPOOF / UNCERTAIN`, score, lý do và thời hạn bằng chứng. Xem
+[phạm vi, API và bằng chứng bàn giao](docs/face_anti_spoofing.md).
+Phần cấp quyền điều khiển, cử chỉ và phần cứng thuộc khối tích hợp của hệ thống
+chung; không phải tiêu chí nghiệm thu phần việc hiện tại.
 
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
@@ -13,7 +20,7 @@ replay trước đó. Đối chứng người thật 90 giây đã thử lại v
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
-Giai đoạn 3 đã lưu checkpoint `f3e5be3`. Bước 4 đã triển khai quyền tạm theo từng
+Giai đoạn 3 đã lưu checkpoint `f3e5be3`. Trong kho mã chung, bước 4 đã có quyền tạm theo từng
 track/epoch/member và **307/307 test đạt**; sẵn sàng kiểm thử webcam, chưa nghiệm thu
 manual. Xem [báo cáo bước 4](docs/stage4_report.md) và
 [log test](docs/evidence/stage4-tests.txt).
@@ -21,7 +28,8 @@ Chế độ `liveness` bước 3 vẫn vàng/cam, LOCKED khi LIVE; chế độ `
 thể chuyển VERIFIED/ARMED theo policy. Mọi command vẫn DENY, 0 lệnh; chưa có cử
 chỉ/SPI và giao thức giữ `NOT_CONFIGURED`.
 
-Hướng dẫn hiện tại: [bước 4](docs/stage4.md). Bằng chứng đã chốt:
+Hướng dẫn phần việc hiện tại: [Face Anti-Spoofing](docs/face_anti_spoofing.md).
+Tài liệu tích hợp quyền tạm có sẵn ở [bước 4](docs/stage4.md). Bằng chứng đã chốt:
 [bước 3](docs/stage3.md), [báo cáo bước 3](docs/stage3_report.md).
 Đăng ký và nhận diện đã chạy: [hướng dẫn bước 2](docs/stage2.md),
 [báo cáo bước 2](docs/stage2_report.md).
@@ -149,22 +157,22 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: nghiệm thu webcam bước 4; test tự động đã đạt.** Dùng lại
-template, chỉ member đứng trước webcam và làm prompt ngẫu nhiên:
+**Face Anti-Spoofing dùng chế độ `liveness`.** Để tái lập demo người thật, dùng
+lại template hiện có và làm theo prompt ngẫu nhiên:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" auth --case live --seconds 90
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 90
 ```
 
-Quan sát VERIFIED rồi ARMED xanh; ra khỏi khung phải LOCKED, quay lại cần challenge
-mới. Chưa cần outsider cho lần thử đầu. Không thêm `--capture-private`: tùy chọn
-đó chỉ dùng ở chế độ `liveness` bước 3, `auth` không lưu ảnh mới. Chưa có kết quả
-manual bước 4; xem [hướng dẫn và audit](docs/stage4.md). Summary cuối phiên LOCKED
-do cleanup, dùng `authorization.ever_armed`, `authorization.observations.ARMED`
-và `safe_stop_requests` để kiểm tra lịch sử quyền. SAFE_STOP chỉ là yêu cầu logic,
-chưa có byte hoặc tín hiệu phần cứng. Điểm yếu replay/screen_photo hoãn vẫn giữ.
+Đọc riêng `passive_pad_observations`, `challenge_observations` và kết quả
+`liveness_observations`. LIVE tổng hợp yêu cầu cả PAD và challenge hợp lệ;
+`LOCKED/DENY` trong demo là trạng thái của phần điều khiển, không phải nhãn PAD.
+Lần chạy bình thường không lưu ảnh; `--capture-private` chỉ bật khi chủ động cần
+ảnh chẩn đoán cục bộ. Việc tiếp theo trong phạm vi này là đánh giá thêm phiên độc
+lập và hoàn thiện bàn giao đầu vào/đầu ra, báo cáo bằng chứng, các lỗi đã biết.
+Ca screen_photo màn hình khác được hoãn theo thiết bị hiện có.
 
-Mô phỏng policy trên sáu log bước 3 có ba VERIFIED/266 ARMED/ba yêu cầu dừng logic
+Tham khảo cho đội tích hợp: mô phỏng policy trên sáu log bước 3 có ba VERIFIED/266 ARMED/ba yêu cầu dừng logic
 ở log người thật thành công; năm log còn lại không ARMED. Đây chỉ là
 [kiểm tra logic từ metadata](docs/evidence/stage4-policy-replay.json): không chạy
 lại camera/model/challenge, dùng thời gian giả lập không thêm độ trễ suy luận,
@@ -421,12 +429,10 @@ docs/             Đề gốc, kiến trúc, test, tiến độ và kết quả
 scripts/          Lệnh khởi động và kiểm thử
 ```
 
-Hiện tại: nghiệm thu webcam quyền tạm Giai đoạn 4 sau 307 test đạt;
-giữ các giới hạn PAD và phạm vi một member/một outsider. Các bước tiếp theo là
-tay/pose/cử chỉ của đúng người → MockTransport →
-Jetson/SPI → STM32/động cơ. Mỗi bước phải có kiểm thử, log, lỗi đã biết và commit
-trước bước kế; phạm vi hai người hiện tại không thay thế ca ba người còn thiếu.
-Chi tiết: [kiến trúc](docs/architecture.md).
+Phần việc cá nhân hiện tại là Face Anti-Spoofing: hoàn thiện kiểm thử và bàn giao
+PAD/challenge cùng kết quả theo track, giữ các giới hạn đã quan sát. Lộ trình
+quyền điều khiển → tay/pose/cử chỉ → MockTransport → Jetson/SPI → STM32/động cơ
+thuộc hệ thống chung và đội tích hợp. Chi tiết: [kiến trúc](docs/architecture.md).
 
 Chưa có bộ cử chỉ, byte, pin SPI hoặc PWM chính thức; không suy đoán các giá trị
 đó. `logs/`, `outputs/`, dữ liệu khuôn mặt và model private được bỏ khỏi Git.

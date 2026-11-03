@@ -4,9 +4,16 @@ Cập nhật ngày **04/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
+**Phạm vi được người dùng xác nhận: chỉ phần Face Anti-Spoofing.** Ưu tiên
+passive PAD, challenge ngẫu nhiên, kết quả LIVE/SPOOF/UNCERTAIN theo track và bằng
+chứng thử nghiệm; xem [tài liệu bàn giao](face_anti_spoofing.md). Các mốc quyền,
+cử chỉ, SPI và động cơ trong lộ trình chung không là điều kiện nghiệm thu phần
+việc cá nhân hiện tại.
+
 **Đã lưu checkpoint Giai đoạn 3 `f3e5be3`; Giai đoạn 4 đã triển khai quyền tạm
-theo track/epoch/member và đạt 307/307 test. Sẵn sàng nghiệm thu webcam;
-chưa có phiên manual bước 4.**
+theo track/epoch/member và đạt 307/307 test trong kho mã chung. Phần này thuộc
+tích hợp; chưa có phiên manual bước 4 và không yêu cầu người dùng thực hiện trong
+phạm vi Face Anti-Spoofing hiện tại.**
 
 **Giai đoạn 2 được chấp nhận trong phạm vi hai người hiện có: một member và một
 outsider. Checkpoint `e668c21` đã lưu; Giai đoạn 3 đã có hai phiên người thật:
@@ -139,19 +146,25 @@ embedding từ chối outsider vì track 2 không có score; phiên outsider ri�
 
 Ban đầu các lần chạy của trợ lý không mở được camera. Người dùng đã chạy thành công từ terminal Ubuntu: baseline **30.062 FPS**, **640×480**, V4L2; đã hiển thị hình, đóng/mở lại camera. Phiên `20261103T003853-4a469802` hoàn thành **60.010386 giây, 1786 frame, 29.762 FPS**, không lỗi và camera đóng sạch. Đã có test, log, lỗi đã biết và checkpoint Giai đoạn 0; đủ điều kiện bắt đầu Giai đoạn 1.
 
+Bảng dưới giữ lộ trình của hệ thống chung. Phần việc cá nhân đang tập trung ở
+Face Anti-Spoofing; các bước từ quyền điều khiển trở đi thuộc đội tích hợp.
+
 | Giai đoạn | Trạng thái | Điều kiện còn thiếu để đóng giai đoạn |
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
 | 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; checkpoint e668c21 | Tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
 | 3 — Liveness/PAD | Đối chứng thử lại có ba PASSED/269 LIVE; ảnh điện thoại/in và một replay có PAD SPOOF. Ca 104 passive LIVE cũ vẫn mở; mọi phiên LOCKED | Chốt checkpoint phạm vi hiện có; screen_photo màn hình khác hoãn vì chỉ có laptop/điện thoại; đánh giá nhiều phiên còn thiếu |
-| 4 — Quyền theo track | AuthorizationPolicy ngoài FacePipeline, 307/307 test đạt; mô phỏng metadata đã chạy | Chưa thử webcam: member → VERIFIED/ARMED → rời khung LOCKED → trở lại challenge mới; kiểm audit |
+| 4 — Quyền theo track, ngoài phạm vi cá nhân | Mã có sẵn, 307/307 test toàn repo; mô phỏng metadata đã chạy | Nghiệm thu tích hợp riêng khi cần; không chặn bàn giao Face Anti-Spoofing |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
 | 6 — Byte mô phỏng | Chưa bắt đầu | Giai đoạn 5 đạt, mapper và MockTransport; mapping chính thức để kiểm chứng byte |
 | 7 — RTSP/Jetson/SPI | Chưa bắt đầu | Toàn bộ luồng laptop có bằng chứng, tài liệu giao thức và phần cứng thật |
 | 8 — STM32/động cơ | Chưa bắt đầu | Giai đoạn 7 đạt, yêu cầu nhúng và kiểm thử động cơ thật |
 
 ## Đầu vào cần bổ sung
+
+Các đầu vào giao thức/phần cứng dưới đây dành cho hệ thống chung, không chặn
+đánh giá và bàn giao module Face Anti-Spoofing hiện tại.
 
 - Bộ cử chỉ và chức năng động cơ do giảng viên quy định.
 - Chuỗi byte chính xác, độ dài/thứ tự byte, gói STOP và timeout.
@@ -210,17 +223,17 @@ liên tục mới cùng capture/offline và hai đối chứng người thật n
 Giai đoạn 3 đã chốt `f3e5be3`, bộ test bước 4 đã đạt 307/307. Mô phỏng tái dựng
 detections từ metadata track hiện tại (kiểm đủ số detection), dùng now bằng
 timestamp nguồn nên không thêm latency suy luận; chưa chứng minh runtime webcam.
-Lần thử webcam đầu
-chỉ cần member làm prompt, quan sát xanh VERIFIED/ARMED rồi rời/quay lại khung:
+Lệnh tái lập phần Face Anti-Spoofing hiện tại: chỉ member trước webcam, làm các
+prompt ngẫu nhiên và đối chiếu PAD với kết quả liveness tổng hợp:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" auth --case live --seconds 90
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 90
 ```
 
-Chế độ auth không nhận `--capture-private` hoặc lưu ảnh mới. Quyền chỉ tạm thời
-theo policy; mọi command DENY, 0 lệnh, safe stop chỉ là yêu cầu logic. Cuối phiên
-cleanup đưa summary về LOCKED; xem ever_armed/ARMED observations và safe_stop_requests
-để audit. Giai đoạn 3 liveness riêng vẫn vàng/cam LOCKED; giữ nguyên bằng chứng cũ.
+Chế độ liveness không lưu ảnh mặc định; chỉ thêm `--capture-private` khi chủ động
+cần chẩn đoán ảnh riêng tư. Đọc passive_pad_observations, challenge_observations,
+liveness_observations và lý do; LOCKED/DENY là phần điều khiển của demo. Ưu tiên
+tiếp theo là đánh giá phiên độc lập và bàn giao API/kết quả cho đội tích hợp.
 Điểm yếu replay còn mở; screen_photo màn hình khác hoãn theo thiết bị hiện có.
 Không báo các ca ba người, hai outsiders, PAD hoặc thống kê
 nhiều phiên đã đạt khi chưa thử.
