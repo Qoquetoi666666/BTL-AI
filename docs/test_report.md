@@ -1,8 +1,8 @@
 # Kết quả bước 0 — 03/11/2026
 
-**49/49 kiểm thử tự động đạt; baseline và hình webcam đã kiểm chứng, còn chờ phiên đủ 60 giây.** Không có số
+**Giai đoạn 0 đã nghiệm thu: 49/49 test tự động đạt, baseline và preview 60 giây đã kiểm chứng.** Không có số
 liệu nhận diện mặt, PAD, cử chỉ, SPI hoặc bằng chứng đạt mốc điểm. Chưa sang bước 1
-theo điều kiện chặn tại mục 13 của [AGENTS.md](../AGENTS.md).
+trước checkpoint nghiệm thu bước 0 theo mục 13 của [AGENTS.md](../AGENTS.md). Sau checkpoint này có thể bắt đầu bước 1.
 
 ## Môi trường thực chạy
 
@@ -72,7 +72,7 @@ nằm ở `status`, `errors`, `frames_read` của chính phiên đo.
 |---|---|
 | W00 — doctor/kiểm tra môi trường | Đã chạy kiểm tra môi trường và chẩn đoán thiết bị |
 | W01 — mở preview và thấy hình | Đạt: ảnh màn hình người dùng gửi có hình, 640×480, khoảng 29 FPS |
-| W02 — hình cập nhật liên tục 60 giây | Chưa đủ: các phiên đã dừng ở 47.747 và 33.296 giây |
+| W02 — hình cập nhật liên tục 60 giây | Đạt: completed, 1786 frame / 60.010386 giây, 29.762 FPS, 640×480, không lỗi |
 | W03 — baseline FPS/độ phân giải từ frame | Đạt trong phiên terminal Ubuntu: 30.062 FPS, 640×480, 301 frame |
 | W04 — thoát rồi mở lại camera thật | Đã đóng/mở lại thành công và dừng từ UI; log không phân biệt Q/ESC với nút đóng |
 | W05 — camera ID không tồn tại | Đạt: thực chạy CLI với ID 999, exit 1 có kiểm soát |
@@ -106,10 +106,11 @@ font chuyển sang `/usr/share/fonts/truetype/dejavu`, platform `xcb`. Unit test
 font thiếu/rỗng, font tùy chọn, thứ tự import, child probe, không ép platform khi
 plugin thiếu. Còn chờ chạy GUI thực sau sửa để xác nhận cảnh báo đã hết.
 
-## Việc cần làm để mở cổng bước 1
+## Nghiệm thu và mở cổng bước 1
 
-Chạy `bash scripts/run.sh preview --seconds 60` tại terminal desktop laptop,
-quan sát hình cập nhật, sau khi kết thúc mở lại rồi thử Q/ESC. Baseline W03 đã có.
-Đối chiếu W01–W05 của [kế hoạch](test_plan.md), ghi lỗi và đường dẫn log thực vào
-báo cáo này, rồi lưu checkpoint Git. Khi webcam đạt mới triển khai phát hiện
-nhiều khuôn mặt và tracking. Các tài liệu giao thức còn thiếu không cản thử webcam.
+Phiên `20261103T003853-4a469802` đã hoàn thành preview 60 giây: 1786 frame,
+29.762 FPS, 640×480, không lỗi, `camera_after_close.is_open=false`.
+Bằng chứng: [log 60 giây](evidence/stage0-preview-60s.json) và ảnh terminal người dùng gửi.
+W01–W05 đã có kiểm chứng như bảng trên; W06 chưa thử ngắt thiết bị thật, W07 có
+đường benchmark headless. Lưu checkpoint và bắt đầu phát hiện nhiều mặt/tracking.
+Chưa có kết quả nhận diện AI hoặc tuyên bố đạt điểm số.

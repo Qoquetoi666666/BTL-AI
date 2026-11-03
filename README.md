@@ -1,13 +1,13 @@
 # BTL AI — nhận diện thành viên và điều khiển động cơ bằng cử chỉ
 
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
-**Hiện tại: bước 0 — khung chương trình và webcam.** Chưa có nhận diện mặt,
+**Bước 0 — khung chương trình và webcam đã nghiệm thu.** Chưa có nhận diện mặt,
 liveness, cử chỉ hay SPI. Giao diện luôn `LOCKED / DENY`; giao thức thầy để
 `NOT_CONFIGURED`. Không có lệnh động cơ.
 
 Phần mềm đã có kiểm thử tự động; benchmark từ terminal Ubuntu đã đọc được webcam
-**640×480, 30.062 FPS**. Preview đã hiện hình và đóng/mở lại được; còn kiểm tra chạy đủ 60 giây và
-nghiệm thu theo [kế hoạch kiểm thử](docs/test_plan.md) trước khi chuyển bước 1.
+**640×480, 30.062 FPS**. Preview đã hoàn thành 60 giây, **29.762 FPS**, camera đóng sạch.
+Đã đủ điều kiện triển khai bước 1 theo [kế hoạch kiểm thử](docs/test_plan.md).
 Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progress.md).
 
 ## Cài đặt

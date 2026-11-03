@@ -4,16 +4,16 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
-**Giai đoạn 0: phần mềm, baseline và hiển thị webcam đã kiểm chứng; còn chờ phiên chạy đủ 60 giây. Chưa chuyển sang Giai đoạn 1.**
+**Giai đoạn 0 đã nghiệm thu. Bước kế tiếp: Giai đoạn 1 — phát hiện nhiều mặt và tracking.**
 
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
-Ban đầu các lần chạy của trợ lý không mở được camera. Người dùng đã chạy thành công từ terminal Ubuntu: baseline **30.062 FPS**, **640×480**, V4L2. Preview sau đó đã hiển thị ảnh (ảnh màn hình do người dùng gửi); log xác nhận hai phiên 47.747 giây (Ctrl+C) và 33.296 giây (dừng từ UI), camera đều đóng sạch và mở lại được. Chưa có phiên preview chạy đủ 60 giây.
+Ban đầu các lần chạy của trợ lý không mở được camera. Người dùng đã chạy thành công từ terminal Ubuntu: baseline **30.062 FPS**, **640×480**, V4L2; đã hiển thị hình, đóng/mở lại camera. Phiên `20261103T003853-4a469802` hoàn thành **60.010386 giây, 1786 frame, 29.762 FPS**, không lỗi và camera đóng sạch. Đã có test, log, lỗi đã biết và checkpoint Giai đoạn 0; đủ điều kiện bắt đầu Giai đoạn 1.
 
 | Giai đoạn | Trạng thái | Điều kiện còn thiếu để đóng giai đoạn |
 |---|---|---|
-| 0 — Môi trường/webcam | Phần mềm, baseline và preview đã chạy | W02: một phiên preview đủ 60 giây |
-| 1 — Nhiều mặt/tracking | Chưa bắt đầu | Giai đoạn 0 đạt; sau đó chọn backend và quay thử nhiều mặt |
+| 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
+| 1 — Nhiều mặt/tracking | Sắp triển khai | Chọn backend, kiểm thử và quay thử nhiều mặt |
 | 2 — Member/UNKNOWN | Chưa bắt đầu | Giai đoạn 1 đạt, dữ liệu/template `member_001`, test hai outsiders ở phiên độc lập |
 | 3 — Liveness/PAD | Chưa bắt đầu | Giai đoạn 2 đạt, challenge và dữ liệu người thật/giả mạo thực tế |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
@@ -42,8 +42,8 @@ Kết quả chi tiết, baseline thật và lệnh tái lập nằm trong [test_
 | Test tự động Giai đoạn 0 | 49/49 đạt; camera/GUI giả, không bật webcam | [Log test](evidence/stage0-tests.txt) |
 | Kiểm thử lỗi không mở được camera | Đã chạy: dừng có kiểm soát, LOCKED/DENY, FPS null | [Log các lần thử](evidence/stage0-camera-attempts.json) |
 | Webcam thật và baseline | Đạt W03 từ terminal Ubuntu; 30.062 FPS, 640×480 | [Báo cáo baseline](evidence/stage0-webcam-baseline.json) |
-| Preview và thoát/mở lại | Hình đã hiển thị, đã đóng và mở lại; còn phiên 60 giây | [Log preview](evidence/stage0-preview-and-negative.json) |
+| Preview và thoát/mở lại | Đạt: hiển thị hình, đóng/mở lại và phiên đủ 60 giây | [Log 60 giây](evidence/stage0-preview-60s.json) |
 | Camera ID không tồn tại | ID 999: exit 1 có kiểm soát, DENY, 0 frame và 0 lệnh | Cùng log preview/negative |
 | Nhận diện, PAD, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
-Bước tiếp theo là chạy webcam thật theo README và hoàn thành W01–W05. Chỉ sau khi cổng Giai đoạn 0 đạt mới triển khai phát hiện nhiều khuôn mặt và tracking.
+Bước tiếp theo là triển khai phát hiện nhiều khuôn mặt và tracking. Không sang đăng ký thành viên trước khi bước nhiều mặt có kiểm thử và bằng chứng thực tế.
