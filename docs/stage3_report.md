@@ -9,8 +9,10 @@ dùng xác nhận hiển thị SPOOF. Sáu phiên replay chưa có LIVE tổng h
 nhưng có 104 passive LIVE và challenge chưa hoàn tất trước khi hết phiên.
 Phiên replay mới được người thử xác nhận đang phát đã có 985 PAD SPOOF và 60
 ảnh chạy lại offline cùng kết quả; chưa thay thế hạn chế của các phiên trước.
-Chưa nghiệm thu chống giả mạo đầy đủ: còn ảnh màn hình và đánh giá replay
-đủ điều kiện/thời gian trên nhiều phiên độc lập.**
+Đối chứng người thật 90 giây đầu không hoàn tất do chất lượng/context; phiên
+thử lại có ba challenge PASSED, 269 LIVE tổng hợp. Checkpoint hiện tại 265 test
+đạt. Chưa nghiệm thu chống giả mạo đầy đủ: screen_photo màn hình khác hoãn vì chỉ
+có laptop/điện thoại, đánh giá nhiều phiên và điểm yếu replay còn mở.**
 Bước 2 được chấp nhận với một member và một outsider, checkpoint `e668c21`;
 outsider thứ hai và ca ba người vẫn hoãn theo điều kiện hiện có.
 
@@ -37,7 +39,7 @@ outsider thứ hai và ca ba người vẫn hoãn theo điều kiện hiện có
   mới thử lại. Cooldown của cùng track/epoch vẫn tồn tại khi một frame UNKNOWN
   hoặc PAD/chất lượng không đạt; đổi epoch không kế thừa bằng chứng.
 - CLI `liveness`, nhãn `--case`, overlay prompt đổi chiều theo ảnh preview lật
-  gương. Hướng dẫn MOVE BACK/MORE LIGHT giúp chỉnh khoảng cách/ánh sáng.
+  gương. Hướng dẫn LUI RA XA/TANG ANH SANG DEU giúp chỉnh khoảng cách/ánh sáng.
   Audit có PAD score, trạng thái challenge, track/epoch và thời hạn.
 
 Liveness LIVE là kết quả hai lớp kiểm tra, **chưa phải VERIFIED/ARMED hoặc quyền
@@ -61,6 +63,8 @@ vẫn LOCKED/DENY, không màu xanh, 0 lệnh động cơ, giao thức NOT_CONFI
 | Ảnh in không đeo kính | 1014 frame / 60.040312 giây, 16.889 FPS; 450 match member/PAD scores: 449 SPOOF, một UNCERTAIN; không LIVE, không lỗi và camera đóng sạch | [Phiên ảnh in](evidence/stage3-printed-photo.json) |
 | Capture nhãn replay_video, thực tế video dừng | 1494 frame / 90.016453 giây, 16.597 FPS; hai PAD SPOOF, một PNG lưu/đánh giá lại SPOOF. Người dùng xác nhận video dừng/ảnh tĩnh và mặt thật trong lúc thử; chưa tính F10 | [Capture riêng tư](evidence/stage3-replay-private-capture.json) |
 | Replay được người thử xác nhận đang phát | 1462 frame / 90.046834 giây, 16.236 FPS; 985 PAD SPOOF, không LIVE, 60 PNG offline đều SPOOF và score khớp. Chỉ là kết quả phiên này; phần mặt dưới ở mẫu đầu được chú thích | [Replay xác nhận](evidence/stage3-replay-confirmed.json) |
+| Đối chứng người thật 90 giây và retry | Phiên đầu 898 frame, 9.975 FPS: 701 passive LIVE/7 UNCERTAIN/0 SPOOF, không LIVE tổng hợp do chất lượng/context. Retry 900 frame, 9.989 FPS: 852 passive LIVE, ba challenge PASSED/269 LIVE tổng hợp; không lỗi, đóng sạch, DENY | [Hai đối chứng](evidence/stage3-live-control.json) |
+| Hồi quy hướng dẫn và báo cáo | 265 test đạt; thêm phản hồi giữ tư thế/chuyển bước, tách PAD LIVE/SPOOF/UNCERTAIN/NOT_SCORED khỏi kết quả challenge/liveness. Không thay model, ngưỡng, timing hoặc policy | [Log guidance](evidence/stage3-guidance-tests.txt) |
 | Tách PAD/challenge và hủy bằng chứng | Không chấp nhận chỉ một lớp; UNKNOWN, epoch mới, mất chất lượng, lỗi model và hết hạn không giữ LIVE cũ; cooldown không bị bỏ qua bởi frame nghi ngờ | [Coordinator tests](../tests/integration/test_liveness_pipeline.py) |
 | LIVE trong session và nhãn tấn công do người thử nhập | Vẫn log LOCKED/DENY, 0 lệnh; nhãn case không ép kết quả model thành đáp án mong muốn | [Session tests](../tests/integration/test_faces_session.py) |
 
@@ -251,6 +255,29 @@ khác và session dừng theo người dùng vẫn giải phóng camera, không 
 [Log hồi quy](evidence/stage3-window-close-tests.txt). Chưa chạy lại thao tác X
 bằng tay sau sửa; giữ nguyên trạng thái FAILED của dữ liệu gốc.
 
+## Đối chứng người thật cùng cấu hình — giữ cả phiên chưa hoàn tất
+
+Phiên `20261103T190252-6b211773` có 818 quan sát member, 708 PAD score gồm 701
+LIVE, 7 UNCERTAIN, không SPOOF; toàn bộ liveness tổng hợp UNCERTAIN. Có 110 quan
+sát thiếu context; 26 challenge gồm 18 hủy do context, 6 do chất lượng, một do
+PAD nghi ngờ và một dang dở, không FAILED/timeout. Attempt 22 đạt 6/7 tại giây
+70.838 nhưng frame 735 tại giây 72.639 có confidence 0.899108946 < 0.9, hủy trước
+CENTER cuối. Đây là mất điều kiện đầu vào, không phải PAD kết luận người thật
+SPOOF hay bằng chứng người vận hành làm sai động tác. 60 ảnh capture kết thúc
+ở khoảng giây 39.771, không chứa đoạn gần hoàn tất đó.
+
+Retry `20261103T190646-2c11fb38` hoàn thành 900 frame / 90.101314 giây, 9.989 FPS.
+852 quan sát member/PAD đều passive LIVE (0.902675–0.999774), năm challenge có
+ba lần hoàn tất, 269 quan sát LIVE tổng hợp; vẫn ghi cả mất chất lượng, hết hạn
+và cooldown. Hai phiên không lỗi, camera đóng sạch, 0 lệnh và mọi sự kiện DENY.
+Giữ nguyên model/ngưỡng/timing/30 template; không giảm ngưỡng để tạo pass.
+[Bằng chứng](evidence/stage3-live-control.json).
+
+Các lần hoàn tất và ảnh trong cùng phiên có tương quan, không phải thống kê
+độc lập. Liveness LIVE chưa cấp quyền; Giai đoạn 4 chưa triển khai. UI đã làm rõ
+giữ tư thế/chuyển bước bằng tiếng Việt không dấu, báo cáo tách passive PAD khỏi
+combined liveness và ghi NOT_SCORED/lý do khi chưa suy luận PAD.
+
 ## Giới hạn và phép thử tiếp theo
 
 Ngưỡng nhận diện, PAD, ngữ cảnh crop và tư thế là tham số ban đầu. Mặt quá gần
@@ -275,15 +302,16 @@ model khác trên đúng các pixel của phiên replay cũ.
 định tắt, để thu một tập khung hình replay trong vùng riêng tư và đối chiếu PAD
 offline. Chỉ chụp khi frame có PAD score, không chọn theo score LIVE/SPOOF hay
 nhãn đáp án; tối đa 60 PNG, cách nhau ít nhất 500 ms. Không thêm ảnh vào gallery,
-không huấn luyện và không phát lệnh. Bộ kiểm thử hiện tại đạt **259 test**, gồm
+không huấn luyện và không phát lệnh. Checkpoint capture có **259 test**, gồm
 PNG giữ nguyên pixel, đánh giá lại PAD thật trên ảnh mẫu công khai, mặc định không
 lưu ảnh và xử lý lỗi ghi/đóng file an toàn. Xem [log](evidence/stage3-capture-tests.txt).
-Đã có hai phiên capture thực: phiên tạm dừng/lẫn mặt thật lưu một PNG, phiên
-replay được xác nhận đang chạy lưu 60 PNG; cả hai đã đánh giá offline. Bước tiếp
-theo là đối chứng người thật bằng `liveness --case live --seconds 90
---capture-private` theo [hướng dẫn](stage3.md), cất điện thoại và làm prompt ngẫu
-nhiên. Giữ model/ngưỡng để so sánh; không ép kết quả LIVE hoặc SPOOF.
+Checkpoint mới nhất **265 test đạt**, [log guidance](evidence/stage3-guidance-tests.txt).
+Đã có capture tạm dừng/lẫn mặt thật, replay được xác nhận đang chạy và hai đối
+chứng người thật; giữ mọi phiên, cả phiên không hoàn tất. Các lệnh trong
+[hướng dẫn](stage3.md) dùng để tái lập/bổ sung phiên độc lập. Đang chốt bằng chứng
+Giai đoạn 3; không đánh dấu máy trạng thái quyền Giai đoạn 4 đã triển khai.
 Ghi PNG có thể giảm FPS nên phiên chẩn đoán không thay baseline bình thường.
 
-Bổ sung ảnh màn hình và các phiên replay độc lập; mọi lần LIVE trong
+Screen_photo trên màn hình khác được hoãn vì người dùng chỉ có laptop và điện
+thoại, không đánh dấu pass. Tiếp tục bổ sung các phiên độc lập; mọi lần LIVE trong
 ca tấn công cần được ghi nhận. Nhãn `--case` không làm thay đổi kết quả model.

@@ -252,7 +252,7 @@ class OverlayUITest(unittest.TestCase):
         image = np.zeros((480, 640, 3), np.uint8)
         analysis = FaceAnalysis((face,), (track,), (identity,), stage=3, liveness=(active,))
         ui.show(Frame(0, 1000, image), 20, analysis)
-        self.assertTrue(any("NOSE TOWARD RIGHT IN PREVIEW" in call.args[1]
+        self.assertTrue(any("QUAY MAT SANG PHAI TREN HINH" in call.args[1]
                             for call in self.cv2.putText.call_args_list))
         live = TrackLiveness(1, 0, "LIVE", "LIVE", .99, "PASSED", "",
                               "PAD_AND_CHALLENGE_PASSED", 7, 7, 11000)
@@ -263,6 +263,71 @@ class OverlayUITest(unittest.TestCase):
         self.assertTrue(any("Liveness LIVE | LOCKED" in args[1] for args in calls))
         self.assertTrue(all(args[5] != (0, 255, 0) for args in calls))
         self.assertEqual(self.cv2.rectangle.call_args.args[3], (0, 215, 255))
+
+    def test_vietnamese_prompt_directions_follow_raw_and_mirrored_images(self):
+        for mirror, prompt, instruction in (
+            (False, "LEFT", "QUAY MAT SANG TRAI TREN HINH"),
+            (False, "RIGHT", "QUAY MAT SANG PHAI TREN HINH"),
+            (True, "LEFT", "QUAY MAT SANG PHAI TREN HINH"),
+            (True, "RIGHT", "QUAY MAT SANG TRAI TREN HINH"),
+            (False, "CENTER", "NHIN THANG"),
+            (True, "CENTER", "NHIN THANG"),
+        ):
+            with self.subTest(mirror=mirror, prompt=prompt):
+                self.cv2.putText.reset_mock()
+                ui = OverlayUI("Liveness", mirror)
+                self.addCleanup(ui.close)
+                active = TrackLiveness(3, 0, passive_status="LIVE", live_score=.99,
+                                       challenge_status="ACTIVE", prompt=prompt, reason="WAITING_FOR_POSE",
+                                       step_index=1, total_steps=7)
+                image = np.zeros((480, 640, 3), np.uint8)
+                ui.show(Frame(0, 1000, image), 20, FaceAnalysis((), (), stage=3, liveness=(active,)))
+                calls = [call.args for call in self.cv2.putText.call_args_list]
+                self.assertTrue(any(f"ID 3 | Buoc 2/7 | {instruction}" == args[1] for args in calls))
+                self.assertTrue(any("QUAY DAU NHE; KHONG DICH CA NGUOI" in args[1] for args in calls))
+                self.assertTrue(all(args[1].isascii() for args in calls))
+                self.assertTrue(np.all(image == 0))
+
+    def test_holding_and_new_target_feedback_are_distinct_and_stay_locked(self):
+        ui = OverlayUI("Liveness", True)
+        self.addCleanup(ui.close)
+        for reason, feedback, excluded in (
+            ("HOLDING_POSE", "DA DUNG HUONG - GIU YEN", "SANG BUOC MOI"),
+            ("STEP_COMPLETED", "SANG BUOC MOI", "DA DUNG HUONG - GIU YEN"),
+        ):
+            with self.subTest(reason=reason):
+                self.cv2.putText.reset_mock()
+                active = TrackLiveness(1, 0, passive_status="LIVE", live_score=.99,
+                                       challenge_status="ACTIVE", prompt="RIGHT", reason=reason,
+                                       step_index=2, total_steps=7)
+                ui.show(Frame(0, 1000, np.zeros((480, 640, 3), np.uint8)), 20,
+                        FaceAnalysis((), (), stage=3, liveness=(active,)))
+                calls = [call.args for call in self.cv2.putText.call_args_list]
+                target = next(args for args in calls if "Buoc 3/7" in args[1])
+                self.assertIn("QUAY MAT SANG TRAI TREN HINH", target[1])
+                self.assertTrue(any(feedback in args[1] for args in calls))
+                self.assertFalse(any(excluded in args[1] for args in calls))
+                self.assertEqual(target[5], (0, 215, 255))
+                self.assertEqual(next(args for args in calls if args[1].startswith("LOCKED"))[5], (0, 0, 255))
+                self.assertTrue(all(args[5] != (0, 255, 0) for args in calls))
+
+    def test_quality_and_context_guidance_is_readable_vietnamese_ascii(self):
+        ui = OverlayUI("Liveness", False)
+        self.addCleanup(ui.close)
+        for reason, guidance in (
+            ("INSUFFICIENT_CONTEXT", "LUI RA XA; GIU DAU O GIUA HINH"),
+            ("LOW_QUALITY", "TANG ANH SANG DEU; GIU MAT YEN; THU LAI"),
+        ):
+            with self.subTest(reason=reason):
+                self.cv2.putText.reset_mock()
+                uncertain = TrackLiveness(1, 0, reason=reason)
+                ui.show(Frame(0, 1000, np.zeros((480, 640, 3), np.uint8)), 20,
+                        FaceAnalysis((), (), stage=3, liveness=(uncertain,)))
+                calls = [call.args for call in self.cv2.putText.call_args_list]
+                instruction = next(args for args in calls if guidance in args[1])
+                self.assertTrue(instruction[1].isascii())
+                self.assertIn("UNCERTAIN", instruction[1])
+                self.assertEqual(instruction[5], (0, 215, 255))
 
     def test_face_overlay_mirrors_geometry_and_never_shows_verified(self):
         detection = FaceDetection((10, 20, 40, 70), .95)

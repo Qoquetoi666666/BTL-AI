@@ -175,12 +175,23 @@ class OverlayUI:
                         direction = live.prompt
                         if self.mirror and direction in {"LEFT", "RIGHT"}:
                             direction = "RIGHT" if direction == "LEFT" else "LEFT"
-                        instruction = "LOOK CENTER" if direction == "CENTER" else f"NOSE TOWARD {direction} IN PREVIEW"
-                        prompts.append(f"ID {live.track_id} | Step {live.step_index + 1}/{live.total_steps} | {instruction}")
+                        instruction = {
+                            "CENTER": "NHIN THANG",
+                            "LEFT": "QUAY MAT SANG TRAI TREN HINH",
+                            "RIGHT": "QUAY MAT SANG PHAI TREN HINH",
+                        }.get(direction, direction)
+                        prompts.append(f"ID {live.track_id} | Buoc {live.step_index + 1}/{live.total_steps} | {instruction}")
+                        feedback = {
+                            "HOLDING_POSE": "DA DUNG HUONG - GIU YEN",
+                            "WAITING_FOR_POSE": "QUAY DAU NHE; KHONG DICH CA NGUOI",
+                            "STEP_COMPLETED": "SANG BUOC MOI",
+                        }.get(live.reason)
+                        if feedback:
+                            prompts.append(f"ID {live.track_id} | {feedback}")
                     else:
                         guidance = {
-                            "INSUFFICIENT_CONTEXT": "MOVE BACK; keep head centered",
-                            "LOW_QUALITY": "MORE LIGHT; keep face steady",
+                            "INSUFFICIENT_CONTEXT": "LUI RA XA; GIU DAU O GIUA HINH",
+                            "LOW_QUALITY": "TANG ANH SANG DEU; GIU MAT YEN; THU LAI",
                             "IDENTITY_NOT_CONFIRMED": "Waiting for member match",
                             "PAD_STABILIZING": "Hold still; checking PAD",
                             "RETRY_COOLDOWN": "Wait briefly before the next challenge",

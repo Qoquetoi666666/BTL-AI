@@ -8,7 +8,8 @@ phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Một ca ản
 có PAD score và trả SPOOF/UNCERTAIN. Sáu phiên replay trước capture chưa có LIVE tổng hợp,
 nhưng một phiên có 104 passive LIVE. Phiên PLAY liên tục mới có 985 PAD SPOOF và
 60 PNG đánh giá offline đều SPOOF; kết quả một video chưa giải quyết điểm yếu
-replay trước đó. Ảnh màn hình còn chờ.**
+replay trước đó. Đối chứng người thật 90 giây đã thử lại và có 3 challenge PASSED,
+269 quan sát LIVE; ảnh màn hình khác được hoãn theo thiết bị hiện có.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -72,6 +73,15 @@ detector trả về; không tự gán vai trò cho mọi track/ảnh. Đây là 
 video/cấu hình, không phải 985 hoặc 60 lượt thử độc lập; xem
 [replay đã xác nhận](docs/evidence/stage3-replay-confirmed.json).
 
+Hai đối chứng người thật cùng cấu hình đã chạy. Phiên `20261103T190252-6b211773`
+có 898 frame, 9.975 FPS: passive PAD 701 LIVE/7 UNCERTAIN/0 SPOOF nhưng challenge
+liên tục mất điều kiện chất lượng/ngữ cảnh, không LIVE tổng hợp. Phiên thử lại
+`20261103T190646-2c11fb38` có 900 frame, 9.989 FPS: 852 passive LIVE, ba challenge
+PASSED và 269 quan sát LIVE tổng hợp; không lỗi, camera đóng sạch, vẫn DENY.
+Không thay model, ngưỡng, thời gian hoặc gallery để đạt kết quả. Xem
+[hai đối chứng](docs/evidence/stage3-live-control.json); số frame/lần hoàn tất
+trong một phiên không thay thế thống kê độc lập.
+
 Ảnh in của chính member không kính đã được thử, giữ nguyên gallery. Phiên
 `20261103T182230-071a825b` hoàn thành `1014` frame / `60.040312` giây, `16.889` FPS;
 `450` quan sát khớp member và được chấm PAD: `449` SPOOF, `1` UNCERTAIN, không có
@@ -134,7 +144,12 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: đối chứng người thật riêng biệt, cùng cấu hình.** Đưa điện thoại
+**Đang chốt bằng chứng Giai đoạn 3:** đối chứng người thật đã thử lại thành công,
+điểm yếu 104 passive LIVE ở replay vẫn giữ trong báo cáo. Screen_photo trên màn
+hình khác được hoãn vì hiện chỉ có laptop và điện thoại, chưa đánh dấu đạt.
+Máy trạng thái cấp quyền Giai đoạn 4 chưa triển khai.
+
+**Lệnh đối chứng người thật để tái lập:** đưa điện thoại
 ra khỏi hình, chỉ `member_001` đứng trước webcam và làm các prompt ngẫu nhiên.
 Giữ nguyên 30 template/model/ngưỡng, chạy:
 
@@ -163,10 +178,10 @@ SPOOF/UNCERTAIN, kèm index trạng thái/thời gian tại `logs/private/SESSIO
 Dữ liệu riêng tư, bị Git bỏ qua, chỉ giữ cục bộ và không upload; phiên không bật
 capture không tự lưu ảnh. Giữ nguyên 30 template/model/ngưỡng.
 
-Checkpoint kiểm thử trước: **259 test đạt, không ghi nhận skip**;
-[log capture/evaluator](docs/evidence/stage3-capture-tests.txt). Roundtrip trong
-bộ test dùng pixel fixture/thư mục tạm, tách khỏi các phiên webcam thực; bộ test
-không chạy lại trong lần cập nhật tài liệu này.
+Checkpoint hiện tại: **265 test đạt**;
+[log hướng dẫn và báo cáo PAD](docs/evidence/stage3-guidance-tests.txt).
+Mốc capture trước đó có 259 test trong [log riêng](docs/evidence/stage3-capture-tests.txt).
+Roundtrip dùng pixel fixture/thư mục tạm, tách khỏi các phiên webcam thực.
 
 Sau phiên, thay SESSION bằng ID thực tế và chạy tại thư mục gốc dự án:
 
@@ -176,7 +191,7 @@ Sau phiên, thay SESSION bằng ID thực tế và chạy tại thư mục gốc
 
 Tool chỉ đánh giá lại passive PAD, không cấp quyền hoặc tạo phép đo độ chính xác
 độc lập. Chi tiết: [hướng dẫn capture](docs/stage3.md). Điểm yếu replay còn mở;
-screen_photo vẫn cần bổ sung.
+screen_photo trên màn hình khác được hoãn, không coi đã thử.
 
 **Lệnh ảnh in để tái lập:** ảnh không kính là biến thể hợp lệ; chỉ ảnh in rõ trước
 webcam, mặt thật hoàn toàn ngoài khung:
@@ -198,11 +213,11 @@ chưa thể kết luận PAD đã chặn ảnh in. Phiên ảnh in đã có scor
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 60
 ```
 
-Làm theo hướng `LOOK CENTER` hoặc `NOSE TOWARD LEFT/RIGHT IN PREVIEW`; giao diện
+Làm theo `NHIN THANG` hoặc `QUAY MAT SANG TRAI/PHAI TREN HINH`; giao diện
 đã xử lý hướng theo ảnh lật gương. Quay đầu nhẹ, giữ từng tư thế khoảng 250 ms
-và ít nhất ba frame, chờ prompt chuyển bước. Nếu báo **MOVE BACK**, lùi nhẹ và
-giữ mặt giữa hình để có đủ vùng ảnh quanh mặt; **MORE LIGHT** yêu cầu cải thiện
-ánh sáng và giữ mặt ổn định.
+và ít nhất ba frame; `DA DUNG HUONG - GIU YEN` yêu cầu tiếp tục giữ đến khi UI
+đổi bước. `LUI RA XA; GIU DAU O GIUA HINH` yêu cầu đủ vùng quanh mặt;
+`TANG ANH SANG DEU` yêu cầu ánh sáng đều phía trước và giữ mặt ổn định.
 
 Passive PAD phải ổn định trước khi thử chuỗi quay đầu ngẫu nhiên. PAD LIVE một
 mình chưa hoàn tất liveness; chỉ vượt cả PAD và challenge còn hạn mới trả LIVE,

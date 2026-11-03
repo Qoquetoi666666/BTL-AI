@@ -4,12 +4,15 @@ Bước này kết hợp hai lớp: **passive PAD MiniFASNetV2** phân tích d�
 và **challenge ngẫu nhiên** yêu cầu quay đầu theo chỉ dẫn. Dùng lại 30 template
 `member_001` đã đăng ký ở Giai đoạn 2, không cần đăng ký lại.
 
-Đã có hai phiên người thật: phiên đầu không đạt LIVE, phiên sau vượt cả PAD và
+Hai phiên người thật 60 giây đầu: phiên đầu không đạt LIVE, phiên sau vượt cả PAD và
 challenge. Sau các lần phone_photo chưa đủ dữ liệu, một phiên ảnh điện thoại đã
 có PAD score và trả SPOOF/UNCERTAIN. Đã thử sáu phiên replay, không có LIVE tổng
 hợp nhưng một phiên có passive LIVE và challenge chưa hoàn tất. Ảnh in không
 kính đã trả SPOOF/UNCERTAIN có PAD score; ảnh màn hình còn chờ. Điểm yếu replay
-chưa giải quyết; chưa có kết luận chống giả mạo tổng quát.
+chưa giải quyết; chưa có kết luận chống giả mạo tổng quát. Hai đối chứng người
+thật 90 giây mới đã chạy: phiên đầu mất chất lượng/context, phiên thử lại có ba
+challenge PASSED và 269 quan sát LIVE. Screen_photo màn hình khác hoãn vì hiện
+chỉ có laptop và điện thoại.
 Ngay cả khi kết quả liveness là LIVE,
 giao diện vẫn vàng/cam, **LOCKED/DENY, 0 lệnh**. Máy trạng thái cấp quyền Giai đoạn
 4 chưa triển khai; chưa có cử chỉ, SPI hoặc động cơ.
@@ -113,7 +116,22 @@ Kết quả xác nhận từ chối trong phiên này, không phải 985 phép t
 bằng chứng điểm yếu 104 passive LIVE cũ đã được khắc phục. Xem
 [replay đã xác nhận và offline](evidence/stage3-replay-confirmed.json).
 
-## Bước tiếp theo — đối chứng người thật với cùng cấu hình
+## Kết quả đối chứng người thật và lệnh tái lập
+
+Phiên `20261103T190252-6b211773` hoàn thành 898 frame / 90.022519 giây, 9.975 FPS.
+Passive PAD chấm 708 lần: 701 LIVE, 7 UNCERTAIN, không SPOOF; challenge bị hủy
+vì ngữ cảnh/chất lượng, không hoàn tất. Lần gần nhất đạt 6/7 rồi confidence
+0.899108946 dưới ngưỡng chất lượng 0.9 cắt chuỗi trước CENTER cuối; không có
+bằng chứng người thử làm sai prompt.
+
+Phiên thử lại `20261103T190646-2c11fb38` hoàn thành 900 frame / 90.101314 giây,
+9.989 FPS: 852 passive LIVE, ba challenge PASSED và 269 quan sát LIVE tổng hợp.
+Không thay model/ngưỡng/timing/gallery; cả hai phiên không lỗi, camera đóng sạch,
+vẫn LOCKED/DENY. Xem [hai đối chứng](evidence/stage3-live-control.json). Các ảnh
+capture chọn sớm trong phiên không thể tái hiện toàn bộ timeline challenge.
+
+Đang chốt bằng chứng Giai đoạn 3; Giai đoạn 4 chưa triển khai. Lệnh dưới dùng
+để tái lập hoặc bổ sung phiên độc lập:
 
 Cất điện thoại khỏi khung; chỉ member_001 đứng trước webcam, ánh sáng tương tự
 phiên vừa thử. Giữ nguyên gallery/model/ngưỡng và làm theo các hướng quay đầu
@@ -126,8 +144,10 @@ bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.
 Lệnh chủ động lưu tối đa 60 ảnh riêng tư để đối chiếu người thật với replay.
 Kỳ vọng có khả năng hoàn tất PAD và challenge để liveness LIVE; quyền điều khiển
 vẫn LOCKED/DENY ở giai đoạn 3. Ghi cả trường hợp không hoàn tất và lý do, không
-đổi ngưỡng để ép LIVE. Ca screen_photo trên màn hình khác và đánh giá nhiều phiên
-vẫn còn thiếu.
+đổi ngưỡng để ép LIVE. Nếu phải thử lại do context/chất lượng, dùng ánh sáng đều
+phía trước, camera ngang mắt, đầu và vùng quanh mặt nằm gọn trong 640×480; quay
+nhẹ và giữ đến khi UI đổi bước. UI có `DA DUNG HUONG - GIU YEN` và `SANG BUOC MOI`.
+Screen_photo màn hình khác hoãn theo thiết bị hiện có; không coi ca đó đã đạt.
 
 ## Tái lập ca replay có capture
 
@@ -137,8 +157,9 @@ người thật (bona fide); không gán nhãn SPOOF cho file đó rồi dùng �
 replay. Để kiểm tra tấn công trình chiếu, cần ảnh webcam quan sát clip đang phát
 trên màn hình điện thoại.
 
-Capture/evaluator đã qua bộ kiểm thử 259 test, gồm đối chiếu PNG và PAD thật trên
-ảnh mẫu công khai; xem [log kiểm thử](evidence/stage3-capture-tests.txt). Phát clip
+Checkpoint capture trước có 259 test; hiện tại 265 test đạt sau làm rõ hướng dẫn
+và báo cáo passive/combined, xem [log mới](evidence/stage3-guidance-tests.txt).
+Model/ngưỡng/timing/policy giữ nguyên. Phát clip
 gốc trên điện thoại và kiểm tra video **thực sự đang phát chuyển động**; bật lặp
 nếu clip ngắn. Mặt thật hoàn toàn ngoài khung suốt phiên, chỉ màn hình điện thoại
 trước webcam. Giảm độ sáng màn hình để thấy rõ mắt/mũi/má, tránh phản chiếu đèn,
@@ -150,8 +171,8 @@ nguyên khung** nhằm đối chiếu offline:
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
 ```
 
-Đây là lệnh tái lập replay khi cần; bước tiếp theo hiện là đối chứng người thật ở
-trên. `--capture-private`
+Đây là lệnh tái lập replay khi cần; các đối chứng người thật đã chạy ở trên.
+`--capture-private`
 là tùy chọn, mặc định tắt, chỉ dùng ở chế độ
 `liveness` với nhãn `--case` rõ ràng. Phiên không bật tùy chọn không tự lưu ảnh webcam.
 Khi chủ động bật tùy chọn:
@@ -210,8 +231,8 @@ bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.
 riêng tư `data/processed/members.npz` hiện có. Quan sát cửa sổ để làm theo prompt:
 
 1. Nhìn gần chính diện, giữ mặt rõ để hệ thống khớp member và ổn định PAD.
-2. Làm đúng hướng đang hiển thị: `LOOK CENTER` hoặc `NOSE TOWARD LEFT/RIGHT IN
-   PREVIEW`. Quay đầu nhẹ để **mũi trên ảnh preview** đi về phía được ghi; không
+2. Làm đúng hướng đang hiển thị: `NHIN THANG` hoặc `QUAY MAT SANG TRAI/PHAI TREN
+   HINH`. Quay đầu nhẹ để **mũi trên ảnh preview** đi về phía được ghi; không
    quay quá nghiêng hoặc đưa mặt ra ngoài khung.
 3. Giữ mỗi tư thế ít nhất khoảng **250 ms và 3 frame hợp lệ**, chờ chỉ dẫn chuyển
    bước rồi mới làm bước kế tiếp. Hai điều kiện thời gian và số frame đều cần đạt.
@@ -219,7 +240,7 @@ riêng tư `data/processed/members.npz` hiện có. Quan sát cửa sổ để l
    chưa có nghĩa đã vượt thử thách.
 
 Preview mặc định lật gương. Giao diện đã đổi LEFT/RIGHT từ hướng ảnh gốc sang
-hướng trên preview, nên làm theo chữ **IN PREVIEW** thay vì tự đảo chiều thêm lần
+hướng trên preview, nên làm theo chữ **TREN HINH** thay vì tự đảo chiều thêm lần
 nữa. Các hướng được ước lượng bằng vị trí mũi/hai mắt, không phải góc đầu đã hiệu
 chỉnh. Nếu prompt chưa chuyển, quay nhẹ thêm rồi giữ yên, cải thiện ánh sáng hoặc
 vị trí nếu báo chất lượng kém.

@@ -72,6 +72,11 @@ def run_capture(
         summary["test_case"] = test_case
         summary["test_case_source"] = "Operator label; not inferred ground truth"
         summary["vision"]["liveness_observations"] = {"LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0}
+        summary["vision"]["passive_pad_observations"] = {
+            "LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0, "NOT_SCORED": 0,
+        }
+        summary["vision"]["challenge_observations"] = {}
+        summary["vision"]["liveness_reason_counts"] = {}
     if capture_directory is not None:
         summary["private_capture"] = {"enabled": True, "directory": str(capture_directory),
                                       "frames_saved": 0, "state": "NOT_STARTED"}
@@ -139,6 +144,12 @@ def run_capture(
                 if config.stage == 3:
                     for result in analysis.liveness:
                         vision["liveness_observations"][result.status] += 1
+                        passive_status = "NOT_SCORED" if result.live_score is None else result.passive_status
+                        vision["passive_pad_observations"][passive_status] += 1
+                        challenges = vision["challenge_observations"]
+                        challenges[result.challenge_status] = challenges.get(result.challenge_status, 0) + 1
+                        reasons = vision["liveness_reason_counts"]
+                        reasons[result.reason] = reasons.get(result.reason, 0) + 1
                 log.write("face_frame", frame_id=frame.frame_id, timestamp_ms=frame.timestamp_ms,
                           detected_faces=len(analysis.detections),
                           tracks=[asdict(track) for track in analysis.tracks],

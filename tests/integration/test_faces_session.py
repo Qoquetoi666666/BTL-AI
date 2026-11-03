@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.config import DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, load_config
+from src.config import DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, load_config
 from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness
 from src.event_log import EventLog
 from src.session import run_capture
@@ -21,7 +21,7 @@ class FacesSessionTests(unittest.TestCase):
         self.path = Path(temporary.name) / "audit.jsonl"
         self.clock = FakeClock()
         self.source = FakeSource(self.clock)
-        defaults = {1: DEFAULT_FACE_CONFIG, 2: DEFAULT_MEMBER_CONFIG, 3: DEFAULT_LIVENESS_CONFIG}
+        defaults = {0: DEFAULT_CONFIG, 1: DEFAULT_FACE_CONFIG, 2: DEFAULT_MEMBER_CONFIG, 3: DEFAULT_LIVENESS_CONFIG}
         config = replace(load_config(defaults[stage]), warmup_frames=0)
         with EventLog(self.path, stage=stage) as log:
             return run_capture(config, 1, False, log,
@@ -42,6 +42,10 @@ class FacesSessionTests(unittest.TestCase):
         self.assertEqual(report["mode"], "liveness_headless")
         self.assertEqual(report["test_case"], "phone_photo")
         self.assertEqual(report["vision"]["liveness_observations"], {"LIVE": 8, "SPOOF": 0, "UNCERTAIN": 0})
+        self.assertEqual(report["vision"]["passive_pad_observations"],
+                         {"LIVE": 8, "SPOOF": 0, "UNCERTAIN": 0, "NOT_SCORED": 0})
+        self.assertEqual(report["vision"]["challenge_observations"], {"PASSED": 8})
+        self.assertEqual(report["vision"]["liveness_reason_counts"], {"PAD_AND_CHALLENGE_PASSED": 8})
         self.assertEqual(report["commands_emitted"], 0)
         events = [json.loads(line) for line in self.path.read_text().splitlines()]
         self.assertTrue(all(event["auth_status"] == "LOCKED" and event["decision"] == "DENY" for event in events))
@@ -49,6 +53,85 @@ class FacesSessionTests(unittest.TestCase):
         frames = [event for event in events if event["event"] == "face_frame"]
         self.assertTrue(all(event["liveness"][0]["status"] == "LIVE" for event in frames))
         self.assertTrue(self.source.closed)
+
+    def test_passive_scores_challenges_and_combined_results_have_separate_counts(self):
+        class Pipeline:
+            def process(self, frame):
+                detections = tuple(FaceDetection((i * 5, 1, i * 5 + 4, 15), .95)
+                                   for i in range(1, 5))
+                tracks = tuple(FaceTrack(i, face.bbox, .95, "GOOD", (), frame.timestamp_ms)
+                               for i, face in enumerate(detections, 1))
+                identities = tuple(TrackIdentity(i, 0, "UNKNOWN" if i == 2 else "member_001",
+                                                None if i == 2 else .9,
+                                                "STABILIZING" if i == 2 else "MATCHED", 1 if i == 2 else 5)
+                                   for i in range(1, 5))
+                liveness = (
+                    TrackLiveness(1, 0, passive_status="LIVE", live_score=.99,
+                                  challenge_status="ACTIVE", prompt="CENTER",
+                                  reason="WAITING_FOR_POSE", total_steps=7),
+                    TrackLiveness(2, 0, reason="IDENTITY_NOT_CONFIRMED"),
+                    TrackLiveness(3, 0, live_score=.5, challenge_status="CANCELLED",
+                                  reason="INCONCLUSIVE_SCORE"),
+                    TrackLiveness(4, 0, status="SPOOF", passive_status="SPOOF", live_score=0.0,
+                                  challenge_status="CANCELLED", reason="SPOOF_THRESHOLD_MET"),
+                )
+                return FaceAnalysis(detections, tracks, identities, stage=3, liveness=liveness)
+
+        report = self.run_faces(Pipeline(), stage=3)
+        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["vision"]["liveness_observations"], {"LIVE": 0, "SPOOF": 8, "UNCERTAIN": 24})
+        self.assertEqual(report["vision"]["passive_pad_observations"],
+                         {"LIVE": 8, "SPOOF": 8, "UNCERTAIN": 8, "NOT_SCORED": 8})
+        self.assertEqual(report["vision"]["challenge_observations"],
+                         {"ACTIVE": 8, "NOT_STARTED": 8, "CANCELLED": 16})
+        self.assertEqual(report["vision"]["liveness_reason_counts"], {
+            "WAITING_FOR_POSE": 8, "IDENTITY_NOT_CONFIRMED": 8,
+            "INCONCLUSIVE_SCORE": 8, "SPOOF_THRESHOLD_MET": 8,
+        })
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        self.assertEqual(records[-1]["result"]["vision"], report["vision"])
+        self.assertTrue(all(r["decision"] == "DENY" and r["auth_status"] == "LOCKED" for r in records))
+        self.assertEqual(report["commands_emitted"], 0)
+        self.assertNotIn("private_capture", report)
+        self.assertTrue(self.source.closed)
+
+    def test_stage_three_without_liveness_observations_keeps_all_counts_empty(self):
+        class Pipeline:
+            def process(self, frame):
+                return FaceAnalysis((), (), stage=3)
+
+        report = self.run_faces(Pipeline(), stage=3)
+        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["vision"]["liveness_observations"], {"LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0})
+        self.assertEqual(report["vision"]["passive_pad_observations"],
+                         {"LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0, "NOT_SCORED": 0})
+        self.assertEqual(report["vision"]["challenge_observations"], {})
+        self.assertEqual(report["vision"]["liveness_reason_counts"], {})
+
+    def test_stages_zero_to_two_do_not_add_stage_three_summary_fields(self):
+        class Pipeline:
+            calls = 0
+
+            def process(self, frame):
+                self.calls += 1
+                return FaceAnalysis((), ())
+
+        for stage in range(3):
+            with self.subTest(stage=stage):
+                pipeline = Pipeline()
+                report = self.run_faces(pipeline, stage=stage)
+                self.assertEqual(report["status"], "completed")
+                self.assertEqual(report["frames_read"], 8)
+                self.assertEqual(pipeline.calls, 0 if stage == 0 else 8)
+                if stage == 0:
+                    self.assertNotIn("vision", report)
+                for field in ("liveness_observations", "passive_pad_observations",
+                              "challenge_observations", "liveness_reason_counts"):
+                    self.assertNotIn(field, report.get("vision", {}))
+                self.assertEqual(report["auth_status"], "LOCKED")
+                self.assertEqual(report["decision"], "DENY")
+                self.assertEqual(report["commands_emitted"], 0)
+                self.assertTrue(self.source.closed)
 
     def test_member_match_is_audited_without_liveness_or_authorization(self):
         class MatchedPipeline:
