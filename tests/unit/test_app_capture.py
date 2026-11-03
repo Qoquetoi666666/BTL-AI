@@ -1,0 +1,54 @@
+"""The CLI enables private images only with an explicit labeled liveness request."""
+
+from dataclasses import replace
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from src.app import main
+from src.config import DEFAULT_LIVENESS_CONFIG, load_config
+
+
+class AppCaptureTests(unittest.TestCase):
+    def test_invalid_capture_requests_do_not_initialize_camera_or_diagnostics(self):
+        invalid = (["liveness", "--capture-private"],
+                   ["members", "--case", "phone_photo", "--capture-private"],
+                   ["doctor", "--case", "live", "--capture-private"])
+        for args in invalid:
+            with self.subTest(args=args), patch("sys.stderr", new_callable=io.StringIO), \
+                 patch("src.app.load_config") as load, \
+                 patch("src.app.environment_report") as environment:
+                self.assertEqual(main(args), 2)
+                load.assert_not_called()
+                environment.assert_not_called()
+
+    def run_cli(self, enabled):
+        with tempfile.TemporaryDirectory() as directory:
+            config = replace(load_config(DEFAULT_LIVENESS_CONFIG), log_directory=Path(directory))
+            args = ["liveness", "--case", "replay_video", "--seconds", "1", "--headless"]
+            if enabled:
+                args.append("--capture-private")
+            with patch("src.app.load_config", return_value=config), \
+                 patch("src.app.environment_report", return_value={}), \
+                 patch("src.session.run_capture", return_value={"status": "completed", "camera": None}) as capture, \
+                 patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(main(args), 0)
+                self.assertEqual(capture.call_args.kwargs["test_case"], "replay_video")
+                target = capture.call_args.kwargs["capture_directory"]
+                if enabled:
+                    self.assertEqual(target.parent, Path(directory))
+                    self.assertTrue(target.name.endswith("-frames"))
+                else:
+                    self.assertIsNone(target)
+
+    def test_default_cli_request_does_not_supply_a_capture_directory(self):
+        self.run_cli(False)
+
+    def test_explicit_cli_request_uses_private_session_directory(self):
+        self.run_cli(True)
+
+
+if __name__ == "__main__":
+    unittest.main()

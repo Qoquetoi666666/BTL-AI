@@ -28,11 +28,15 @@ def run_capture(
     clock: Callable = time.perf_counter,
     pipeline_factory: Callable | None = None,
     test_case: str = "unspecified",
+    capture_directory: Path | None = None,
+    capture_factory: Callable | None = None,
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
     if test_case not in {"unspecified", "live", "phone_photo", "printed_photo", "screen_photo", "replay_video"}:
         raise ValueError("Nhãn test_case không hợp lệ")
+    if capture_directory is not None and (config.stage != 3 or test_case == "unspecified"):
+        raise ValueError("Private capture cần stage 3 và nhãn test_case rõ ràng")
     summary = {
         "stage": config.stage,
         "mode": ({1: "faces", 2: "members", 3: "liveness"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
@@ -53,6 +57,7 @@ def run_capture(
     read_times = []
     sizes = set()
     pipeline = None
+    capture = None
     processing_times = []
     track_ids = set()
     if config.stage >= 1:
@@ -67,6 +72,9 @@ def run_capture(
         summary["test_case"] = test_case
         summary["test_case_source"] = "Operator label; not inferred ground truth"
         summary["vision"]["liveness_observations"] = {"LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0}
+    if capture_directory is not None:
+        summary["private_capture"] = {"enabled": True, "directory": str(capture_directory),
+                                      "frames_saved": 0, "state": "NOT_STARTED"}
     log.write("session_start", mode=summary["mode"], camera_requested=asdict(config.camera))
     try:
         if config.stage >= 1:
@@ -91,6 +99,13 @@ def run_capture(
                     for key, value in asdict(config.pad).items()
                 }, challenge_config=asdict(config.challenge), test_case=test_case,
                     test_case_source="Operator label; not inferred ground truth")
+        if capture_directory is not None:
+            if capture_factory is None:
+                from src.private_capture import PrivateFrameCapture
+                capture_factory = PrivateFrameCapture
+            capture = capture_factory(capture_directory, test_case=test_case)
+            log.write("private_capture_enabled", capture=capture.info(),
+                      purpose="Explicit local diagnostic samples; no training or authorization")
         source = source_factory(**asdict(config.camera))
         source.open()
         summary["camera"] = source.info()
@@ -130,6 +145,10 @@ def run_capture(
                           identities=[asdict(result) for result in analysis.identities],
                           liveness=[asdict(result) for result in analysis.liveness],
                           identity_status=vision["identity_status"], liveness_status=vision["liveness_status"])
+                if capture is not None and capture.consider(frame, analysis):
+                    log.write("private_frame_saved", frame_id=frame.frame_id,
+                              timestamp_ms=frame.timestamp_ms,
+                              frames_saved=capture.info()["frames_saved"])
             elapsed = clock() - started
             fps = summary["frames_read"] / elapsed if elapsed > 0 else 0
             keep_running = True
@@ -162,13 +181,19 @@ def run_capture(
             summary["vision"]["processing_latency_ms"] = {
                 key: percentile(processing_times, q) for key, q in (("p50", .5), ("p95", .95))
             }
-        for resource in (ui, source):
+        for resource in (ui, source, capture):
             if resource is not None:
                 try:
                     resource.close()
                 except Exception as exc:
                     summary["status"] = "failed"
                     summary["errors"].append(f"Cleanup {type(exc).__name__}: {exc}")
+        if capture is not None:
+            try:
+                summary["private_capture"] = capture.info()
+            except Exception as exc:
+                summary["status"] = "failed"
+                summary["errors"].append(f"Capture diagnostics {type(exc).__name__}: {exc}")
         if source is not None:
             # Include warnings produced by read/release after the opening snapshot.
             try:

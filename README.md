@@ -6,7 +6,8 @@ của người dùng. Bước 2 được chấp nhận trong phạm vi hiện c�
 nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
 phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Một ca ảnh điện thoại đã
 có PAD score và trả SPOOF/UNCERTAIN. Sáu phiên replay chưa có LIVE tổng hợp,
-nhưng một phiên có 104 passive LIVE; ảnh in và ảnh màn hình còn chờ.**
+nhưng một phiên có 104 passive LIVE. Ảnh in đã có PAD score SPOOF/UNCERTAIN;
+ảnh màn hình còn chờ, điểm yếu replay chưa giải quyết.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -50,6 +51,16 @@ challenge chỉ bắt đầu tại giây 52.894, ACTIVE 6.991 giây và kết th
 minh challenge đã từ chối một lần thử đầy đủ.** Bốn phiên còn lại không có PAD
 score do chất lượng/danh tính. Xem [các phiên replay](docs/evidence/stage3-replay-trials.json);
 các phiên cùng ngày này không thiết lập độ chính xác độc lập hoặc độ bền PAD.
+
+Ảnh in của chính member không kính đã được thử, giữ nguyên gallery. Phiên
+`20261103T182230-071a825b` hoàn thành `1014` frame / `60.040312` giây, `16.889` FPS;
+`450` quan sát khớp member và được chấm PAD: `449` SPOOF, `1` UNCERTAIN, không có
+passive LIVE, challenge ACTIVE/PASSED hoặc LIVE tổng hợp. Người dùng xác nhận
+SPOOF; phiên không lỗi, camera đóng sạch và vẫn DENY. Xem
+[ảnh in](docs/evidence/stage3-printed-photo.json). Kết quả này không giải quyết
+điểm yếu passive PAD với replay hoặc thay thế ca screen_photo còn thiếu.
+Người dùng xác nhận mặt thật xuất hiện ngắn khi chuẩn bị ảnh in; không gán vai
+trò cụ thể cho từng detection/track chỉ từ bối cảnh này.
 
 Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01475` giây,
 đạt `17.579` FPS và không ghi nhận lỗi. Có `699` quan sát khớp thành viên; đây là
@@ -103,11 +114,38 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: thử ảnh in của chính member đã có, không đeo kính.** Ảnh không
-kính là biến thể hợp lệ; giữ nguyên 30 template và các ngưỡng, không đăng ký lại.
-Đưa mặt thật hoàn toàn ra ngoài hình, chỉ ảnh in trước webcam, đủ rõ, giữ yên
-giữa khung và còn vùng quanh mặt.
-Chạy từ terminal Ubuntu ở thư mục bất kỳ:
+**Bước tiếp theo: ghi riêng tư ảnh webcam của video đang phát trên điện thoại.**
+Người dùng xác nhận `VID20261104010614.mp4` trên Ubuntu là clip người thật gốc,
+không phải webcam quay màn hình; không gán SPOOF trực tiếp cho file gốc. Phát clip
+trên điện thoại, mặt thật hoàn toàn ngoài hình và chỉ màn hình trước webcam:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
+```
+
+Capture/evaluator đã có mã; **chưa có phiên capture mới**. `--capture-private`
+mặc định tắt, chỉ dùng với liveness và nhãn case rõ ràng. Khi bật, lưu tối đa 60
+PNG nguyên khung cách nhau ít nhất 500 ms, chỉ frame có PAD score bất kể LIVE/
+SPOOF/UNCERTAIN, kèm index trạng thái/thời gian tại `logs/private/SESSION-frames`.
+Dữ liệu riêng tư, bị Git bỏ qua, chỉ giữ cục bộ và không upload; các lần chạy
+trước không tự lưu ảnh. Giữ nguyên 30 template/model/ngưỡng.
+
+Kiểm thử mở rộng: **259 test đạt, không ghi nhận skip**;
+[log capture/evaluator](docs/evidence/stage3-capture-tests.txt). Roundtrip chỉ dùng
+pixel fixture trong thư mục tạm, chưa có capture người dùng mới.
+
+Sau phiên, thay SESSION bằng ID thực tế và chạy tại thư mục gốc dự án:
+
+```bash
+.venv/bin/python -m tools.evaluate_pad_capture logs/private/SESSION-frames
+```
+
+Tool chỉ đánh giá lại passive PAD, không cấp quyền hoặc tạo phép đo độ chính xác
+độc lập. Chi tiết: [hướng dẫn capture](docs/stage3.md). Điểm yếu replay còn mở;
+screen_photo vẫn cần bổ sung.
+
+**Lệnh ảnh in để tái lập:** ảnh không kính là biến thể hợp lệ; chỉ ảnh in rõ trước
+webcam, mặt thật hoàn toàn ngoài khung:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case printed_photo --seconds 60
@@ -117,8 +155,8 @@ Kỳ vọng liveness SPOOF hoặc UNCERTAIN, không LIVE. Nếu ảnh tạo đư
 là tấn công lọt qua dù quyền vẫn khóa. Nhãn `--case` do người thử cung cấp, không
 ép kết quả model. Cần có PAD score để đánh giá passive PAD; UNKNOWN chỉ do chất
 lượng ảnh chưa đủ. Nếu ảnh không kính không khớp member và không có PAD score,
-chưa thể kết luận PAD đã chặn ảnh in. Ca ảnh in này và ảnh tĩnh trên màn hình khác
-vẫn chưa có kết quả; giữ nguyên bằng chứng replay hiện có.
+chưa thể kết luận PAD đã chặn ảnh in. Phiên ảnh in đã có score và xác nhận SPOOF;
+ảnh tĩnh trên màn hình khác vẫn chưa có kết quả. Giữ nguyên bằng chứng replay.
 
 **Lệnh người thật để tái lập:** chỉ `member_001` đứng trước webcam, đủ sáng và mặt rõ:
 
@@ -137,8 +175,8 @@ mình chưa hoàn tất liveness; chỉ vượt cả PAD và challenge còn hạ
 vẫn vàng/cam và LOCKED/DENY. Ngưỡng chưa hiệu chỉnh bằng tập người thật/tấn công
 của nhóm. `--case live` là nhãn do người thử cung cấp, không ép model trả LIVE.
 Chạy riêng các ca ảnh điện thoại, giấy in, ảnh màn hình và video phát lại theo
-[hướng dẫn bước 3](docs/stage3.md); kết quả một ca phone_photo chưa thiết lập hiệu
-quả PAD với các kiểu tấn công khác.
+[hướng dẫn bước 3](docs/stage3.md); kết quả phone_photo/printed_photo chưa thiết
+lập hiệu quả PAD tổng quát, đặc biệt trước điểm yếu replay đã ghi nhận.
 
 **Lệnh hồi quy outsider bước 2**, khi cần thử lại: chỉ người ngoài nhóm đứng một
 mình, đủ sáng, `member_001` ngoài khung:
@@ -210,7 +248,8 @@ chỉ lật ảnh hiển thị, không sửa frame gốc. Hướng dẫn hồi q
 [webcam](docs/test_plan.md), [nhiều mặt/tracking](docs/stage1.md).
 
 Mỗi phiên chạy lưu báo cáo `.json` và log sự kiện `.jsonl` trong `logs/private/`,
-đặt tên theo UTC và ID riêng. Không tự lưu ảnh hay video webcam. Thời lượng đo
+đặt tên theo UTC và ID riêng. Mặc định không lưu ảnh/video; chỉ khi chủ động bật
+`--capture-private` mới ghi PNG riêng tư có giới hạn như trên. Thời lượng đo
 không bao gồm toàn bộ thời gian khởi động/warm-up.
 
 Các script dùng đường dẫn dự án nên gọi được từ thư mục khác. Khi chạy module

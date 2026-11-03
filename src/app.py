@@ -21,7 +21,12 @@ def main(argv=None) -> int:
     parser.add_argument("--case", dest="test_case", default="unspecified",
                         choices=("unspecified", "live", "phone_photo", "printed_photo", "screen_photo", "replay_video"),
                         help="Nhãn do người thử cung cấp cho phiên liveness, không phải kết luận model")
+    parser.add_argument("--capture-private", action="store_true",
+                        help="Chủ động lưu tối đa 60 frame gốc có PAD score vào logs/private để đối chiếu offline")
     args = parser.parse_args(argv)
+    if args.capture_private and (args.mode != "liveness" or args.test_case == "unspecified"):
+        print("Lỗi: --capture-private cần chế độ liveness và nhãn --case rõ ràng", file=sys.stderr)
+        return 2
     if args.mode == "doctor":
         print(json.dumps(environment_report(), ensure_ascii=False, indent=2))
         return 0
@@ -41,10 +46,11 @@ def main(argv=None) -> int:
         session_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:8]
         log_path = config.log_directory / f"{session_id}.jsonl"
         summary_path = config.log_directory / f"{session_id}.json"
+        capture_directory = config.log_directory / f"{session_id}-frames" if args.capture_private else None
         with EventLog(log_path, stage=config.stage) as log:
             result = run_capture(config, args.seconds if args.seconds is not None else config.duration_seconds,
                                  args.mode == "preview" or (args.mode in ("faces", "members", "liveness") and not args.headless),
-                                 log, test_case=args.test_case)
+                                 log, test_case=args.test_case, capture_directory=capture_directory)
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"
         result["session_id"] = session_id
