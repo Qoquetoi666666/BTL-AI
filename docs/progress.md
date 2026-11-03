@@ -4,7 +4,12 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
-**Giai đoạn 0 đã nghiệm thu. Giai đoạn 1: bản sửa đạt 118 test và đã kiểm chứng trực tiếp hai người; người dùng xác nhận ID ổn định, bám đúng người. Còn thử ba người.**
+**Theo yêu cầu người dùng, chuyển sang Giai đoạn 2 với phạm vi đã kiểm chứng là hai người. Ca ba người được hoãn, không coi là đã đạt.**
+
+Ngày 03/11/2026 người dùng chỉ có hai người để thử và yêu cầu chuyển bước tiếp.
+Bước 1 đã có 118 test đạt, log 60 giây, xác nhận ID ổn định với hai người và
+checkpoint chạy lại được. Tiếp tục đăng ký/nhận diện member_001; bổ sung ca ba
+người và outsider thứ hai khi có người tham gia.
 
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
@@ -13,8 +18,8 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 | Giai đoạn | Trạng thái | Điều kiện còn thiếu để đóng giai đoạn |
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
-| 1 — Nhiều mặt/tracking | Hai người chạy 60 giây, 22.446 FPS, giữ 2 ID; người dùng xác nhận ổn định | Các ca ba người M02–M06 và bằng chứng thực tế |
-| 2 — Member/UNKNOWN | Chưa bắt đầu | Giai đoạn 1 đạt, dữ liệu/template `member_001`, test hai outsiders ở phiên độc lập |
+| 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
+| 2 — Member/UNKNOWN | Đang triển khai | Đăng ký member_001, thử người ngoài hiện có; bổ sung outsider thứ hai khi có người |
 | 3 — Liveness/PAD | Chưa bắt đầu | Giai đoạn 2 đạt, challenge và dữ liệu người thật/giả mạo thực tế |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
@@ -52,5 +57,5 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Camera ID không tồn tại | ID 999: exit 1 có kiểm soát, DENY, 0 frame và 0 lệnh | Cùng log preview/negative |
 | Nhận diện, PAD, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
-Bước tiếp theo là chạy `bash scripts/run.sh faces --seconds 60` với **ba người** theo [hướng dẫn](stage1.md).
-Xem [báo cáo phần mềm](stage1_report.md). Không sang đăng ký thành viên trước khi bước nhiều mặt có bằng chứng thực tế.
+Bước tiếp theo theo yêu cầu mới là đăng ký member_001 rồi thử member và người
+ngoài đang có. Không báo các ca ba người hoặc hai outsiders đã đạt khi chưa thử.

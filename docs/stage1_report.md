@@ -2,7 +2,8 @@
 
 **Bản sửa tracking đã được kiểm tra trực tiếp với hai người và người dùng xác nhận ID ổn định, bám đúng người. Chưa nghiệm thu ba người thật.**
 Bước 0 đã được nghiệm thu bằng [phiên 60 giây](evidence/stage0-preview-60s.json)
-và checkpoint `5d998bf`. Chưa chuyển sang đăng ký thành viên/bước 2.
+và checkpoint `5d998bf`. Người dùng yêu cầu chuyển bước 2 với hai người hiện có;
+ca ba người được hoãn, không đánh dấu đã đạt.
 
 ## Đã triển khai
 
@@ -113,5 +114,6 @@ ra/vào và giao nhau vẫn cần thử; chưa chuyển bước 2.
 
 Chạy các ca M01–M06 trong [hướng dẫn bước 1](stage1.md): đặc biệt ba người cùng
 khung, một người phía sau, ra/vào, chuyển vị trí và che nhau. Ghi log, điều kiện
-thử, mất detection/đổi ID, FPS và lỗi. Khi có video/bằng chứng thực và checkpoint
-chạy lại được mới xét chuyển bước 2. Không đánh dấu đạt mốc 8/9/10 điểm ở bước này.
+thử, mất detection/đổi ID, FPS và lỗi. Theo chỉ dẫn mới của người dùng, tiếp tục
+bước 2 trên phạm vi hai người; ca ba người vẫn chưa nghiệm thu. Không đánh dấu
+đạt mốc 8/9/10 điểm ở bước này.
