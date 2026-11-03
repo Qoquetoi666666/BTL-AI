@@ -1,11 +1,13 @@
-# Kết quả triển khai bước 3 — 03/11/2026
+# Kết quả triển khai bước 3 — cập nhật 04/11/2026
 
 **Người thật đã hoàn tất một challenge và hiện liveness LIVE; có log và ảnh người
 dùng gửi xác nhận. Phiên người thật trước đó chưa hoàn tất challenge. Mã đã qua
 218 test tại checkpoint đầu. Sau các phiên ảnh điện thoại chưa đủ chất lượng,
 phiên mới đã khớp member và PAD trả 330 SPOOF, hai UNCERTAIN, không LIVE. Người
-dùng xác nhận SPOOF trên màn hình. Chưa nghiệm thu chống giả mạo đầy đủ: còn
-giấy in, ảnh màn hình, video phát lại và nhiều phiên độc lập.**
+dùng xác nhận SPOOF trên màn hình. Sáu phiên replay chưa có LIVE tổng hợp,
+nhưng có 104 passive LIVE và challenge chưa hoàn tất trước khi hết phiên.
+Chưa nghiệm thu chống giả mạo đầy đủ: còn ảnh in, ảnh màn hình và đánh giá replay
+đủ điều kiện/thời gian trên nhiều phiên độc lập.**
 Bước 2 được chấp nhận với một member và một outsider, checkpoint `e668c21`;
 outsider thứ hai và ca ba người vẫn hoãn theo điều kiện hiện có.
 
@@ -52,6 +54,7 @@ vẫn LOCKED/DENY, không màu xanh, 0 lệnh động cơ, giao thức NOT_CONFI
 | Người thật, phiên 60 giây sau | 966 frame / 60.050867 giây, 16.086 FPS; hoàn tất 7/7 bước, 157 frame liveness LIVE tại frame 619–775; hết TTL chuyển EXPIRED. Ảnh người dùng gửi tại frame 716 cho thấy LIVE và vẫn LOCKED | Cùng bằng chứng hai phiên người thật |
 | Ảnh điện thoại, phiên đầu | 1440 frame / 60.044586 giây, 23.982 FPS; 300 detections đều UNCERTAIN, chưa có score danh tính hoặc PAD; 0 LIVE, 0 SPOOF, không lỗi và camera đóng sạch. Chưa đủ kiểm chứng PAD | [Phiên ảnh điện thoại đầu](evidence/stage3-phone-photo-initial.json) |
 | Ảnh điện thoại, phiên đã đến PAD | 534 frame / 20.01149 giây, 26.685 FPS; 332 match member được PAD chấm, 330 SPOOF và hai UNCERTAIN, không LIVE; không lỗi, camera đóng sạch | [Các phiên thử lại](evidence/stage3-phone-photo-retries.json) |
+| Replay video, sáu phiên | 6346 frame; không LIVE tổng hợp/không lệnh. PAD chấm 111 lần: 6 SPOOF, 104 LIVE, 1 UNCERTAIN. Một challenge bắt đầu muộn và chưa hoàn tất khi hết phiên; chưa chứng minh từ chối một attempt đầy đủ | [Sáu phiên replay](evidence/stage3-replay-trials.json) |
 | Tách PAD/challenge và hủy bằng chứng | Không chấp nhận chỉ một lớp; UNKNOWN, epoch mới, mất chất lượng, lỗi model và hết hạn không giữ LIVE cũ; cooldown không bị bỏ qua bởi frame nghi ngờ | [Coordinator tests](../tests/integration/test_liveness_pipeline.py) |
 | LIVE trong session và nhãn tấn công do người thử nhập | Vẫn log LOCKED/DENY, 0 lệnh; nhãn case không ép kết quả model thành đáp án mong muốn | [Session tests](../tests/integration/test_faces_session.py) |
 
@@ -128,6 +131,37 @@ ngưỡng hiện tại. 330 là số frame tương quan trong một phiên, khô
 tấn công độc lập hoặc tỷ lệ chính xác tổng quát. Không suy ra kết quả giấy in,
 ảnh màn hình khác hoặc video phát lại từ ca này.
 
+## Video phát lại — chưa có LIVE tổng hợp, passive PAD còn điểm yếu
+
+Sáu phiên nhãn replay_video ngày 04/11 theo múi giờ Asia/Bangkok có 6346 frame,
+mọi sự kiện LOCKED/DENY, 0 lệnh, không lỗi và camera đóng sạch. Bốn phiên completed;
+`20261103T180830-e7ecced0` và `20261103T181439-6b4c288f` stopped_by_user. Trạng thái
+này không xác định đã thoát bằng Q, ESC hay nút X. Người dùng báo video UNCERTAIN.
+
+| Phiên UTC | Match member | PAD thực sự được chấm | Diễn biến |
+|---|---:|---|---|
+| 180830-e7ecced0 | 24 | 6 SPOOF, live-score 9.13e-9–6.11e-6 | 18 match còn lại thiếu context |
+| 180952-9f7819f4 | 105 | 104 LIVE, score 0.953588–0.999690; một UNCERTAIN 0.896539 | Challenge chưa hoàn tất; không LIVE tổng hợp |
+| 181110-5568eaf6 | 0 | Không có score PAD | Chất lượng thấp hoặc mất dấu |
+| 181227-f2f4bd98 | 0 | Không có score PAD | Chất lượng/nhận diện chưa đạt |
+| 181333-159d5999 | 0 | Không có score PAD | Chất lượng/nhận diện chưa đạt |
+| 181439-6b4c288f | 0 | Không có score PAD | Chất lượng thấp hoặc mất dấu |
+
+Ở phiên 180952, challenge chỉ bắt đầu tại giây 52.894 tính từ frame xử lý đầu,
+còn 6.991 giây đến frame cuối. Có 102 quan sát ACTIVE, mới hoàn tất CENTER và
+đang chờ LEFT khi phiên kết thúc; không có PASSED và cũng chưa FAILED. Vì vậy
+không diễn giải kết quả này là challenge đã chủ động từ chối một lượt thử đầy đủ.
+
+**PAD đã trả passive LIVE trong phiên gắn nhãn video phát lại.** Đây là điểm yếu
+cần giữ trong báo cáo, dù liveness tổng hợp vẫn UNCERTAIN. Nhãn kịch bản do người
+vận hành cung cấp; không có video gốc hay nhãn ground truth từng frame trong
+bằng chứng công khai. Bốn phiên không chấm được PAD không thay thế phép đánh giá
+passive replay detection. Chưa suy ra APCER, BPCER hoặc đã chặn mọi video.
+
+Không lặp lại chỉ để ép hiển thị SPOOF và không hạ ngưỡng để làm đẹp kết quả.
+Có thể tiếp tục ảnh in/ảnh màn hình, đồng thời giữ ca replay cần đánh giá thêm
+với hình ảnh đủ rõ và thời gian đủ cho một challenge đầy đủ.
+
 ## Sửa lỗi đóng cửa sổ Qt — 04/11/2026
 
 Phiên FAILED `20261103T134823-74c1095e` báo `NULL guiReceiver` khi đọc trạng thái
@@ -154,9 +188,10 @@ không đủ đo chớp mắt. Challenge quay đầu và PAD RGB phụ thuộc �
 vật trình chiếu và có thể bị vượt qua; số hướng ngẫu nhiên hữu hạn không bảo đảm
 loại bỏ replay. Chưa đo APCER/BPCER, FAR/FRR hoặc tuyên bố đạt mốc 9 điểm.
 
-Tiếp theo thử video phát lại trên điện thoại đang có, chạy
-`liveness --case replay_video --seconds 60` theo [hướng dẫn bước 3](stage3.md).
-Chỉ để mặt trên video trong hình, mặt thật nằm ngoài; ghi cả trường hợp lọt qua
-thành LIVE. Bổ sung giấy in và ảnh màn hình ở phiên riêng. Nhãn `--case` chỉ do
-người vận hành cung cấp, không làm thay đổi kết quả model. Chưa chuyển sang cấp
-quyền/cử chỉ trước khi có các phép thử này.
+Người dùng có ảnh in của mình không đeo kính. Dùng ảnh này để kiểm thử biến thể
+đang có, giữ nguyên 30 template, model và ngưỡng; không đăng ký ảnh in vào gallery.
+Chạy `liveness --case printed_photo --seconds 60` theo [hướng dẫn bước 3](stage3.md),
+chỉ để ảnh in trong hình và mặt thật ngoài khung. Nếu nhận diện không khớp và
+không có score PAD thì chỉ ghi nhận từ chối ở bước trước, chưa kết luận PAD chặn.
+Bổ sung ảnh màn hình và replay đủ điều kiện ở phiên riêng; mọi lần LIVE trong ca
+tấn công cần được ghi nhận. Nhãn `--case` không làm thay đổi kết quả model.

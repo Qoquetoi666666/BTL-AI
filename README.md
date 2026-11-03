@@ -5,7 +5,8 @@ Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
 nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
 phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Một ca ảnh điện thoại đã
-có PAD score và trả SPOOF/UNCERTAIN; replay, ảnh giấy và ảnh màn hình còn chờ.**
+có PAD score và trả SPOOF/UNCERTAIN. Sáu phiên replay chưa có LIVE tổng hợp,
+nhưng một phiên có 104 passive LIVE; ảnh in và ảnh màn hình còn chờ.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -39,6 +40,16 @@ Có `332` quan sát khớp member và được chấm PAD: `330` SPOOF, `2` UNCE
 `0` LIVE; người dùng xác nhận SPOOF. Phiên này không lỗi, camera đóng sạch và vẫn
 DENY. Đây là bằng chứng cho ca ảnh điện thoại đã thử, không phải hiệu quả chống
 giả mạo tổng quát; xem [các lần thử lại](docs/evidence/stage3-phone-photo-retries.json).
+
+Người dùng báo replay hiển thị UNCERTAIN. Sáu phiên replay đều 0 LIVE tổng hợp,
+0 lệnh, không lỗi và đóng camera sạch; bốn phiên completed, hai phiên dừng bởi
+người dùng. Phiên `20261103T180830-e7ecced0` có 6 PAD score đều SPOOF; phiên
+`20261103T180952-9f7819f4` có 104 passive LIVE và một PAD UNCERTAIN. Ở phiên sau,
+challenge chỉ bắt đầu tại giây 52.894, ACTIVE 6.991 giây và kết thúc phiên khi
+đang bước LEFT, chưa PASSED/FAILED. **Passive PAD đã chấp nhận replay; chưa chứng
+minh challenge đã từ chối một lần thử đầy đủ.** Bốn phiên còn lại không có PAD
+score do chất lượng/danh tính. Xem [các phiên replay](docs/evidence/stage3-replay-trials.json);
+các phiên cùng ngày này không thiết lập độ chính xác độc lập hoặc độ bền PAD.
 
 Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01475` giây,
 đạt `17.579` FPS và không ghi nhận lỗi. Có `699` quan sát khớp thành viên; đây là
@@ -92,22 +103,22 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: thử video phát lại trên điện thoại hiện có.** Có thể quay clip
-20–30 giây mặt chính diện rõ của chính `member_001`, quay đầu nhẹ hai bên, rồi
-phát lặp clip trên điện thoại trước webcam. Mặt thật hoàn toàn ngoài hình; chỉ
-video trên màn hình xuất hiện. Giữ nguyên model, ngưỡng và template, không đăng
-ký lại; tránh phản chiếu và giữ điện thoại yên giữa khung.
+**Bước tiếp theo: thử ảnh in của chính member đã có, không đeo kính.** Ảnh không
+kính là biến thể hợp lệ; giữ nguyên 30 template và các ngưỡng, không đăng ký lại.
+Đưa mặt thật hoàn toàn ra ngoài hình, chỉ ảnh in trước webcam, đủ rõ, giữ yên
+giữa khung và còn vùng quanh mặt.
 Chạy từ terminal Ubuntu ở thư mục bất kỳ:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 60
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case printed_photo --seconds 60
 ```
 
 Kỳ vọng liveness SPOOF hoặc UNCERTAIN, không LIVE. Nếu ảnh tạo được LIVE, ghi nhận
 là tấn công lọt qua dù quyền vẫn khóa. Nhãn `--case` do người thử cung cấp, không
 ép kết quả model. Cần có PAD score để đánh giá passive PAD; UNKNOWN chỉ do chất
-lượng ảnh chưa đủ. Video phát lại chưa được kiểm chứng; ảnh giấy và ảnh tĩnh trên
-màn hình khác vẫn chưa thử.
+lượng ảnh chưa đủ. Nếu ảnh không kính không khớp member và không có PAD score,
+chưa thể kết luận PAD đã chặn ảnh in. Ca ảnh in này và ảnh tĩnh trên màn hình khác
+vẫn chưa có kết quả; giữ nguyên bằng chứng replay hiện có.
 
 **Lệnh người thật để tái lập:** chỉ `member_001` đứng trước webcam, đủ sáng và mặt rõ:
 

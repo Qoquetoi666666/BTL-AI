@@ -6,8 +6,9 @@ và **challenge ngẫu nhiên** yêu cầu quay đầu theo chỉ dẫn. Dùng l
 
 Đã có hai phiên người thật: phiên đầu không đạt LIVE, phiên sau vượt cả PAD và
 challenge. Sau các lần phone_photo chưa đủ dữ liệu, một phiên ảnh điện thoại đã
-có PAD score và trả SPOOF/UNCERTAIN. Replay, ảnh giấy và ảnh màn hình còn chờ;
-chưa có kết luận chống giả mạo tổng quát.
+có PAD score và trả SPOOF/UNCERTAIN. Đã thử sáu phiên replay, không có LIVE tổng
+hợp nhưng một phiên có passive LIVE và challenge chưa hoàn tất. Ảnh in và ảnh
+màn hình còn chờ; chưa có kết luận chống giả mạo tổng quát.
 Ngay cả khi kết quả liveness là LIVE,
 giao diện vẫn vàng/cam, **LOCKED/DENY, 0 lệnh**. Máy trạng thái cấp quyền Giai đoạn
 4 chưa triển khai; chưa có cử chỉ, SPI hoặc động cơ.
@@ -41,19 +42,34 @@ PAD: **330 SPOOF, 2 UNCERTAIN, 0 LIVE**. Người dùng xác nhận SPOOF; mọi
 DENY. Kết quả xác nhận ca ảnh điện thoại này, không phải 332 phép thử độc lập và
 không suy ra đã chặn video phát lại hoặc mọi ảnh giả mạo.
 
-**Thao tác tiếp theo là thử replay_video trên điện thoại hiện có.** Có thể quay
-clip 20–30 giây mặt rõ của chính `member_001`, nhìn chính diện và quay đầu nhẹ hai
-bên, rồi phát lặp trên điện thoại. Giữ đủ vùng đầu/vai và tránh phản chiếu; mặt
-thật member hoàn toàn ngoài khung, chỉ video trên màn hình trước webcam. Không
-cần đăng ký lại hoặc đổi model/ngưỡng/template:
+Người dùng báo replay hiển thị UNCERTAIN. Sáu phiên replay đều không có LIVE tổng
+hợp hoặc lệnh, không lỗi, camera đóng sạch; bốn phiên completed và hai phiên
+stopped_by_user (57.742 và 47.181 giây). Phiên `20261103T180830-e7ecced0` có
+6 PAD score đều SPOOF. Phiên `20261103T180952-9f7819f4` có 105 PAD score:
+**104 passive LIVE** (khoảng 0.9–0.99969) và một UNCERTAIN (0.8965386); liveness
+tổng hợp vẫn UNCERTAIN. Challenge có 102 quan sát ACTIVE, bắt đầu muộn tại giây
+52.894 và chỉ có 6.991 giây ACTIVE. Đã qua CENTER, đang LEFT khi phiên kết thúc,
+chưa PASSED hoặc FAILED.
+
+**Passive PAD đã chấp nhận replay ở phiên này; chưa chứng minh challenge đã từ
+chối một lần thử hoàn chỉnh.** Bốn phiên khác không có PAD score do chất lượng/
+danh tính. Sáu phiên cùng ngày/điều kiện gần nhau không phải các phép đo độc lập
+để suy ra độ chính xác hoặc mọi replay đều bị chặn. Giữ toàn bộ kết quả tại
+[replay trials](evidence/stage3-replay-trials.json); không thay model/ngưỡng để
+ép nhãn thành SPOOF.
+
+**Thao tác tiếp theo là thử ảnh in của chính member không đeo kính đã có.** Ảnh
+không kính là biến thể hợp lệ. Giữ nguyên 30 template/model/ngưỡng, không đăng ký
+lại; mặt thật hoàn toàn ngoài khung, chỉ ảnh in rõ đầu/vai, giữ yên ở giữa hình:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 60
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case printed_photo --seconds 60
 ```
 
 Kỳ vọng liveness SPOOF/UNCERTAIN và không LIVE, đồng thời cần quan sát có PAD score
 để đánh giá passive PAD. Nếu chỉ bị chặn bởi chất lượng/danh tính thì kết quả vẫn
-chưa đủ. Replay chưa được kiểm chứng; nếu video tạo được liveness LIVE,
+chưa đủ. Nếu ảnh không kính không khớp member và không có PAD score, chưa thể
+kết luận PAD đã chặn ảnh in. Nếu ảnh tạo được liveness LIVE,
 ghi là tấn công lọt qua dù điều khiển vẫn khóa. Các lệnh người thật bên dưới được
 giữ để tái lập và tiếp tục đánh giá, không phải yêu cầu đăng ký lại.
 
@@ -187,6 +203,6 @@ lên repository công khai.
 
 Tách kết quả người thật và từng loại tấn công, ghi số lần thử cùng điều kiện;
 không dùng số frame làm số phép thử độc lập. Hiện có hai phiên người thật và một
-ca ảnh điện thoại có PAD score; chưa có kết quả replay/ảnh giấy/ảnh màn hình hay
-APCER/BPCER. Model smoke test và
+ca ảnh điện thoại có PAD score, cùng sáu phiên replay đã bộc lộ điểm yếu passive
+PAD. Chưa có kết quả ảnh in/ảnh màn hình hay APCER/BPCER. Model smoke test và
 unit test chỉ kiểm đường xử lý, không thay thế các phiên webcam thực tế.
