@@ -7,6 +7,8 @@ phiên mới đã khớp member và PAD trả 330 SPOOF, hai UNCERTAIN, không L
 không kính cũng đã khớp member, trả 449 SPOOF và một UNCERTAIN, không LIVE; người
 dùng xác nhận hiển thị SPOOF. Sáu phiên replay chưa có LIVE tổng hợp,
 nhưng có 104 passive LIVE và challenge chưa hoàn tất trước khi hết phiên.
+Phiên replay mới được người thử xác nhận đang phát đã có 985 PAD SPOOF và 60
+ảnh chạy lại offline cùng kết quả; chưa thay thế hạn chế của các phiên trước.
 Chưa nghiệm thu chống giả mạo đầy đủ: còn ảnh màn hình và đánh giá replay
 đủ điều kiện/thời gian trên nhiều phiên độc lập.**
 Bước 2 được chấp nhận với một member và một outsider, checkpoint `e668c21`;
@@ -58,6 +60,7 @@ vẫn LOCKED/DENY, không màu xanh, 0 lệnh động cơ, giao thức NOT_CONFI
 | Replay video, sáu phiên | 6346 frame; không LIVE tổng hợp/không lệnh. PAD chấm 111 lần: 6 SPOOF, 104 LIVE, 1 UNCERTAIN. Một challenge bắt đầu muộn và chưa hoàn tất khi hết phiên; chưa chứng minh từ chối một attempt đầy đủ | [Sáu phiên replay](evidence/stage3-replay-trials.json) |
 | Ảnh in không đeo kính | 1014 frame / 60.040312 giây, 16.889 FPS; 450 match member/PAD scores: 449 SPOOF, một UNCERTAIN; không LIVE, không lỗi và camera đóng sạch | [Phiên ảnh in](evidence/stage3-printed-photo.json) |
 | Capture nhãn replay_video, thực tế video dừng | 1494 frame / 90.016453 giây, 16.597 FPS; hai PAD SPOOF, một PNG lưu/đánh giá lại SPOOF. Người dùng xác nhận video dừng/ảnh tĩnh và mặt thật trong lúc thử; chưa tính F10 | [Capture riêng tư](evidence/stage3-replay-private-capture.json) |
+| Replay được người thử xác nhận đang phát | 1462 frame / 90.046834 giây, 16.236 FPS; 985 PAD SPOOF, không LIVE, 60 PNG offline đều SPOOF và score khớp. Chỉ là kết quả phiên này; phần mặt dưới ở mẫu đầu được chú thích | [Replay xác nhận](evidence/stage3-replay-confirmed.json) |
 | Tách PAD/challenge và hủy bằng chứng | Không chấp nhận chỉ một lớp; UNKNOWN, epoch mới, mất chất lượng, lỗi model và hết hạn không giữ LIVE cũ; cooldown không bị bỏ qua bởi frame nghi ngờ | [Coordinator tests](../tests/integration/test_liveness_pipeline.py) |
 | LIVE trong session và nhãn tấn công do người thử nhập | Vẫn log LOCKED/DENY, 0 lệnh; nhãn case không ép kết quả model thành đáp án mong muốn | [Session tests](../tests/integration/test_faces_session.py) |
 
@@ -209,6 +212,33 @@ Một PNG và hai lần PAD chấm điểm không tái hiện hay khắc phục 
 trước đó. Xem [bằng chứng tổng hợp](evidence/stage3-replay-private-capture.json);
 không đưa ảnh gốc hoặc index có bbox vào tài liệu công khai.
 
+## Replay được người thử xác nhận đang phát — PAD từ chối phiên này
+
+Phiên `20261103T185213-05860e5c` có 1462 frame / 90.046834 giây, 16.236 FPS.
+1460 frame có một detection, hai frame không có mặt; không frame hai mặt. Có
+1157 detections GOOD và 303 UNCERTAIN với LOW_CONFIDENCE. Danh tính có 985
+MATCHED, 172 STABILIZING, 301 LOW_QUALITY, hai OCCLUDED và hai REACQUIRED.
+ID hiển thị luôn 1, epoch tăng 0→1→2 khi gián đoạn; không xem ID là danh tính.
+
+985 PAD scores đều SPOOF, live-score 5.702561493937656e-9–0.10906597539619173.
+Không passive LIVE, combined LIVE hoặc challenge ACTIVE/PASSED. Cả 1529 sự kiện
+LOCKED/DENY, 0 lệnh; không lỗi, camera đóng sạch. Người dùng xác nhận video đã
+phát liên tục và mặt thật ngoài khung trong lúc thử.
+
+60 PNG được lưu ở frame 18–712, giây 0.480–43.902; khoảng mẫu 500–7585 ms, đạt
+trần 60 ảnh nên không ghi phần còn lại. Chạy evaluator bằng cùng model/ngưỡng
+cho 60/60 SPOOF, chênh lệch score tối đa 0.0. 60 hash pixel khác nhau chỉ chứng
+minh ảnh thay đổi, không tự chứng minh chuyển động của clip hoặc ground truth.
+
+Xem cục bộ mẫu số 0/30/59 cho thấy điện thoại hiển thị mặt; mẫu đầu còn có một
+phần mặt dưới người cầm máy ở mép trên, không có detection thứ hai. Giữ quan sát
+này bên cạnh xác nhận của người thử, không gán danh tính/nguồn cho mọi detection.
+Không xuất PNG, bbox hoặc embedding. [Bằng chứng tổng hợp](evidence/stage3-replay-confirmed.json).
+
+Đây là một phiên bị từ chối với một thiết bị/điều kiện. 985 output và 60 PNG có
+tương quan, không phải lượt thử độc lập hay độ chính xác 100%. Ca 104 passive
+LIVE trước đó vẫn được giữ, chưa được tái hiện/khắc phục bằng kết quả phiên này.
+
 ## Sửa lỗi đóng cửa sổ Qt — 04/11/2026
 
 Phiên FAILED `20261103T134823-74c1095e` báo `NULL guiReceiver` khi đọc trạng thái
@@ -248,11 +278,12 @@ nhãn đáp án; tối đa 60 PNG, cách nhau ít nhất 500 ms. Không thêm �
 không huấn luyện và không phát lệnh. Bộ kiểm thử hiện tại đạt **259 test**, gồm
 PNG giữ nguyên pixel, đánh giá lại PAD thật trên ảnh mẫu công khai, mặc định không
 lưu ảnh và xử lý lỗi ghi/đóng file an toàn. Xem [log](evidence/stage3-capture-tests.txt).
-Đã có một PNG capture thực và đánh giá offline như mục trên; phiên thực tế chưa
-phát video liên tục. Tái thử bằng lệnh 90 giây trong [hướng dẫn](stage3.md): bật
-PLAY/loop, giữ mặt thật ngoài khung suốt phiên, giảm độ sáng màn hình và tránh
-phản chiếu để thấy rõ mắt/mũi/má. Không thay model/ngưỡng chỉ để ép kết quả SPOOF.
+Đã có hai phiên capture thực: phiên tạm dừng/lẫn mặt thật lưu một PNG, phiên
+replay được xác nhận đang chạy lưu 60 PNG; cả hai đã đánh giá offline. Bước tiếp
+theo là đối chứng người thật bằng `liveness --case live --seconds 90
+--capture-private` theo [hướng dẫn](stage3.md), cất điện thoại và làm prompt ngẫu
+nhiên. Giữ model/ngưỡng để so sánh; không ép kết quả LIVE hoặc SPOOF.
 Ghi PNG có thể giảm FPS nên phiên chẩn đoán không thay baseline bình thường.
 
-Bổ sung ảnh màn hình và replay đủ điều kiện ở phiên riêng; mọi lần LIVE trong
+Bổ sung ảnh màn hình và các phiên replay độc lập; mọi lần LIVE trong
 ca tấn công cần được ghi nhận. Nhãn `--case` không làm thay đổi kết quả model.

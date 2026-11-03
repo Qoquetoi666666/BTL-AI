@@ -6,8 +6,9 @@ của người dùng. Bước 2 được chấp nhận trong phạm vi hiện c�
 nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
 phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Một ca ảnh điện thoại đã
 có PAD score và trả SPOOF/UNCERTAIN. Sáu phiên replay trước capture chưa có LIVE tổng hợp,
-nhưng một phiên có 104 passive LIVE. Ảnh in đã có PAD score SPOOF/UNCERTAIN;
-ảnh màn hình còn chờ, điểm yếu replay chưa giải quyết.**
+nhưng một phiên có 104 passive LIVE. Phiên PLAY liên tục mới có 985 PAD SPOOF và
+60 PNG đánh giá offline đều SPOOF; kết quả một video chưa giải quyết điểm yếu
+replay trước đó. Ảnh màn hình còn chờ.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -60,6 +61,16 @@ chấm PAD, đều SPOOF; lưu một PNG đúng giới hạn 500 ms và evaluato
 này **không phải replay liên tục/F10 hoặc dữ liệu live gốc**. Một PNG không cho
 thấy chuyển động; không coi đây là tái hiện ca 104 passive LIVE hoặc đã khắc phục
 điểm yếu đó. Xem [capture thực](docs/evidence/stage3-replay-private-capture.json).
+
+Phiên mới `20261103T185213-05860e5c` hoàn thành `1462` frame / `90.046834` giây,
+`16.236` FPS; `985` quan sát member/PAD đều SPOOF, không có passive LIVE,
+challenge ACTIVE/PASSED hoặc LIVE tổng hợp. Không lỗi, camera đóng sạch, 1529 sự
+kiện DENY. Người dùng xác nhận video PLAY liên tục và chỉ video trong khung.
+Đã lưu 60 PNG, evaluator giữ nguyên cấu hình cho **60/60 SPOOF**. Kiểm tra mẫu
+PNG đầu có một phần mặt dưới người cầm ở rìa trên, không có mặt thứ hai được
+detector trả về; không tự gán vai trò cho mọi track/ảnh. Đây là kết quả một
+video/cấu hình, không phải 985 hoặc 60 lượt thử độc lập; xem
+[replay đã xác nhận](docs/evidence/stage3-replay-confirmed.json).
 
 Ảnh in của chính member không kính đã được thử, giữ nguyên gallery. Phiên
 `20261103T182230-071a825b` hoàn thành `1014` frame / `60.040312` giây, `16.889` FPS;
@@ -123,7 +134,17 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: chạy lại 90 giây với video PLAY liên tục.**
+**Bước tiếp theo: đối chứng người thật riêng biệt, cùng cấu hình.** Đưa điện thoại
+ra khỏi hình, chỉ `member_001` đứng trước webcam và làm các prompt ngẫu nhiên.
+Giữ nguyên 30 template/model/ngưỡng, chạy:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 90 --capture-private
+```
+
+Liveness LIVE vẫn vàng/cam, LOCKED/DENY ở bước 3; đây chưa là quyền điều khiển.
+
+**Lệnh replay để tái lập phiên đã chạy:**
 Người dùng xác nhận `VID20261104010614.mp4` trên Ubuntu là clip người thật gốc,
 không phải webcam quay màn hình; không gán SPOOF trực tiếp cho file gốc. Bật PLAY
 trên điện thoại và lặp clip nếu ngắn, không để dừng ở ảnh. Giảm độ sáng màn hình
@@ -134,16 +155,18 @@ ngoài hình **trong suốt phiên**, chỉ màn hình trước webcam:
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
 ```
 
-Capture/evaluator đã chạy trên một PNG riêng tư thực. `--capture-private` mặc
+Capture/evaluator đã chạy trên dữ liệu webcam thực, mới nhất có 60 PNG riêng tư.
+`--capture-private` mặc
 định tắt, chỉ dùng với liveness và nhãn case rõ ràng. Khi bật, lưu tối đa 60
 PNG nguyên khung cách nhau ít nhất 500 ms, chỉ frame có PAD score bất kể LIVE/
 SPOOF/UNCERTAIN, kèm index trạng thái/thời gian tại `logs/private/SESSION-frames`.
 Dữ liệu riêng tư, bị Git bỏ qua, chỉ giữ cục bộ và không upload; phiên không bật
 capture không tự lưu ảnh. Giữ nguyên 30 template/model/ngưỡng.
 
-Kiểm thử mở rộng: **259 test đạt, không ghi nhận skip**;
+Checkpoint kiểm thử trước: **259 test đạt, không ghi nhận skip**;
 [log capture/evaluator](docs/evidence/stage3-capture-tests.txt). Roundtrip trong
-bộ test dùng pixel fixture/thư mục tạm, tách khỏi phiên thực đã lưu một PNG.
+bộ test dùng pixel fixture/thư mục tạm, tách khỏi các phiên webcam thực; bộ test
+không chạy lại trong lần cập nhật tài liệu này.
 
 Sau phiên, thay SESSION bằng ID thực tế và chạy tại thư mục gốc dự án:
 

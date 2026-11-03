@@ -10,7 +10,8 @@ phiên đầu không LIVE, phiên sau vượt PAD/challenge. Một ca phone_phot
 score và trả SPOOF/UNCERTAIN; các retry trước còn giữ trong bằng chứng. Sáu phiên
 replay trước capture không có LIVE tổng hợp, nhưng một phiên có 104 passive LIVE và challenge
 chưa kết thúc. Ảnh in không kính đã có PAD score SPOOF/UNCERTAIN; ảnh màn hình
-chưa thử và điểm yếu replay còn mở. Ca ba người và
+chưa thử. Phiên PLAY liên tục mới có 985 PAD SPOOF, 60 PNG offline đều SPOOF;
+điểm yếu 104 passive LIVE cũ vẫn còn mở. Ca ba người và
 outsider thứ hai vẫn hoãn, không coi là đã đạt.**
 
 Ngày 03/11/2026 người dùng chỉ có hai người để thử và yêu cầu chuyển bước tiếp.
@@ -77,6 +78,21 @@ Có 25 frame hai detections tại khoảng 70.18–81.856 giây, không gán vai
 từng track. Phiên này chưa tái hiện hoặc giải quyết ca 104 passive LIVE trước đó.
 Xem [capture thực và offline](evidence/stage3-replay-private-capture.json).
 
+Phiên `20261103T185213-05860e5c` hoàn thành 1462 frame / 90.046834 giây,
+16.236 FPS, ID 1 ổn định, tối đa một mặt được phát hiện. Có 985 quan sát member/
+PAD đều SPOOF (score 5.70256e-9–0.109066), 0 passive LIVE, challenge ACTIVE/PASSED
+hoặc LIVE tổng hợp. Không lỗi, camera đóng sạch; cả 1529 sự kiện DENY. Đã lưu
+60 PNG từ frame 18–712, khoảng 0.480–43.902 giây; evaluator MiniFASNetV2 thực
+cho 60/60 SPOOF với cấu hình không đổi.
+
+Người dùng xác nhận video PLAY liên tục và chỉ video trong khung. Ba PNG mẫu
+0/30/59 đã được xem cục bộ, đều có mặt trên điện thoại; PNG 0 còn có một phần mặt
+dưới người cầm ở rìa trên, không có detection mặt thứ hai. Ghi chú đầu phiên này
+không gán vai trò cho mọi track hoặc ground truth cho toàn bộ ảnh. Kết quả chỉ
+thuộc một video/một cấu hình, không phải 985 hay 60 phép thử độc lập; không giải
+quyết ca 104 passive LIVE trước đó. Xem
+[replay được xác nhận](evidence/stage3-replay-confirmed.json).
+
 Phiên printed_photo `20261103T182230-071a825b` hoàn thành 1014 frame /
 60.040312 giây, 16.889 FPS; có 450 quan sát member và chấm PAD: 449 SPOOF
 (score 9.172e-7–0.138922), một UNCERTAIN (0.418506), 0 passive LIVE,
@@ -108,7 +124,7 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
 | 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; checkpoint e668c21 | Tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
-| 3 — Liveness/PAD | Có người thật LIVE, ảnh điện thoại/in có PAD SPOOF; điểm yếu replay còn mở. Đã capture một PNG thực nhưng thủ tục tạm dừng/lẫn mặt thật, chưa phải phép thử F10 hợp lệ | Chạy lại PLAY/loop liên tục, mặt thật ngoài khung toàn phiên; screen_photo và đánh giá nhiều phiên còn thiếu |
+| 3 — Liveness/PAD | Có người thật LIVE, ảnh điện thoại/in có PAD SPOOF; phiên PLAY liên tục mới có 985 PAD SPOOF và 60 PNG offline SPOOF. Ca 104 passive LIVE cũ vẫn mở; mọi phiên LOCKED | Đối chứng người thật 90 giây cùng cấu hình có capture; screen_photo và đánh giá nhiều phiên còn thiếu |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
 | 6 — Byte mô phỏng | Chưa bắt đầu | Giai đoạn 5 đạt, mapper và MockTransport; mapping chính thức để kiểm chứng byte |
@@ -157,19 +173,20 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Replay, sáu phiên | 0 LIVE tổng hợp, 0 lệnh; bốn completed, hai stopped_by_user, không lỗi và đóng camera sạch. Một phiên có 104 passive LIVE; challenge bắt đầu muộn, chỉ ACTIVE 6.991 giây rồi hết phiên, chưa PASSED/FAILED. Bốn phiên không có PAD score | [Replay trials](evidence/stage3-replay-trials.json) |
 | Ảnh in không kính | Completed, 1014 frame / 60.040312 giây, 16.889 FPS; 450 member/PAD scored: 449 SPOOF, 1 UNCERTAIN, 0 passive LIVE/challenge ACTIVE/PASSED/LIVE tổng hợp. Người dùng xác nhận SPOOF, không lỗi, camera đóng sạch, DENY | [Phiên ảnh in](evidence/stage3-printed-photo.json) |
 | Ảnh màn hình | Chưa thử; không suy ra kết quả từ ảnh điện thoại hoặc ảnh in | [Hướng dẫn](stage3.md) |
-| Hồi quy có private capture/evaluator | 259 test đạt, không ghi nhận skip; roundtrip trong bộ test dùng pixel fixture/thư mục tạm, phân biệt với PNG webcam thực ở dòng sau | [Log capture tests](evidence/stage3-capture-tests.txt) |
+| Hồi quy có private capture/evaluator | Checkpoint trước có 259 test đạt, không skip; roundtrip dùng pixel fixture/thư mục tạm. Không chạy lại bộ test trong lần cập nhật tài liệu này | [Log capture tests](evidence/stage3-capture-tests.txt) |
 | Capture thực và passive offline | 1494 frame, 16.597 FPS; hai PAD SPOOF cách nhau 110 ms, lưu một PNG đúng giới hạn, offline cho cùng score 0.006103471941069777. Người dùng xác nhận tạm dừng/lẫn mặt thật nên chưa là replay liên tục/F10; không lỗi, đóng sạch, DENY | [Capture thực](evidence/stage3-replay-private-capture.json) |
+| Replay PLAY liên tục và offline | 1462 frame, 16.236 FPS; 985 member/PAD đều SPOOF, 0 LIVE tổng hợp. Lưu 60 PNG, offline 60/60 SPOOF cùng cấu hình; user xác nhận PLAY/khung chỉ video, PNG đầu có phần mặt dưới ở rìa. Không lỗi, đóng sạch, 1529 sự kiện DENY | [Replay đã xác nhận](evidence/stage3-replay-confirmed.json) |
 | Quyền, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
 Đã xác nhận `VID20261104010614.mp4` trên Ubuntu là clip người thật gốc, không phải
 webcam quay màn hình. Không gán nhãn SPOOF cho file gốc để đánh giá replay.
-Đã có một PNG thực và đã đánh giá offline; thủ tục vừa rồi bị tạm dừng và lẫn mặt
-thật theo xác nhận người dùng. Bước tiếp theo là bật PLAY liên tục, loop nếu clip
-ngắn, giảm độ sáng điện thoại/tránh phản chiếu và giữ yên; mặt thật ngoài khung
-trong toàn phiên. Chạy lại cùng lệnh:
+Phiên tạm dừng/lẫn mặt thật trước vẫn giữ làm lịch sử; sau đó đã có phiên PLAY
+liên tục mới cùng capture/offline như trên. Bước tiếp theo là đối chứng người
+thật riêng biệt, cùng cấu hình: điện thoại ngoài hình, chỉ member làm các prompt
+ngẫu nhiên. Chạy:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 90 --capture-private
 ```
 
 Tùy chọn mặc định tắt; khi bật chỉ lưu frame có PAD score bất kể outcome, tối đa

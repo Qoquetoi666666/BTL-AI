@@ -93,7 +93,43 @@ phiên này để coi điểm yếu 104 passive LIVE trước đó đã được
 [báo cáo capture](evidence/stage3-replay-private-capture.json); PNG/index chỉ giữ
 trong `logs/private`.
 
-## Lần kiểm chứng replay tiếp theo: video phải đang chạy
+## Replay được người thử xác nhận đang phát — 985 PAD SPOOF
+
+Phiên `20261103T185213-05860e5c` chạy 1462 frame / 90.046834 giây, 16.236 FPS;
+985 quan sát khớp member và được PAD chấm đều SPOOF (live-score
+5.70256e-9–0.109066). Không passive LIVE, challenge ACTIVE/PASSED hoặc LIVE tổng
+hợp. Mọi 1529 sự kiện LOCKED/DENY, không lỗi, camera đóng sạch. Chỉ có ID 1 nhưng
+epoch tăng khi mất/phục hồi ngắn; ID hiển thị ổn định không thay thế xác thực.
+
+Đã lưu đủ 60 PNG, khung 18–712 ở giây 0.480–43.902. Đánh giá offline bằng nguyên
+model/ngưỡng cho **60/60 SPOOF, score khớp hoàn toàn**. Mức trần 60 ảnh khiến
+phần còn lại của phiên không được lưu. Các PNG khác pixel không tự chứng minh
+chuyển động video; người dùng xác nhận video đang phát liên tục và mặt thật
+ngoài khung. Khi xem cục bộ ba mẫu đầu/giữa/cuối, mặt trên điện thoại nằm trong
+khung; mẫu đầu còn thấy một phần mặt dưới người cầm máy ở mép trên, không có
+detection thứ hai. Giữ chi tiết này, không tự gán ground truth cho từng track.
+
+Kết quả xác nhận từ chối trong phiên này, không phải 985 phép thử độc lập hoặc
+bằng chứng điểm yếu 104 passive LIVE cũ đã được khắc phục. Xem
+[replay đã xác nhận và offline](evidence/stage3-replay-confirmed.json).
+
+## Bước tiếp theo — đối chứng người thật với cùng cấu hình
+
+Cất điện thoại khỏi khung; chỉ member_001 đứng trước webcam, ánh sáng tương tự
+phiên vừa thử. Giữ nguyên gallery/model/ngưỡng và làm theo các hướng quay đầu
+ngẫu nhiên trên preview. Chạy từ terminal Ubuntu:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 90 --capture-private
+```
+
+Lệnh chủ động lưu tối đa 60 ảnh riêng tư để đối chiếu người thật với replay.
+Kỳ vọng có khả năng hoàn tất PAD và challenge để liveness LIVE; quyền điều khiển
+vẫn LOCKED/DENY ở giai đoạn 3. Ghi cả trường hợp không hoàn tất và lý do, không
+đổi ngưỡng để ép LIVE. Ca screen_photo trên màn hình khác và đánh giá nhiều phiên
+vẫn còn thiếu.
+
+## Tái lập ca replay có capture
 
 Người dùng xác nhận `VID20261104010614.mp4` trên Ubuntu là **clip người thật gốc**,
 không phải video webcam quay màn hình điện thoại phát lại. File gốc là dữ liệu
@@ -114,9 +150,10 @@ nguyên khung** nhằm đối chiếu offline:
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
 ```
 
-Đây là hướng dẫn tái thử sau phiên video dừng đã ghi nhận. `--capture-private`
+Đây là lệnh tái lập replay khi cần; bước tiếp theo hiện là đối chứng người thật ở
+trên. `--capture-private`
 là tùy chọn, mặc định tắt, chỉ dùng ở chế độ
-`liveness` với nhãn `--case` rõ ràng. Các lần chạy trước không tự lưu ảnh webcam.
+`liveness` với nhãn `--case` rõ ràng. Phiên không bật tùy chọn không tự lưu ảnh webcam.
 Khi chủ động bật tùy chọn:
 
 - Lưu tối đa **60 PNG nguyên khung**, cách nhau ít nhất **500 ms**, tại
