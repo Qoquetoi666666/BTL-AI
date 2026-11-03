@@ -1,0 +1,144 @@
+"""GUI initialization safety and overlays without opening a real window."""
+
+import subprocess
+import sys
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+import numpy as np
+
+from src.core import Frame
+from src.ui.overlay import OverlayUI
+
+
+class OverlayUITest(unittest.TestCase):
+    def setUp(self):
+        self.cv2 = SimpleNamespace(
+            WINDOW_NORMAL=0,
+            FONT_HERSHEY_SIMPLEX=0,
+            LINE_AA=16,
+            WND_PROP_VISIBLE=4,
+            namedWindow=Mock(),
+            destroyWindow=Mock(),
+            flip=Mock(side_effect=lambda image, axis: np.flip(image, axis).copy()),
+            putText=Mock(side_effect=self.draw_on_image),
+            imshow=Mock(),
+            waitKey=Mock(return_value=-1),
+            getWindowProperty=Mock(return_value=1),
+        )
+        patches = (
+            patch.dict("sys.modules", {"cv2": self.cv2}),
+            patch.dict("os.environ", {"DISPLAY": ":123"}, clear=True),
+            patch("src.ui.overlay.sys.platform", "linux"),
+            patch("src.ui.overlay.subprocess.run", return_value=subprocess.CompletedProcess([], 0, "", "")),
+        )
+        for current_patch in patches:
+            started = current_patch.start()
+            self.addCleanup(current_patch.stop)
+            if current_patch is patches[-1]:
+                self.run_probe = started
+
+    @staticmethod
+    def draw_on_image(image, *args):
+        image[0, 0] = 255
+
+    def test_successful_child_probe_precedes_parent_window(self):
+        order = []
+        self.run_probe.side_effect = lambda *args, **kwargs: (
+            order.append("probe") or subprocess.CompletedProcess([], 0, "", "")
+        )
+        self.cv2.namedWindow.side_effect = lambda *args: order.append("parent")
+        ui = OverlayUI("Preview", False)
+        self.addCleanup(ui.close)
+        self.assertEqual(order, ["probe", "parent"])
+        self.assertTrue(ui.opened)
+        args, kwargs = self.run_probe.call_args
+        self.assertEqual(args[0][:2], [sys.executable, "-c"])
+        probe = args[0][2]
+        self.assertIn("resource.setrlimit(resource.RLIMIT_CORE, (0, 0))", probe)
+        self.assertLess(probe.index("resource.setrlimit"), probe.index("import cv2"))
+        self.assertIn("cv2.namedWindow", probe)
+        self.assertIn("cv2.destroyAllWindows", probe)
+        self.assertNotIn("VideoCapture", probe)
+        self.assertEqual(kwargs, {"capture_output": True, "text": True, "timeout": 5, "check": False})
+        self.cv2.namedWindow.assert_called_once_with("Preview", self.cv2.WINDOW_NORMAL)
+
+    def test_native_child_failure_raises_readable_error_before_parent_gui(self):
+        self.run_probe.return_value = subprocess.CompletedProcess([], -6, "", "qt.qpa: could not connect to display :123")
+        with self.assertRaisesRegex(RuntimeError, "mã thoát -6.*could not connect to display"):
+            OverlayUI("Preview", False)
+        self.cv2.namedWindow.assert_not_called()
+
+    def test_child_failure_uses_stdout_when_stderr_is_empty(self):
+        self.run_probe.return_value = subprocess.CompletedProcess([], 1, "GUI unavailable", "")
+        with self.assertRaisesRegex(RuntimeError, "GUI unavailable"):
+            OverlayUI("Preview", False)
+        self.cv2.namedWindow.assert_not_called()
+
+    def test_child_timeout_is_a_readable_runtime_error(self):
+        self.run_probe.side_effect = subprocess.TimeoutExpired("GUI probe", 5)
+        with self.assertRaisesRegex(RuntimeError, "GUI preview quá hạn 5 giây"):
+            OverlayUI("Preview", False)
+        self.cv2.namedWindow.assert_not_called()
+
+    def test_child_launch_failure_is_a_readable_runtime_error(self):
+        self.run_probe.side_effect = OSError("interpreter unavailable")
+        with self.assertRaisesRegex(RuntimeError, "kiểm tra GUI preview: interpreter unavailable"):
+            OverlayUI("Preview", False)
+        self.cv2.namedWindow.assert_not_called()
+
+    def test_missing_display_fails_without_starting_a_child_or_parent_window(self):
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "DISPLAY"):
+                OverlayUI("Preview", False)
+        self.run_probe.assert_not_called()
+        self.cv2.namedWindow.assert_not_called()
+
+    def test_non_mirrored_overlay_draws_only_on_an_image_copy(self):
+        raw = np.zeros((8, 10, 3), np.uint8)
+        original = raw.copy()
+        ui = OverlayUI("Preview", False)
+        self.addCleanup(ui.close)
+        self.assertTrue(ui.show(Frame(0, 100, raw), 29.5))
+        shown = self.cv2.imshow.call_args.args[1]
+        self.assertIsNot(shown, raw)
+        self.assertFalse(np.shares_memory(shown, raw))
+        np.testing.assert_array_equal(raw, original)
+        self.assertTrue(np.all(shown[0, 0] == 255))
+        self.cv2.flip.assert_not_called()
+
+    def test_mirrored_overlay_preserves_original_image(self):
+        raw = np.arange(8 * 10 * 3, dtype=np.uint8).reshape((8, 10, 3))
+        original = raw.copy()
+        ui = OverlayUI("Preview", True)
+        self.addCleanup(ui.close)
+        self.assertTrue(ui.show(Frame(1, 200, raw), 30))
+        shown = self.cv2.imshow.call_args.args[1]
+        self.assertFalse(np.shares_memory(shown, raw))
+        np.testing.assert_array_equal(raw, original)
+        np.testing.assert_array_equal(shown[1:], np.flip(original, 1)[1:])
+        self.cv2.flip.assert_called_once()
+        self.assertIs(self.cv2.flip.call_args.args[0], raw)
+        self.assertEqual(self.cv2.flip.call_args.args[1], 1)
+
+    def test_quit_keys_request_exit_and_close_is_idempotent(self):
+        for key in (ord("q"), ord("Q"), 27):
+            with self.subTest(key=key):
+                self.cv2.waitKey.return_value = key
+                ui = OverlayUI("Preview", False)
+                self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
+                ui.close()
+                ui.close()
+                self.assertFalse(ui.opened)
+        self.assertEqual(self.cv2.destroyWindow.call_count, 3)
+
+    def test_window_close_requests_exit(self):
+        self.cv2.getWindowProperty.return_value = 0
+        ui = OverlayUI("Preview", False)
+        self.addCleanup(ui.close)
+        self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
+
+
+if __name__ == "__main__":
+    unittest.main()

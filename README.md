@@ -1,0 +1,148 @@
+# BTL AI — nhận diện thành viên và điều khiển động cơ bằng cử chỉ
+
+Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
+**Hiện tại: bước 0 — khung chương trình và webcam.** Chưa có nhận diện mặt,
+liveness, cử chỉ hay SPI. Giao diện luôn `LOCKED / DENY`; giao thức thầy để
+`NOT_CONFIGURED`. Không có lệnh động cơ.
+
+Phần mềm đã có kiểm thử tự động; **webcam thật chưa nghiệm thu** vì OpenCV không
+mở được camera trong môi trường trợ lý. Không chuyển bước 1 trước khi có log
+webcam và nghiệm thu theo [kế hoạch kiểm thử](docs/test_plan.md).
+Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progress.md).
+
+## Cài đặt
+
+Đã kiểm thử bằng Python **3.12.15**, OpenCV 4.13.0.92, NumPy 2.4.2,
+PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **41/41 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
+chưa dùng Python đó để xác nhận toàn bộ chương trình. Phụ thuộc được khóa trong
+`requirements-laptop.txt`; kiểm thử dùng `unittest` có sẵn trong Python.
+
+Nếu máy có `uv`, chạy tại thư mục dự án:
+
+```bash
+UV_CACHE_DIR=/tmp/btl-ai-uv-cache uv venv --python python3 --no-python-downloads .venv
+UV_CACHE_DIR=/tmp/btl-ai-uv-cache uv pip install --python .venv/bin/python --only-binary :all: -r requirements-laptop.txt
+```
+
+Trong workspace hiện tại, `.venv` và các thư viện **đã được cài**; có thể chạy
+ngay các lệnh bên dưới. Không cần tạo lại môi trường.
+
+Nếu không dùng `uv`, tạo môi trường bằng Python 3.11 trở lên (ưu tiên 3.12 để
+khớp lần đã kiểm thử), rồi cài bằng pip:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --only-binary :all: -r requirements-laptop.txt
+```
+
+Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
+`opencv-python-headless` vì preview cần GUI; hướng dẫn chính thức giải thích
+[cách chọn gói OpenCV](https://pypi.org/project/opencv-python/).
+
+## Chạy từng bước
+
+1. Kiểm tra môi trường và thiết bị:
+
+   ```bash
+   bash scripts/run.sh doctor
+   ```
+
+2. Kiểm tra phần mềm (camera giả, không bật webcam):
+
+   ```bash
+   bash scripts/test.sh
+   ```
+
+3. Mở hình webcam từ terminal trong phiên desktop laptop:
+
+   ```bash
+   bash scripts/run.sh preview --seconds 60
+   ```
+
+   Thử di chuyển trước camera và thay đổi ánh sáng. Quan sát hình cập nhật;
+   nhấn **Q** hoặc **Esc** để thoát, rồi mở lại để kiểm tra camera được giải phóng.
+   Chương trình tự kết thúc sau thời lượng đo, cộng thời gian khởi động/warm-up.
+   Preview có phản chiếu để dễ thao tác; không sửa frame gốc từ `VideoSource`.
+
+4. Đo baseline không có model, không vẽ giao diện:
+
+   ```bash
+   bash scripts/run.sh benchmark --seconds 10
+   ```
+
+   Hoặc `.venv/bin/python -m tools.benchmark --seconds 10`.
+   Mỗi phiên lưu một báo cáo `.json` và log sự kiện `.jsonl` trong `logs/private/`.
+   File được đặt tên theo UTC và ID riêng; không ghi đè lần thử trước.
+   Không tự lưu ảnh hay video webcam.
+
+5. Đối chiếu W01–W05 trong `docs/test_plan.md`, ghi kết quả và log vào
+   `docs/test_report.md`. Khi webcam đạt, lưu checkpoint Git và tiếp tục
+   **bước 1: phát hiện mọi khuôn mặt và theo dõi ID**.
+
+Các script dùng đường dẫn dự án nên gọi được từ thư mục khác. Khi chạy module
+`python -m ...` trực tiếp, đứng tại thư mục gốc dự án.
+
+## Cấu hình và đọc kết quả
+
+Sửa duy nhất [config/laptop.yaml](config/laptop.yaml) để chọn camera ID, backend,
+kích thước, FPS yêu cầu, warm-up và thư mục log. Có thể tạo bản sao YAML rồi dùng
+`bash scripts/run.sh preview --config /duong/dan/local.yaml`.
+Cấu hình thiếu/sai khóa hoặc số âm/NaN bị từ chối thay vì âm thầm dùng mặc định.
+Đường dẫn log tương đối được tính từ thư mục gốc dự án.
+
+`camera.reported` là thông số driver; `actual_frame_sizes` lấy từ ảnh đã đọc;
+`measured_fps = frames_read / measured_seconds` dùng đồng hồ monotonic và loại
+frame warm-up. `read_latency_ms.p50/p95` đo thời gian gọi `read()`, không phải độ
+trễ camera → lệnh. FPS preview bao gồm chi phí vẽ; dùng chế độ benchmark để lấy
+baseline. Timestamp frame là lúc host nhận ảnh sau `read()`, không phải lúc sensor
+chụp. Cách gọi camera dựa trên
+[API VideoCapture của OpenCV](https://docs.opencv.org/4.13.0/d8/dfe/classcv_1_1VideoCapture.html).
+
+Trạng thái `completed` chỉ nghĩa phiên đọc đã chạy hết thời lượng; không có nghĩa
+AI hoặc cổng nghiệm thu đã đạt. Camera lỗi trả exit code **1**, cấu hình/lỗi khởi
+chạy **2**, Ctrl+C **130**; kết quả lỗi không tự tạo FPS bằng 0 hay số liệu thành công.
+
+## Khi webcam chưa mở được
+
+Chạy trên terminal laptop, đóng ứng dụng đang dùng camera và kiểm tra:
+
+```bash
+ls -l /dev/video*
+v4l2-ctl --list-devices
+v4l2-ctl --device /dev/video0 --all
+```
+
+`v4l2-ctl` là công cụ chẩn đoán tùy chọn, không phải phụ thuộc Python. Trong lần
+kiểm tra này, `/dev/video0` là **Video Capture**, `/dev/video1` là **Metadata Capture**;
+không đổi sang video1 chỉ vì nó tồn tại. Nếu cần, thử `backend: v4l2` trong bản sao
+config. Không dùng `sudo` hoặc đổi quyền thiết bị để che lỗi. Trong sandbox có thể
+không thấy thiết bị dù laptop có webcam; cần chạy tại phiên desktop có quyền truy
+cập camera. Với máy headless, dùng `benchmark`; `preview` cần GUI.
+
+Nếu camera/driver bị treo ngay trong `VideoCapture.read()`, bản bước 0 chưa có
+watchdog cưỡng bức; xem lỗi đã biết trong báo cáo. Khi lỗi đọc được trả về, chương
+trình đóng nguồn và kết thúc; không tái dùng frame cũ, không tự nối lại.
+
+## Cấu trúc và lộ trình
+
+```text
+config/           Cấu hình laptop và giao thức thầy chưa cung cấp
+src/camera/       VideoSource, WebcamSource
+src/core/         Hợp đồng Frame
+src/ui/           Overlay khóa điều khiển
+src/session.py    Warm-up, phép đo, dọn tài nguyên
+src/app.py        CLI preview / benchmark / doctor
+tools/            Doctor, benchmark, test runner
+tests/            Unit và integration bằng nguồn giả
+docs/             Đề gốc, kiến trúc, test, tiến độ và kết quả
+scripts/          Lệnh khởi động và kiểm thử
+```
+
+Sau webcam: nhiều mặt/tracking → đăng ký `member_001` và `UNKNOWN` → liveness →
+quyền theo track → tay/pose/cử chỉ của đúng người → MockTransport → Jetson/SPI →
+STM32/động cơ. Mỗi bước phải có kiểm thử, log, lỗi đã biết và commit trước bước kế.
+Chi tiết: [kiến trúc](docs/architecture.md).
+
+Chưa có bộ cử chỉ, byte, pin SPI hoặc PWM chính thức; không suy đoán các giá trị
+đó. `logs/`, `outputs/`, dữ liệu khuôn mặt và model private được bỏ khỏi Git.
+Giữ ảnh đề gốc nguyên trạng; dữ liệu webcam không được đưa lên repository công khai.
