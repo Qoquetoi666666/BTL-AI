@@ -6,8 +6,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.config import DEFAULT_FACE_CONFIG, load_config
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack
+from src.config import DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, load_config
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity
 from src.event_log import EventLog
 from src.session import run_capture
 from src.vision import VisionError
@@ -15,17 +15,39 @@ from tests.integration.test_session import FakeClock, FakeSource
 
 
 class FacesSessionTests(unittest.TestCase):
-    def run_faces(self, pipeline):
+    def run_faces(self, pipeline, stage=1):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name) / "audit.jsonl"
         self.clock = FakeClock()
         self.source = FakeSource(self.clock)
-        config = replace(load_config(DEFAULT_FACE_CONFIG), warmup_frames=0)
-        with EventLog(self.path, stage=1) as log:
+        config = replace(load_config(DEFAULT_MEMBER_CONFIG if stage == 2 else DEFAULT_FACE_CONFIG), warmup_frames=0)
+        with EventLog(self.path, stage=stage) as log:
             return run_capture(config, 1, False, log,
                                source_factory=lambda **_: self.source, clock=self.clock,
                                pipeline_factory=lambda _: pipeline)
+
+    def test_member_match_is_audited_without_liveness_or_authorization(self):
+        class MatchedPipeline:
+            def process(self, frame):
+                detection = FaceDetection((1, 1, 12, 15), .95)
+                track = FaceTrack(7, detection.bbox, .95, "GOOD", (), frame.timestamp_ms)
+                identity = TrackIdentity(7, 0, "member_001", .9, "MATCHED", 5)
+                return FaceAnalysis((detection,), (track,), (identity,), stage=2)
+
+        report = self.run_faces(MatchedPipeline(), stage=2)
+        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["mode"], "members_headless")
+        self.assertEqual(report["vision"]["member_match_observations"], 8)
+        self.assertEqual(report["vision"]["liveness_status"], "NOT_IMPLEMENTED")
+        self.assertEqual(report["commands_emitted"], 0)
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        self.assertTrue(all(r["stage"] == 2 and r["decision"] == "DENY" and
+                            r["auth_status"] == "LOCKED" for r in records))
+        observations = [r for r in records if r["event"] == "face_frame"]
+        self.assertTrue(all(r["identities"][0]["identity"] == "member_001" for r in observations))
+        self.assertNotIn("embedding", self.path.read_text())
+        self.assertTrue(self.source.closed)
 
     def test_multiface_analysis_is_audited_without_ever_granting_authorization(self):
         class Pipeline:

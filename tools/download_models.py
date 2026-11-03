@@ -1,5 +1,6 @@
-"""Fetch the pinned public detector. Never downloads private face data."""
+"""Fetch pinned public face models. Never downloads private face data."""
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -10,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / "models/public_models"
 
 
-def main() -> int:
-    manifest = json.loads((DIRECTORY / "manifest.json").read_text())
+def main(manifest_name: str = "manifest.json") -> int:
+    manifest = json.loads((DIRECTORY / manifest_name).read_text())
     target = DIRECTORY / manifest["filename"]
     if target.exists():
         content = target.read_bytes()
@@ -23,12 +24,16 @@ def main() -> int:
         content = response.read(manifest["size_bytes"] + 1)
     if len(content) != manifest["size_bytes"] or hashlib.sha256(content).hexdigest() != manifest["sha256"]:
         raise RuntimeError("Model tải về sai kích thước/SHA256; không sử dụng")
-    # Fetch license before publishing either output. Binary is small enough for Git.
+    # Fetch the pinned license before publishing the model.
     with urllib.request.urlopen(manifest["license_url"], timeout=30) as response:
         license_text = response.read(65536).decode("utf-8")
-    if "MIT License" not in license_text or "Shiqi Yu" not in license_text:
-        raise RuntimeError("License model không đúng bản MIT đã kiểm tra")
-    (DIRECTORY / "LICENSE.YuNet").write_text(license_text, encoding="utf-8")
+    if manifest.get("license") == "Apache-2.0":
+        valid_license = "Apache License" in license_text and "Version 2.0" in license_text
+    else:
+        valid_license = "MIT License" in license_text and "Shiqi Yu" in license_text
+    if not valid_license:
+        raise RuntimeError("License model không đúng bản đã kiểm tra")
+    (DIRECTORY / manifest.get("license_filename", "LICENSE.YuNet")).write_text(license_text, encoding="utf-8")
     temporary = target.with_suffix(".onnx.part")
     try:
         temporary.write_bytes(content)
@@ -40,8 +45,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--recognition", action="store_true", help="Tải SFace dùng cho bước 2")
+    args = parser.parse_args()
     try:
-        raise SystemExit(main())
+        raise SystemExit(main("sface_manifest.json" if args.recognition else "manifest.json"))
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"Lỗi tải model: {exc}", file=sys.stderr)
         raise SystemExit(1)

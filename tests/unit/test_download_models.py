@@ -119,6 +119,20 @@ class DownloadModelsTests(unittest.TestCase):
                 download_models.main()
         self.assert_no_partial_model()
 
+    def test_recognition_manifest_requires_apache_license_and_uses_separate_filename(self):
+        manifest = {**self.manifest, "license": "Apache-2.0", "license_filename": "LICENSE.SFace"}
+        (self.directory / "sface_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        self.responses(self.model, self.license)
+        with self.assertRaisesRegex(RuntimeError, "License model không đúng"):
+            download_models.main("sface_manifest.json")
+        self.assert_no_partial_model()
+        apache = "Apache License\nVersion 2.0, January 2004\n"
+        self.responses(self.model, apache)
+        self.assertEqual(download_models.main("sface_manifest.json"), 0)
+        self.assertEqual((self.directory / "LICENSE.SFace").read_text(), apache)
+        self.assertFalse(self.license_path.exists())
+        self.assertEqual(self.target.read_bytes(), self.model)
+
 
 if __name__ == "__main__":
     unittest.main()

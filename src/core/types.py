@@ -48,6 +48,26 @@ class FaceTrack:
 
 
 @dataclass(frozen=True)
+class RecognitionMatch:
+    identity: str = "UNKNOWN"
+    score: float | None = None
+    reason: str = "NOT_ENROLLED"
+
+
+@dataclass(frozen=True)
+class TrackIdentity:
+    track_id: int
+    continuity_epoch: int
+    identity: str = "UNKNOWN"
+    score: float | None = None
+    reason: str = "PENDING"
+    stable_frames: int = 0
+
+
+@dataclass(frozen=True)
 class FaceAnalysis:
     detections: tuple[FaceDetection, ...]
     tracks: tuple[FaceTrack, ...]
+    identities: tuple[TrackIdentity, ...] = ()
+    stage: int = 1
+    enrollment_message: str = ""

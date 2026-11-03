@@ -8,6 +8,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config/laptop.yaml"
 DEFAULT_FACE_CONFIG = ROOT / "config/faces.yaml"
+DEFAULT_MEMBER_CONFIG = ROOT / "config/members.yaml"
 
 
 class ConfigError(ValueError):
@@ -45,6 +46,28 @@ class TrackerConfig:
 
 
 @dataclass(frozen=True)
+class RecognitionConfig:
+    model_path: Path
+    model_sha256: str
+    database_path: Path
+    allowed_member_ids: tuple[str, ...]
+    similarity_threshold: float
+    match_margin: float
+    stable_frames: int
+    max_templates_per_member: int
+
+
+@dataclass(frozen=True)
+class EnrollmentConfig:
+    samples_per_pose: int
+    sample_interval_ms: int
+    duplicate_cosine_threshold: float
+    min_subject_similarity: float
+    yaw_threshold: float
+    timeout_seconds: float
+
+
+@dataclass(frozen=True)
 class AppConfig:
     camera: CameraConfig
     window_title: str
@@ -55,6 +78,8 @@ class AppConfig:
     stage: int = 0
     face_detector: FaceDetectorConfig | None = None
     tracker: TrackerConfig | None = None
+    recognition: RecognitionConfig | None = None
+    enrollment: EnrollmentConfig | None = None
 
 
 def _mapping(value: Any, name: str, keys: set[str]) -> dict:
@@ -91,11 +116,13 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise ConfigError(f"Không đọc được cấu hình {path}: {exc}") from exc
-    if not isinstance(raw, dict) or type(raw.get("stage")) is not int or raw["stage"] not in (0, 1):
-        raise ConfigError("Bản hiện tại chỉ hỗ trợ stage: 0 hoặc 1")
+    if not isinstance(raw, dict) or type(raw.get("stage")) is not int or raw["stage"] not in (0, 1, 2):
+        raise ConfigError("Bản hiện tại chỉ hỗ trợ stage: 0, 1 hoặc 2")
     keys = {"stage", "camera", "preview", "benchmark", "logging"}
-    if raw["stage"] == 1:
+    if raw["stage"] >= 1:
         keys |= {"face_detector", "tracker"}
+    if raw["stage"] == 2:
+        keys |= {"recognition", "enrollment"}
     root = _mapping(raw, "config", keys)
     camera = _mapping(root["camera"], "camera", {"device", "backend", "width", "height", "fps"})
     backend = camera["backend"]
@@ -115,7 +142,7 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         log_directory = ROOT / log_directory
     face_config = None
     tracker_config = None
-    if root["stage"] == 1:
+    if root["stage"] >= 1:
         face = _mapping(root["face_detector"], "face_detector", {
             "model_path", "model_sha256", "score_threshold", "nms_threshold", "top_k",
             "min_face_size", "min_blur_variance", "min_quality_score",
@@ -156,6 +183,48 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
             raise ConfigError("tracker.reacquire_max_ms phải <= max_missing_ms")
         if tracker_config.reacquire_max_ms and tracker_config.reacquire_min_iou < tracker_config.min_iou:
             raise ConfigError("reacquire_min_iou phải >= min_iou khi bật phục hồi")
+    recognition_config = None
+    enrollment_config = None
+    if root["stage"] == 2:
+        recognition = _mapping(root["recognition"], "recognition", {
+            "model_path", "model_sha256", "database_path", "allowed_member_ids",
+            "similarity_threshold", "match_margin", "stable_frames", "max_templates_per_member",
+        })
+        paths = {}
+        for key in ("model_path", "database_path"):
+            value = recognition[key]
+            if not isinstance(value, str) or not value.strip():
+                raise ConfigError(f"recognition.{key} phải là đường dẫn không rỗng")
+            paths[key] = Path(value) if Path(value).is_absolute() else ROOT / value
+        digest = recognition["model_sha256"]
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ConfigError("recognition.model_sha256 phải là SHA256 hex 64 ký tự viết thường")
+        members = recognition["allowed_member_ids"]
+        if not isinstance(members, list) or members != ["member_001"]:
+            raise ConfigError("Hiện tại chỉ cho phép đăng ký member_001; không thêm outsiders")
+        threshold = _ratio(recognition["similarity_threshold"], "recognition.similarity_threshold")
+        margin = _ratio(recognition["match_margin"], "recognition.match_margin", allow_zero=True)
+        if threshold + margin > 1:
+            raise ConfigError("similarity_threshold + match_margin phải <= 1")
+        recognition_config = RecognitionConfig(
+            paths["model_path"], digest, paths["database_path"], tuple(members), threshold, margin,
+            _integer(recognition["stable_frames"], "recognition.stable_frames", 1),
+            _integer(recognition["max_templates_per_member"], "recognition.max_templates_per_member", 1),
+        )
+        enrollment = _mapping(root["enrollment"], "enrollment", {
+            "samples_per_pose", "sample_interval_ms", "duplicate_cosine_threshold",
+            "min_subject_similarity", "yaw_threshold", "timeout_seconds",
+        })
+        enrollment_config = EnrollmentConfig(
+            _integer(enrollment["samples_per_pose"], "enrollment.samples_per_pose", 1),
+            _integer(enrollment["sample_interval_ms"], "enrollment.sample_interval_ms", 1),
+            _ratio(enrollment["duplicate_cosine_threshold"], "enrollment.duplicate_cosine_threshold"),
+            _ratio(enrollment["min_subject_similarity"], "enrollment.min_subject_similarity"),
+            _positive(enrollment["yaw_threshold"], "enrollment.yaw_threshold"),
+            _positive(enrollment["timeout_seconds"], "enrollment.timeout_seconds"),
+        )
+        if enrollment_config.samples_per_pose * 3 > recognition_config.max_templates_per_member:
+            raise ConfigError("Tổng mẫu enrollment phải <= max_templates_per_member")
     return AppConfig(
         camera=CameraConfig(
             _integer(camera["device"], "camera.device", 0), backend,
@@ -168,4 +237,5 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         warmup_frames=_integer(benchmark["warmup_frames"], "benchmark.warmup_frames", 0),
         log_directory=log_directory,
         stage=root["stage"], face_detector=face_config, tracker=tracker_config,
+        recognition=recognition_config, enrollment=enrollment_config,
     )

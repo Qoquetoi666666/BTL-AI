@@ -1,9 +1,10 @@
-"""Webcam baseline overlay. No recognition/authentication is implemented yet."""
+"""Camera and face overlays; matching never grants authorization."""
 
 import os
 from pathlib import Path
 import subprocess
 import sys
+from textwrap import wrap
 
 
 # session imports the UI before WebcamSource.open() first imports cv2, whose
@@ -119,6 +120,7 @@ class OverlayUI:
         image = cv2.flip(frame.image, 1) if self.mirror else frame.image.copy()
         if analysis is not None:
             width = image.shape[1]
+            identity_by_track = {identity.track_id: identity for identity in analysis.identities}
             for track in analysis.tracks:
                 x1, y1, x2, y2 = track.bbox
                 if self.mirror:
@@ -127,8 +129,15 @@ class OverlayUI:
                 pt2 = (min(width - 1, int(x2)), min(image.shape[0] - 1, int(y2)))
                 uncertain = track.quality_status != "GOOD" or track.tracking_status != "ACTIVE"
                 color = (0, 165, 255) if uncertain else (0, 0, 255)
+                result = identity_by_track.get(track.track_id)
+                matched = result is not None and result.identity != "UNKNOWN"
+                if matched:
+                    color = (0, 215, 255)  # Face match is still waiting for liveness.
                 cv2.rectangle(image, pt1, pt2, color, 2)
-                label = f"ID {track.track_id} | {'UNCERTAIN' if uncertain else 'UNKNOWN'} | LOCKED"
+                name = result.identity if matched else ("UNCERTAIN" if uncertain else "UNKNOWN")
+                label = f"ID {track.track_id} | {name} | LOCKED"
+                if result is not None and result.score is not None:
+                    label += f" {result.score:.2f}"
                 cv2.putText(image, label, (pt1[0], max(16, pt1[1] - 8)),
                             cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1, cv2.LINE_AA)
                 if track.quality_reasons:
@@ -136,7 +145,7 @@ class OverlayUI:
                                 (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
                                 cv2.FONT_HERSHEY_SIMPLEX, .4, color, 1, cv2.LINE_AA)
         lines = [
-            "STAGE 1 | MULTI-FACE TRACKING" if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
+            ("STAGE 2 | MEMBER / UNKNOWN" if analysis.stage == 2 else "STAGE 1 | MULTI-FACE TRACKING") if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
             "LOCKED | DENY | No authorization",
             f"Frame {frame.frame_id} | {image.shape[1]}x{image.shape[0]} | {fps:.1f} FPS",
             "Protocol NOT_CONFIGURED | No motor commands",
@@ -144,10 +153,15 @@ class OverlayUI:
         ]
         if analysis is not None:
             lines[3] = f"Faces: {len(analysis.detections)} | Tracks: {len(analysis.tracks)} | Verified: 0"
-            lines.insert(4, "No identity/liveness yet | No motor commands")
+            lines.insert(4, "Face match only | Liveness pending | No motor commands" if analysis.stage == 2
+                         else "No identity/liveness yet | No motor commands")
+            if analysis.enrollment_message:
+                # Keep collection instructions readable on the 640px webcam.
+                line_width = max(24, (image.shape[1] - 20) // 9)
+                lines[0:0] = wrap(analysis.enrollment_message, width=line_width)
         for index, line in enumerate(lines):
             cv2.putText(image, line, (10, 24 + 26 * index), cv2.FONT_HERSHEY_SIMPLEX,
-                        0.5, (0, 0, 255) if index == 1 else (0, 215, 255), 1, cv2.LINE_AA)
+                        0.5, (0, 0, 255) if line.startswith("LOCKED") else (0, 215, 255), 1, cv2.LINE_AA)
         cv2.imshow(self.title, image)
         key = cv2.waitKey(1) & 0xFF
         return key not in (ord("q"), ord("Q"), 27) and cv2.getWindowProperty(self.title, cv2.WND_PROP_VISIBLE) >= 1

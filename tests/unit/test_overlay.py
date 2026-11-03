@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
@@ -153,6 +153,22 @@ class OverlayUITest(unittest.TestCase):
         self.addCleanup(ui.close)
         self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
 
+    def test_enrollment_instructions_wrap_and_locked_warning_stays_red(self):
+        message = ("Turn your head gently toward the requested pose, vary your expression "
+                   "and distance slightly, and keep only the member in the camera frame.")
+        ui = OverlayUI("Enrollment", False)
+        self.addCleanup(ui.close)
+        analysis = FaceAnalysis((), (), stage=2, enrollment_message=message)
+        ui.show(Frame(0, 0, np.zeros((480, 640, 3), np.uint8)), 30, analysis)
+        calls = [call.args for call in self.cv2.putText.call_args_list]
+        title_index = next(i for i, args in enumerate(calls) if args[1].startswith("STAGE"))
+        instruction_lines = [args[1] for args in calls[:title_index]]
+        self.assertGreater(len(instruction_lines), 1)
+        self.assertEqual(" ".join(instruction_lines), message)
+        self.assertTrue(all(len(line) <= 68 for line in instruction_lines))
+        locked = next(args for args in calls if args[1].startswith("LOCKED"))
+        self.assertEqual(locked[5], (0, 0, 255))
+
     def test_face_overlay_mirrors_geometry_and_never_shows_verified(self):
         detection = FaceDetection((10, 20, 40, 70), .95)
         track = FaceTrack(3, detection.bbox, .95, "GOOD", (), 1000)
@@ -168,6 +184,19 @@ class OverlayUITest(unittest.TestCase):
         self.assertTrue(any("ID 3 | UNKNOWN | LOCKED" in label for label in labels))
         self.assertTrue(any("Verified: 0" in label for label in labels))
         self.assertTrue(np.all(image == 0))
+
+    def test_member_match_is_amber_and_still_locked(self):
+        detection = FaceDetection((10, 20, 40, 70), .99)
+        track = FaceTrack(3, detection.bbox, .99, "GOOD", (), 1000)
+        identity = TrackIdentity(3, 0, "member_001", .9, "MATCHED", 5)
+        analysis = FaceAnalysis((detection,), (track,), (identity,), stage=2)
+        ui = OverlayUI("Members", False)
+        self.addCleanup(ui.close)
+        ui.show(Frame(0, 1000, np.zeros((100, 200, 3), np.uint8)), 30, analysis)
+        self.assertEqual(self.cv2.rectangle.call_args.args[3], (0, 215, 255))
+        labels = [call.args[1] for call in self.cv2.putText.call_args_list]
+        self.assertTrue(any("member_001 | LOCKED" in label for label in labels))
+        self.assertTrue(any("Verified: 0" in label for label in labels))
 
 
 class QtEnvironmentTests(unittest.TestCase):

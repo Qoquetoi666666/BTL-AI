@@ -31,7 +31,7 @@ def run_capture(
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
     summary = {
         "stage": config.stage,
-        "mode": ("faces_preview" if preview else "faces_headless") if config.stage == 1 else ("preview" if preview else "benchmark"),
+        "mode": (("members" if config.stage == 2 else "faces") + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
         "status": "failed", "auth_status": "LOCKED", "decision": "DENY",
         "protocol_status": "NOT_CONFIGURED", "commands_emitted": 0,
         "requested_duration_seconds": duration_seconds,
@@ -51,16 +51,17 @@ def run_capture(
     pipeline = None
     processing_times = []
     track_ids = set()
-    if config.stage == 1:
+    if config.stage >= 1:
         summary["vision"] = {
             "frames_processed": 0, "max_faces_in_frame": 0,
             "max_retained_tracks": 0, "uncertain_detections": 0,
             "track_ids_seen": [], "processing_latency_ms": {"p50": None, "p95": None},
-            "identity_status": "NOT_IMPLEMENTED", "liveness_status": "NOT_IMPLEMENTED",
+            "identity_status": "TEMPLATE_MATCHING" if config.stage == 2 else "NOT_IMPLEMENTED",
+            "liveness_status": "NOT_IMPLEMENTED", "member_match_observations": 0,
         }
     log.write("session_start", mode=summary["mode"], camera_requested=asdict(config.camera))
     try:
-        if config.stage == 1:
+        if config.stage >= 1:
             if pipeline_factory is None:
                 from src.vision.pipeline import FacePipeline
                 pipeline_factory = FacePipeline
@@ -71,6 +72,11 @@ def run_capture(
                       detector_config={key: str(value) if key == "model_path" else value
                                        for key, value in asdict(config.face_detector).items()},
                       tracker_config=asdict(config.tracker))
+            if config.stage == 2:
+                log.write("recognition_initialized", recognition_config={
+                    key: str(value) if isinstance(value, type(config.recognition.model_path)) else value
+                    for key, value in asdict(config.recognition).items()
+                }, authorization="LOCKED_UNTIL_LIVENESS_IMPLEMENTED")
         source = source_factory(**asdict(config.camera))
         source.open()
         summary["camera"] = source.info()
@@ -99,10 +105,13 @@ def run_capture(
                 vision["max_retained_tracks"] = max(vision["max_retained_tracks"], len(analysis.tracks))
                 vision["uncertain_detections"] += sum(d.quality_status != "GOOD" for d in analysis.detections)
                 track_ids.update(track.track_id for track in analysis.tracks)
+                vision["member_match_observations"] += sum(
+                    result.identity != "UNKNOWN" for result in analysis.identities)
                 log.write("face_frame", frame_id=frame.frame_id, timestamp_ms=frame.timestamp_ms,
                           detected_faces=len(analysis.detections),
                           tracks=[asdict(track) for track in analysis.tracks],
-                          identity_status="NOT_IMPLEMENTED", liveness_status="NOT_IMPLEMENTED")
+                          identities=[asdict(result) for result in analysis.identities],
+                          identity_status=vision["identity_status"], liveness_status="NOT_IMPLEMENTED")
             elapsed = clock() - started
             fps = summary["frames_read"] / elapsed if elapsed > 0 else 0
             keep_running = True

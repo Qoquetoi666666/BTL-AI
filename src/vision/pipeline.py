@@ -1,19 +1,73 @@
-"""Stage 1 composes geometry detection and temporary tracking only."""
+"""Face geometry and optional per-track open-set identity; never authorization."""
 
 from src.config import AppConfig
-from src.core.types import FaceAnalysis, Frame
+from src.core.types import FaceAnalysis, Frame, TrackIdentity
 from src.vision.face_detector import FaceDetector
 from src.vision.tracker import FaceTracker
 
 
 class FacePipeline:
     def __init__(self, config: AppConfig):
-        if config.stage != 1 or config.face_detector is None or config.tracker is None:
-            raise ValueError("FacePipeline cần cấu hình stage: 1 và detector/tracker")
+        if config.stage not in (1, 2) or config.face_detector is None or config.tracker is None:
+            raise ValueError("FacePipeline cần stage 1/2 và detector/tracker")
+        self.config = config
         self.detector = FaceDetector(config.face_detector)
         self.tracker = FaceTracker(config.tracker)
+        self.encoder = None
+        self.gallery = {}
+        self._identity_history = {}
+        if config.stage == 2:
+            if config.recognition is None:
+                raise ValueError("Bước 2 cần cấu hình recognition")
+            from src.vision.face_recognizer import SFaceEncoder, load_gallery
+            self.encoder = SFaceEncoder(config.recognition)
+            self.gallery = load_gallery(
+                config.recognition.database_path, config.recognition.model_sha256,
+                config.recognition.allowed_member_ids, config.recognition.max_templates_per_member,
+            )
 
     def process(self, frame: Frame) -> FaceAnalysis:
+        # Publish no prior confirmation while processing this frame. Any failure
+        # in detection, tracking, encoding or matching breaks the consecutive
+        # evidence, even when a caller catches it and reuses this pipeline.
+        previous_history = self._identity_history
+        self._identity_history = {}
         detections = self.detector.detect(frame.image)
         tracks = self.tracker.update(detections, frame.timestamp_ms)
-        return FaceAnalysis(tuple(detections), tuple(tracks))
+        identities = []
+        history = {}
+        if self.encoder is not None:
+            from src.vision.face_recognizer import match_embedding
+            for track in tracks:
+                key = (track.track_id, track.continuity_epoch)
+                reason = "NOT_ENROLLED"
+                identity = "UNKNOWN"
+                score = None
+                count = 0
+                candidates = [d for d in detections if d.bbox == track.bbox]
+                if track.tracking_status != "ACTIVE":
+                    reason = "TRACK_" + track.tracking_status
+                elif track.quality_status != "GOOD":
+                    reason = "LOW_QUALITY"
+                elif len(candidates) != 1:
+                    reason = "ASSOCIATION_UNCERTAIN"
+                elif self.gallery:
+                    embedding = self.encoder.encode(frame.image, candidates[0])
+                    match = match_embedding(embedding, self.gallery,
+                                            self.config.recognition.similarity_threshold,
+                                            self.config.recognition.match_margin)
+                    score = match.score
+                    reason = match.reason
+                    if match.identity != "UNKNOWN":
+                        previous_identity, previous_count = previous_history.get(key, (None, 0))
+                        count = previous_count + 1 if previous_identity == match.identity else 1
+                        history[key] = (match.identity, count)
+                        if count >= self.config.recognition.stable_frames:
+                            identity = match.identity
+                        else:
+                            reason = "STABILIZING"
+                identities.append(TrackIdentity(track.track_id, track.continuity_epoch,
+                                                identity, score, reason, count))
+        # Omitted/missing/low-quality observations cannot preserve prior matches.
+        self._identity_history = history
+        return FaceAnalysis(tuple(detections), tuple(tracks), tuple(identities), stage=self.config.stage)

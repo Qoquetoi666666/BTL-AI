@@ -94,7 +94,8 @@ Phiên `20261103T121152-ff204d1f` hoàn thành **1347 frame / 60.011409 giây,
 Bằng chứng: [log đã bỏ đường dẫn cá nhân](evidence/stage1-recovery-live-retest.json),
 [phân tích](evidence/stage1-recovery-live-analysis.json). Đã xác nhận việc sửa lỗi
 đổi ID trong phép thử hai người này. Các điều kiện ba người, người phía sau,
-ra/vào và giao nhau vẫn cần thử; chưa chuyển bước 2.
+ra/vào và giao nhau vẫn cần thử. Theo yêu cầu mới của người dùng, chuyển bước 2
+với phạm vi đã kiểm chứng là hai người.
 
 ## Giới hạn còn phải kiểm tra
 

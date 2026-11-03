@@ -5,7 +5,7 @@ import unittest
 
 import yaml
 
-from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, ROOT, load_config
+from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, ROOT, load_config
 
 
 class ConfigTests(unittest.TestCase):
@@ -90,6 +90,36 @@ class ConfigTests(unittest.TestCase):
             path = Path(directory) / "legacy.yaml"
             path.write_text(yaml.safe_dump(raw))
             self.assertEqual(load_config(path).tracker.reacquire_max_ms, 0)
+
+    def test_member_config_has_only_one_allowed_member_and_private_gallery(self):
+        config = load_config(DEFAULT_MEMBER_CONFIG)
+        self.assertEqual(config.stage, 2)
+        self.assertEqual(config.recognition.allowed_member_ids, ("member_001",))
+        self.assertEqual(config.recognition.database_path, ROOT / "data/processed/members.npz")
+        self.assertEqual(config.enrollment.samples_per_pose * 3, 30)
+
+    def test_rejects_outsider_enrollment_and_bad_recognition_config(self):
+        original = yaml.safe_load(DEFAULT_MEMBER_CONFIG.read_text())
+        changes = [
+            ("recognition", "allowed_member_ids", ["member_001", "outsider_001"]),
+            ("recognition", "model_sha256", "bad"),
+            ("recognition", "database_path", ""),
+            ("recognition", "similarity_threshold", float("nan")),
+            ("recognition", "match_margin", .8),
+            ("recognition", "stable_frames", 0),
+            ("enrollment", "samples_per_pose", 30),
+            ("enrollment", "sample_interval_ms", 0),
+            ("enrollment", "min_subject_similarity", 2),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "members.yaml"
+            for section, key, value in changes:
+                with self.subTest(section=section, key=key):
+                    raw = deepcopy(original)
+                    raw[section][key] = value
+                    path.write_text(yaml.safe_dump(raw))
+                    with self.assertRaises(ConfigError):
+                        load_config(path)
 
 
 if __name__ == "__main__":
