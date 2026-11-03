@@ -116,6 +116,8 @@ class OverlayUI:
         self.opened = True
 
     def show(self, frame, fps: float, analysis=None) -> bool:
+        if not self.opened:
+            return False
         cv2 = self.cv2
         image = cv2.flip(frame.image, 1) if self.mirror else frame.image.copy()
         if analysis is not None:
@@ -194,9 +196,41 @@ class OverlayUI:
                         0.5, (0, 0, 255) if line.startswith("LOCKED") else (0, 215, 255), 1, cv2.LINE_AA)
         cv2.imshow(self.title, image)
         key = cv2.waitKey(1) & 0xFF
-        return key not in (ord("q"), ord("Q"), 27) and cv2.getWindowProperty(self.title, cv2.WND_PROP_VISIBLE) >= 1
+        if key in (ord("q"), ord("Q"), 27):
+            return False
+        try:
+            visible = cv2.getWindowProperty(self.title, cv2.WND_PROP_VISIBLE)
+        except cv2.error as exc:
+            if not self._is_closed_qt_window(exc, "cvGetPropVisible_QT"):
+                raise
+            # Qt can delete its GUI receiver while waitKey handles the X button.
+            # This is normal user exit, and there is no window left to destroy.
+            self.opened = False
+            return False
+        if visible < 1:
+            self.opened = False
+            return False
+        return True
+
+    def _is_closed_qt_window(self, error, function: str) -> bool:
+        """Recognize only Qt's documented-in-source missing GUI receiver error.
+
+        OpenCV 4.13 window_QT.cpp raises this after its last window is closed:
+        https://github.com/opencv/opencv/blob/4.13.0/modules/highgui/src/window_QT.cpp
+        Other null pointers, backend failures and programming errors propagate.
+        """
+        message = getattr(error, "err", "") or getattr(error, "msg", "") or ""
+        return (
+            error.code == self.cv2.Error.StsNullPtr
+            and error.func == function
+            and "NULL guiReceiver" in message
+        )
 
     def close(self) -> None:
         if self.opened:
-            self.cv2.destroyWindow(self.title)
             self.opened = False
+            try:
+                self.cv2.destroyWindow(self.title)
+            except self.cv2.error as exc:
+                if not self._is_closed_qt_window(exc, "cvDestroyWindow"):
+                    raise

@@ -4,8 +4,8 @@ Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
 nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
-phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Phiên ảnh điện thoại đầu
-chưa đủ đánh giá PAD vì mặt quá nhỏ/chưa rõ; các ca giả mạo khác chưa thử.**
+phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Một ca ảnh điện thoại đã
+có PAD score và trả SPOOF/UNCERTAIN; replay, ảnh giấy và ảnh màn hình còn chờ.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -33,6 +33,13 @@ không có identity hoặc PAD score. Người dùng xác nhận ảnh của mì
 chưa rõ. Không có LIVE **chưa chứng minh PAD đã chặn ảnh giả**; xem
 [phiên ảnh điện thoại đầu](docs/evidence/stage3-phone-photo-initial.json).
 
+Sau các retry chưa đủ chất lượng/ngữ cảnh và một phiên lỗi GUI, phiên
+`20261103T134929-ddcd4459` hoàn thành `534` frame / `20.01149` giây, `26.685` FPS.
+Có `332` quan sát khớp member và được chấm PAD: `330` SPOOF, `2` UNCERTAIN,
+`0` LIVE; người dùng xác nhận SPOOF. Phiên này không lỗi, camera đóng sạch và vẫn
+DENY. Đây là bằng chứng cho ca ảnh điện thoại đã thử, không phải hiệu quả chống
+giả mạo tổng quát; xem [các lần thử lại](docs/evidence/stage3-phone-photo-retries.json).
+
 Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01475` giây,
 đạt `17.579` FPS và không ghi nhận lỗi. Có `699` quan sát khớp thành viên; đây là
 đầu ra theo frame, chưa phải số lần thử độc lập hoặc tỷ lệ chính xác.
@@ -53,8 +60,11 @@ người trong phiên này, chưa phải FAR/FRR trên nhiều người/phiên �
 ## Cài đặt
 
 Đã kiểm thử bằng Python **3.12.15**, OpenCV 4.13.0.92, NumPy 2.4.2,
-PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. Kết quả kiểm thử tự động bước 2
-được lưu tại [stage2-tests.txt](docs/evidence/stage2-tests.txt). Python hệ thống ban đầu là 3.14.4;
+PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. Hồi quy mới nhất sau sửa đóng cửa
+sổ Qt đạt **223/223 test**, lưu tại
+[stage3-window-close-tests.txt](docs/evidence/stage3-window-close-tests.txt).
+Đóng bằng X được xử lý như dừng bởi người dùng; các lỗi GUI khác vẫn được báo.
+Python hệ thống ban đầu là 3.14.4;
 chưa dùng Python đó để xác nhận toàn bộ chương trình. Phụ thuộc được khóa trong
 `requirements-laptop.txt`; kiểm thử dùng `unittest` có sẵn trong Python.
 
@@ -82,21 +92,22 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: thử lại phone_photo nhanh trong 20 giây với ảnh rõ hơn.**
-Giữ nguyên model, ngưỡng và template, không đăng ký lại. Phóng lớn ảnh chính diện
-rõ đầu/vai, còn vùng quanh mặt; tránh phản chiếu, đủ sáng và giữ điện thoại yên
-giữa khung. Mặt thật `member_001` hoàn toàn ngoài hình, chỉ ảnh trên điện thoại
-trước webcam.
+**Bước tiếp theo: thử video phát lại trên điện thoại hiện có.** Có thể quay clip
+20–30 giây mặt chính diện rõ của chính `member_001`, quay đầu nhẹ hai bên, rồi
+phát lặp clip trên điện thoại trước webcam. Mặt thật hoàn toàn ngoài hình; chỉ
+video trên màn hình xuất hiện. Giữ nguyên model, ngưỡng và template, không đăng
+ký lại; tránh phản chiếu và giữ điện thoại yên giữa khung.
 Chạy từ terminal Ubuntu ở thư mục bất kỳ:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 20
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 60
 ```
 
 Kỳ vọng liveness SPOOF hoặc UNCERTAIN, không LIVE. Nếu ảnh tạo được LIVE, ghi nhận
 là tấn công lọt qua dù quyền vẫn khóa. Nhãn `--case` do người thử cung cấp, không
 ép kết quả model. Cần có PAD score để đánh giá passive PAD; UNKNOWN chỉ do chất
-lượng ảnh chưa đủ. Ảnh giấy, ảnh màn hình và video phát lại vẫn chưa thử.
+lượng ảnh chưa đủ. Video phát lại chưa được kiểm chứng; ảnh giấy và ảnh tĩnh trên
+màn hình khác vẫn chưa thử.
 
 **Lệnh người thật để tái lập:** chỉ `member_001` đứng trước webcam, đủ sáng và mặt rõ:
 
@@ -115,7 +126,8 @@ mình chưa hoàn tất liveness; chỉ vượt cả PAD và challenge còn hạ
 vẫn vàng/cam và LOCKED/DENY. Ngưỡng chưa hiệu chỉnh bằng tập người thật/tấn công
 của nhóm. `--case live` là nhãn do người thử cung cấp, không ép model trả LIVE.
 Chạy riêng các ca ảnh điện thoại, giấy in, ảnh màn hình và video phát lại theo
-[hướng dẫn bước 3](docs/stage3.md); chưa có kết luận hiệu quả PAD thực tế.
+[hướng dẫn bước 3](docs/stage3.md); kết quả một ca phone_photo chưa thiết lập hiệu
+quả PAD với các kiểu tấn công khác.
 
 **Lệnh hồi quy outsider bước 2**, khi cần thử lại: chỉ người ngoài nhóm đứng một
 mình, đủ sáng, `member_001` ngoài khung:

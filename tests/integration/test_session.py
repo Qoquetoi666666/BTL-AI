@@ -109,6 +109,28 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(self.source.closed)
         self.assertTrue(FailingUI.closed)
 
+    def test_closed_window_stops_as_user_exit_and_releases_camera(self):
+        class ClosedUI:
+            closed = False
+
+            def __init__(self, *_):
+                pass
+
+            def show(self, *_):
+                return False
+
+            def close(self):
+                ClosedUI.closed = True
+
+        report = self.run_session(ui_factory=ClosedUI)
+        self.assertEqual(report["status"], "stopped_by_user")
+        self.assertEqual(report["frames_read"], 1)
+        self.assertEqual(report["errors"], [])
+        self.assertTrue(self.source.closed)
+        self.assertTrue(ClosedUI.closed)
+        self.assertEqual(report["auth_status"], "LOCKED")
+        self.assertEqual(report["commands_emitted"], 0)
+
     def test_keyboard_interrupt_closes_resources_and_keeps_locked(self):
         class InterruptedUI:
             def __init__(self, *_):

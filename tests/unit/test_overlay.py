@@ -15,6 +15,16 @@ from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
+class FakeOpenCVError(Exception):
+    """Preserve OpenCV's structured error fields without initializing a GUI."""
+
+    def __init__(self, code, function, message):
+        super().__init__(message)
+        self.code = code
+        self.func = function
+        self.err = message
+
+
 class OverlayUITest(unittest.TestCase):
     def setUp(self):
         self.cv2 = SimpleNamespace(
@@ -22,6 +32,8 @@ class OverlayUITest(unittest.TestCase):
             FONT_HERSHEY_SIMPLEX=0,
             LINE_AA=16,
             WND_PROP_VISIBLE=4,
+            Error=SimpleNamespace(StsNullPtr=-27),
+            error=FakeOpenCVError,
             namedWindow=Mock(),
             rectangle=Mock(),
             destroyWindow=Mock(),
@@ -148,10 +160,70 @@ class OverlayUITest(unittest.TestCase):
         self.assertEqual(self.cv2.destroyWindow.call_count, 3)
 
     def test_window_close_requests_exit(self):
-        self.cv2.getWindowProperty.return_value = 0
+        for visibility in (0, -1):
+            with self.subTest(visibility=visibility):
+                self.cv2.getWindowProperty.return_value = visibility
+                ui = OverlayUI("Preview", False)
+                self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
+                self.assertFalse(ui.opened)
+                ui.close()
+        self.cv2.destroyWindow.assert_not_called()
+
+    def test_qt_x_close_during_wait_key_stops_cleanly_without_reopening_or_destroying(self):
         ui = OverlayUI("Preview", False)
-        self.addCleanup(ui.close)
-        self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
+        frame = Frame(0, 0, np.zeros((8, 10, 3), np.uint8))
+
+        def close_with_x(_delay):
+            self.cv2.getWindowProperty.side_effect = FakeOpenCVError(
+                -27, "cvGetPropVisible_QT", "NULL guiReceiver (please create a window)",
+            )
+            return -1
+
+        self.cv2.waitKey.side_effect = close_with_x
+        self.assertFalse(ui.show(frame, 30))
+        self.assertFalse(ui.opened)
+        ui.close()
+        ui.close()
+        self.assertFalse(ui.show(frame, 30))
+        self.cv2.imshow.assert_called_once()
+        self.cv2.waitKey.assert_called_once()
+        self.cv2.destroyWindow.assert_not_called()
+
+    def test_close_tolerates_already_destroyed_qt_receiver_and_is_idempotent(self):
+        ui = OverlayUI("Preview", False)
+        self.cv2.destroyWindow.side_effect = FakeOpenCVError(
+            -27, "cvDestroyWindow", "NULL guiReceiver (please create a window)",
+        )
+        ui.close()
+        ui.close()
+        self.assertFalse(ui.opened)
+        self.cv2.destroyWindow.assert_called_once_with("Preview")
+
+    def test_unexpected_visibility_errors_propagate(self):
+        for error in (
+            FakeOpenCVError(-2, "cvGetPropVisible_QT", "backend failure"),
+            FakeOpenCVError(-27, "cvGetPropVisible_QT", "NULL window handler"),
+            FakeOpenCVError(-27, "different_function", "NULL guiReceiver"),
+            RuntimeError("unexpected backend error"),
+        ):
+            with self.subTest(error=str(error)):
+                ui = OverlayUI("Preview", False)
+                self.cv2.getWindowProperty.side_effect = error
+                with self.assertRaises(type(error)) as caught:
+                    ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30)
+                self.assertIs(caught.exception, error)
+                ui.close()
+
+    def test_unexpected_destroy_error_propagates_once_and_forgets_window(self):
+        error = FakeOpenCVError(-2, "cvDestroyWindow", "backend failure")
+        self.cv2.destroyWindow.side_effect = error
+        ui = OverlayUI("Preview", False)
+        with self.assertRaises(FakeOpenCVError) as caught:
+            ui.close()
+        self.assertIs(caught.exception, error)
+        self.assertFalse(ui.opened)
+        ui.close()
+        self.cv2.destroyWindow.assert_called_once_with("Preview")
 
     def test_enrollment_instructions_wrap_and_locked_warning_stays_red(self):
         message = ("Turn your head gently toward the requested pose, vary your expression "

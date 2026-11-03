@@ -2,9 +2,10 @@
 
 **Người thật đã hoàn tất một challenge và hiện liveness LIVE; có log và ảnh người
 dùng gửi xác nhận. Phiên người thật trước đó chưa hoàn tất challenge. Mã đã qua
-218 test. Đã thử ảnh điện thoại lần đầu nhưng ảnh không đủ chất lượng, chưa chạy
-so danh tính/PAD. Chưa nghiệm thu chống giả mạo: cần thử lại ảnh điện thoại, rồi
-giấy in, ảnh màn hình và video phát lại.**
+218 test tại checkpoint đầu. Sau các phiên ảnh điện thoại chưa đủ chất lượng,
+phiên mới đã khớp member và PAD trả 330 SPOOF, hai UNCERTAIN, không LIVE. Người
+dùng xác nhận SPOOF trên màn hình. Chưa nghiệm thu chống giả mạo đầy đủ: còn
+giấy in, ảnh màn hình, video phát lại và nhiều phiên độc lập.**
 Bước 2 được chấp nhận với một member và một outsider, checkpoint `e668c21`;
 outsider thứ hai và ca ba người vẫn hoãn theo điều kiện hiện có.
 
@@ -50,6 +51,7 @@ vẫn LOCKED/DENY, không màu xanh, 0 lệnh động cơ, giao thức NOT_CONFI
 | Người thật, phiên 60 giây đầu | 981 frame / 60.063846 giây, 16.333 FPS; chưa hoàn tất challenge, không có LIVE; không lỗi và camera đóng sạch | [Hai phiên người thật](evidence/stage3-live-trials.json) |
 | Người thật, phiên 60 giây sau | 966 frame / 60.050867 giây, 16.086 FPS; hoàn tất 7/7 bước, 157 frame liveness LIVE tại frame 619–775; hết TTL chuyển EXPIRED. Ảnh người dùng gửi tại frame 716 cho thấy LIVE và vẫn LOCKED | Cùng bằng chứng hai phiên người thật |
 | Ảnh điện thoại, phiên đầu | 1440 frame / 60.044586 giây, 23.982 FPS; 300 detections đều UNCERTAIN, chưa có score danh tính hoặc PAD; 0 LIVE, 0 SPOOF, không lỗi và camera đóng sạch. Chưa đủ kiểm chứng PAD | [Phiên ảnh điện thoại đầu](evidence/stage3-phone-photo-initial.json) |
+| Ảnh điện thoại, phiên đã đến PAD | 534 frame / 20.01149 giây, 26.685 FPS; 332 match member được PAD chấm, 330 SPOOF và hai UNCERTAIN, không LIVE; không lỗi, camera đóng sạch | [Các phiên thử lại](evidence/stage3-phone-photo-retries.json) |
 | Tách PAD/challenge và hủy bằng chứng | Không chấp nhận chỉ một lớp; UNKNOWN, epoch mới, mất chất lượng, lỗi model và hết hạn không giữ LIVE cũ; cooldown không bị bỏ qua bởi frame nghi ngờ | [Coordinator tests](../tests/integration/test_liveness_pipeline.py) |
 | LIVE trong session và nhãn tấn công do người thử nhập | Vẫn log LOCKED/DENY, 0 lệnh; nhãn case không ép kết quả model thành đáp án mong muốn | [Session tests](../tests/integration/test_faces_session.py) |
 
@@ -104,6 +106,40 @@ bằng chứng PAD đã phát hiện ảnh giả**. Cảnh báo GNOME/Wayland l�
 làm phiên thất bại. Giữ nguyên ngưỡng và dữ liệu đăng ký; thử lại bằng ảnh rõ,
 chính diện, phóng khuôn mặt lớn hơn, giữ điện thoại ổn định và giảm phản sáng.
 
+## Ảnh điện thoại — phiên mới đã bị PAD từ chối
+
+Sau phiên đầu, bốn lần thử lại vẫn chưa đủ kết luận: hai lần bị chặn chất lượng;
+phiên `20261103T134758-cb998c4a` đã có 102 match member nhưng thiếu ngữ cảnh crop
+cho PAD; phiên `20261103T134823-74c1095e` chưa có match ổn định và dừng ở 18.232117
+giây vì lỗi Qt khi đọc/đóng cửa sổ đã đóng. Camera vẫn được giải phóng. Các kết
+quả này được giữ trong bằng chứng, không đổi thành phiên thành công.
+
+Phiên `20261103T134929-ddcd4459` hoàn tất 20.01149 giây, 534 frame, 26.685 FPS.
+Có 377 lần tính score danh tính, trong đó 332 quan sát đã ổn định member_001;
+cosine của các match nằm trong khoảng 0.608030–0.822665. Cả 332 được PAD chấm:
+
+- 330 SPOOF, live-score 0.000015438–0.180610, dưới ngưỡng spoof 0.2.
+- Hai UNCERTAIN, live-score 0.280618 và 0.204309; challenge không được tiếp tục.
+- Không có liveness LIVE; mọi sự kiện LOCKED/DENY, 0 lệnh, không lỗi và camera
+  đóng sạch. Người dùng xác nhận nhìn thấy SPOOF.
+
+Đây là một ca ảnh điện thoại đã đi qua so khớp danh tính và bị PAD từ chối theo
+ngưỡng hiện tại. 330 là số frame tương quan trong một phiên, không phải 330 lượt
+tấn công độc lập hoặc tỷ lệ chính xác tổng quát. Không suy ra kết quả giấy in,
+ảnh màn hình khác hoặc video phát lại từ ca này.
+
+## Sửa lỗi đóng cửa sổ Qt — 04/11/2026
+
+Phiên FAILED `20261103T134823-74c1095e` báo `NULL guiReceiver` khi đọc trạng thái
+cửa sổ rồi khi cleanup. Bản sửa nhận đúng lỗi Qt StsNullPtr, tên hàm và thông báo
+đã quan sát để coi đây là đóng cửa sổ, trả dừng bởi người dùng. Cleanup được gọi
+nhiều lần vẫn an toàn; lỗi GUI khác tiếp tục được báo, không bị nuốt chung.
+
+Toàn bộ **223/223 test đạt**, gồm giả lập lỗi đóng Qt, visibility 0/-1, các lỗi GUI
+khác và session dừng theo người dùng vẫn giải phóng camera, không phát lệnh.
+[Log hồi quy](evidence/stage3-window-close-tests.txt). Chưa chạy lại thao tác X
+bằng tay sau sửa; giữ nguyên trạng thái FAILED của dữ liệu gốc.
+
 ## Giới hạn và phép thử tiếp theo
 
 Ngưỡng nhận diện, PAD, ngữ cảnh crop và tư thế là tham số ban đầu. Mặt quá gần
@@ -118,9 +154,9 @@ không đủ đo chớp mắt. Challenge quay đầu và PAD RGB phụ thuộc �
 vật trình chiếu và có thể bị vượt qua; số hướng ngẫu nhiên hữu hạn không bảo đảm
 loại bỏ replay. Chưa đo APCER/BPCER, FAR/FRR hoặc tuyên bố đạt mốc 9 điểm.
 
-Tiếp theo chạy lại nhanh `liveness --case phone_photo --seconds 20` theo [hướng dẫn bước 3](stage3.md),
-chỉ đưa ảnh rõ của member trên điện thoại vào hình, không để mặt thật lọt vào.
-Cần có quan sát GOOD và score để đánh giá phần nhận diện/PAD. Sau đó
-thử giấy in, ảnh màn hình và video phát lại ở phiên riêng; ghi cả trường hợp lọt
-qua thành LIVE. Nhãn `--case` chỉ do người vận hành cung cấp, không làm thay đổi
-kết quả model. Chưa chuyển sang cấp quyền/cử chỉ trước khi có các phép thử này.
+Tiếp theo thử video phát lại trên điện thoại đang có, chạy
+`liveness --case replay_video --seconds 60` theo [hướng dẫn bước 3](stage3.md).
+Chỉ để mặt trên video trong hình, mặt thật nằm ngoài; ghi cả trường hợp lọt qua
+thành LIVE. Bổ sung giấy in và ảnh màn hình ở phiên riêng. Nhãn `--case` chỉ do
+người vận hành cung cấp, không làm thay đổi kết quả model. Chưa chuyển sang cấp
+quyền/cử chỉ trước khi có các phép thử này.
