@@ -1,6 +1,6 @@
 # Kết quả triển khai bước 1 — 03/11/2026
 
-**Đã có phần mềm và kiểm thử; chưa nghiệm thu ba người thật trên webcam.**
+**Bản sửa tracking đã được kiểm tra trực tiếp với hai người và người dùng xác nhận ID ổn định, bám đúng người. Chưa nghiệm thu ba người thật.**
 Bước 0 đã được nghiệm thu bằng [phiên 60 giây](evidence/stage0-preview-60s.json)
 và checkpoint `5d998bf`. Chưa chuyển sang đăng ký thành viên/bước 2.
 
@@ -72,7 +72,28 @@ Không thêm model, không đổi ngưỡng detector hoặc ngưỡng kiểm tra
 
 Replay dùng lại detections cũ, không chạy lại detector hoặc quay video mới. Kết
 quả giảm phân mảnh ID trên log này, chưa chứng minh gán đúng danh tính trong mọi
-tình huống. Còn chờ thử trực tiếp hai người sau sửa, rồi các ca ba người.
+tình huống. Kết quả chạy lại trực tiếp được ghi ở mục tiếp theo.
+
+## Kiểm tra trực tiếp sau sửa — hai người
+
+Phiên `20261103T121152-ff204d1f` hoàn thành **1347 frame / 60.011409 giây,
+22.446 FPS**, 640×480, không lỗi, camera đóng sạch. Người dùng xác nhận:
+**“Đã ổn định, bám đúng người”** khi được hỏi về hai ID trong cửa sổ webcam.
+
+- Chỉ sinh ID **1 và 2**; 1254 frame phát hiện 2 mặt, 93 frame có 1 mặt.
+- ID 1 xuất hiện ở toàn bộ 1347 frame xử lý, epoch 0.
+- ID 2 bắt đầu tại frame 99; phục hồi tại frame 1127 và 1132 sau gap **89 ms**
+  và **179 ms**. Giữ ID 2, epoch lần lượt tăng 1 và 2.
+- Có 2599 quan sát ACTIVE, 2 REACQUIRED, 4 bản ghi OCCLUDED, không AMBIGUOUS.
+- Toàn bộ sự kiện vẫn LOCKED/DENY; 0 lệnh.
+- 1296/2601 detections bị cờ chất lượng (49.83%), chủ yếu BLUR 1280;
+  LOW_CONFIDENCE 282, FRAME_EDGE 1, có thể trùng cờ. Đây là đầu ra kiểm tra ảnh,
+  không phải tỷ lệ sai danh tính, cũng không chứng minh chất lượng ảnh đủ cho đăng ký.
+
+Bằng chứng: [log đã bỏ đường dẫn cá nhân](evidence/stage1-recovery-live-retest.json),
+[phân tích](evidence/stage1-recovery-live-analysis.json). Đã xác nhận việc sửa lỗi
+đổi ID trong phép thử hai người này. Các điều kiện ba người, người phía sau,
+ra/vào và giao nhau vẫn cần thử; chưa chuyển bước 2.
 
 ## Giới hạn còn phải kiểm tra
 

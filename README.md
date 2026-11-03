@@ -9,6 +9,8 @@ Giao diện luôn `LOCKED / DENY`; giao thức thầy để
 Phần mềm đã có kiểm thử tự động; benchmark từ terminal Ubuntu đã đọc được webcam
 **640×480, 30.062 FPS**. Preview đã hoàn thành 60 giây, **29.762 FPS**, camera đóng sạch.
 Kết quả bước 1 nằm trong [báo cáo riêng](docs/stage1_report.md), hướng dẫn thử tại [stage1.md](docs/stage1.md).
+Sau sửa tracking, phiên webcam hai người 60 giây đạt **22.446 FPS**, giữ ID 1/2;
+người dùng đã xác nhận hai ID ổn định và bám đúng người trong phiên này.
 Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progress.md).
 
 ## Cài đặt
