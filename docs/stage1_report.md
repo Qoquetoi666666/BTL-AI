@@ -26,12 +26,30 @@ và checkpoint `5d998bf`. Chưa chuyển sang đăng ký thành viên/bước 2.
 | Lỗi inference hoặc khởi tạo model | DENY, không phát lệnh; lỗi init model xảy ra trước mở camera | Integration tests session |
 | Webcam thật, headless 3 giây | 88 frame / 3.004848 giây, 29.286 FPS, 640×480; tối đa 1 mặt, track ID 1; không lỗi, camera đóng sạch | [Log webcam](evidence/stage1-webcam-headless.json) |
 | Webcam thật, preview 5 giây | 106 frame / 5.015709 giây, 21.134 FPS; tối đa 1 mặt, ID 1; không lỗi và camera đóng sạch | [Log preview](evidence/stage1-webcam-preview.json) |
+| Webcam người dùng, preview 60 giây | 1406 frame / 60.012211 giây, 23.429 FPS, 640×480; tối đa 2 mặt; không lỗi và camera đóng sạch | [Log 60 giây](evidence/stage1-webcam-60s.json) |
 
 Fixture ghép hai bản sao của khuôn mặt minh họa đã có trong `image.png`, chỉ tạo
 trong RAM. **Không phải hai người thật, không đo recall webcam hoặc tracking ba người.**
 Không ghi FPS AI từ phép thử fixture. Phép thử webcam headless riêng bên trên chỉ
 có một mặt trong khoảng 3 giây; chưa đại diện tải ba người hoặc phiên chạy dài.
 20 tests detector, 13 tests tracker và các test tích hợp nằm trong tổng 98 test.
+
+## Phân tích phiên webcam 60 giây
+
+Phiên `20261103T024217-bce3f50b`: 1306 frame có 2 detections, 100 frame có 1;
+không có frame trả về 3 mặt. Tổng 2712 detections, trong đó 595 `UNCERTAIN`
+(21.94%) và 2117 `GOOD`. Cờ chất lượng trên các mặt đang quan sát: `BLUR` 451,
+`LOW_CONFIDENCE` 154, `FRAME_EDGE` 92; cờ có thể trùng trên cùng detection.
+Không có quan sát `AMBIGUOUS` trong phiên này.
+
+Có 8 track ID được tạo; 66 bản ghi `OCCLUDED` trên 59 frame. `max_retained_tracks=4`
+gồm cả bản ghi mất dấu, không phải 4 mặt được phát hiện hoặc 4 người thật.
+Không suy ra số người thực, recall hay độ chính xác ID từ các số này.
+[Phân tích có cấu trúc](evidence/stage1-webcam-60s-analysis.json).
+
+Người dùng chưa xác nhận số người thực tế cùng khung và mức ổn định của bbox/ID.
+Hiện đủ bằng chứng một phiên xử lý AI dài 60 giây, **chưa đủ nghiệm thu ba người**.
+Không thay ngưỡng chỉ để giảm số cảnh báo trước khi đối chiếu điều kiện thực tế.
 
 ## Giới hạn còn phải kiểm tra
 

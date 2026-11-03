@@ -4,7 +4,7 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
-**Giai đoạn 0 đã nghiệm thu. Giai đoạn 1 đã có phần mềm và 98 test đạt; chờ kiểm thử webcam nhiều người.**
+**Giai đoạn 0 đã nghiệm thu. Giai đoạn 1 có 98 test đạt và phiên webcam 60 giây thành công; log phát hiện tối đa 2 mặt, còn chờ xác nhận/thử ba người.**
 
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
@@ -13,7 +13,7 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 | Giai đoạn | Trạng thái | Điều kiện còn thiếu để đóng giai đoạn |
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
-| 1 — Nhiều mặt/tracking | Mã, model và test đã có | Chạy webcam ba người theo M01–M06, ghi log/video và lỗi |
+| 1 — Nhiều mặt/tracking | Đã chạy 60 giây, 23.429 FPS, tối đa 2 detections | Đối chiếu số người thực và các ca ba người M02–M06, ghi log/video và lỗi |
 | 2 — Member/UNKNOWN | Chưa bắt đầu | Giai đoạn 1 đạt, dữ liệu/template `member_001`, test hai outsiders ở phiên độc lập |
 | 3 — Liveness/PAD | Chưa bắt đầu | Giai đoạn 2 đạt, challenge và dữ liệu người thật/giả mạo thực tế |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
@@ -34,7 +34,7 @@ Giao thức chưa được cung cấp phải giữ `NOT_CONFIGURED`. Không có 
 
 ## Nhật ký kiểm chứng
 
-Kết quả chi tiết, baseline thật và lệnh tái lập nằm trong [test_report.md](test_report.md). Thời gian p50/p95 hiện chỉ đo lời gọi read, chưa có latency AI hoặc tới lệnh.
+Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); kết quả AI ở [stage1_report.md](stage1_report.md). Log tách p50/p95 đọc và xử lý; chưa đo độ trễ sensor tới lệnh.
 
 | Phép kiểm tra | Trạng thái hiện tại | Bằng chứng |
 |---|---|---|
@@ -43,6 +43,7 @@ Kết quả chi tiết, baseline thật và lệnh tái lập nằm trong [test_
 | Test hồi quy Giai đoạn 0 + 1 | 98/98 đạt, gồm model CPU thật trên fixture ghép; không phải nghiệm thu nhiều người thật | [Log bước 1](evidence/stage1-tests.txt) |
 | Webcam bước 1 headless | Đạt smoke 3 giây, 88 frame, 29.286 FPS; tối đa 1 mặt, ID 1 | [Log webcam](evidence/stage1-webcam-headless.json) |
 | Webcam bước 1 preview | Đạt smoke 5 giây, 106 frame, 21.134 FPS; tối đa 1 mặt, ID 1 | [Log preview](evidence/stage1-webcam-preview.json) |
+| Webcam bước 1 preview 60 giây | Completed, 1406 frame, 23.429 FPS; 1306 frame có 2 mặt, 100 frame có 1; số người thực chưa xác nhận | [Log 60 giây](evidence/stage1-webcam-60s.json), [phân tích](evidence/stage1-webcam-60s-analysis.json) |
 | Kiểm thử lỗi không mở được camera | Đã chạy: dừng có kiểm soát, LOCKED/DENY, FPS null | [Log các lần thử](evidence/stage0-camera-attempts.json) |
 | Webcam thật và baseline | Đạt W03 từ terminal Ubuntu; 30.062 FPS, 640×480 | [Báo cáo baseline](evidence/stage0-webcam-baseline.json) |
 | Preview và thoát/mở lại | Đạt: hiển thị hình, đóng/mở lại và phiên đủ 60 giây | [Log 60 giây](evidence/stage0-preview-60s.json) |
