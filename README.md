@@ -5,9 +5,9 @@ Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs
 liveness, cử chỉ hay SPI. Giao diện luôn `LOCKED / DENY`; giao thức thầy để
 `NOT_CONFIGURED`. Không có lệnh động cơ.
 
-Phần mềm đã có kiểm thử tự động; **webcam thật chưa nghiệm thu** vì OpenCV không
-mở được camera trong môi trường trợ lý. Không chuyển bước 1 trước khi có log
-webcam và nghiệm thu theo [kế hoạch kiểm thử](docs/test_plan.md).
+Phần mềm đã có kiểm thử tự động; benchmark từ terminal Ubuntu đã đọc được webcam
+**640×480, 30.062 FPS**. Còn kiểm tra preview ổn định 60 giây, thoát/mở lại và
+nghiệm thu theo [kế hoạch kiểm thử](docs/test_plan.md) trước khi chuyển bước 1.
 Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progress.md).
 
 ## Cài đặt

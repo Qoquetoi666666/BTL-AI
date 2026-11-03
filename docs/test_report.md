@@ -1,6 +1,6 @@
 # Kết quả bước 0 — 03/11/2026
 
-**41/41 kiểm thử tự động đạt; chưa nghiệm thu webcam thật.** Không có số
+**41/41 kiểm thử tự động đạt; baseline webcam thật đã đo, còn chờ nghiệm thu preview.** Không có số
 liệu nhận diện mặt, PAD, cử chỉ, SPI hoặc bằng chứng đạt mốc điểm. Chưa sang bước 1
 theo điều kiện chặn tại mục 13 của [AGENTS.md](../AGENTS.md).
 
@@ -16,6 +16,27 @@ theo điều kiện chặn tại mục 13 của [AGENTS.md](../AGENTS.md).
   video1 cho Metadata Capture. Driver báo MJPG 640×360, 30 FPS tại thời điểm chẩn đoán;
   đây là thông tin driver, **không phải kích thước/FPS đã đo bằng frame thực**.
 
+## Baseline thật từ terminal Ubuntu
+
+Người dùng chạy `benchmark --seconds 10` thành công trong phiên
+`20261103T002821-8a130d66` ngày 03/11/2026. Đã đọc báo cáo JSON gốc và đối chiếu
+ảnh terminal: trạng thái `completed`, không có lỗi, camera đã đóng sau đo.
+
+| Đại lượng | Giá trị thực đo |
+|---|---|
+| Frame sau warm-up | 301 |
+| Warm-up tách riêng | 10 frame |
+| Thời gian đo | 10.012682 giây |
+| FPS | 30.062 |
+| Kích thước frame | 640×480 |
+| Backend | V4L2 |
+| Thời gian gọi read p50 / p95 | 32.087 / 36.132 ms |
+| Quyền / số lệnh | LOCKED, DENY / 0 |
+
+Bằng chứng: [báo cáo baseline](evidence/stage0-webcam-baseline.json), đã đổi đường
+dẫn cá nhân thành đường dẫn tương đối. Đây là baseline đọc webcam không có model;
+không kết luận chất lượng nhận diện AI, độ trễ sensor hoặc preview đã đạt.
+
 ## Kiểm thử đã chạy
 
 | Phép thử | Lệnh/kết quả | Bằng chứng |
@@ -24,6 +45,7 @@ theo điều kiện chặn tại mục 13 của [AGENTS.md](../AGENTS.md).
 | CLI và launcher | Doctor chạy từ gốc và từ `/tmp` qua đường dẫn script; `benchmark --seconds nan` trả exit 2; Bash syntax hợp lệ | Đầu ra tiến trình, không bật webcam |
 | Benchmark trong sandbox | `python -m tools.benchmark --seconds 5`: exit 1, không mở được device0; 0 frame, FPS/latency null | [Báo cáo các lần mở camera](evidence/stage0-camera-attempts.json) |
 | Benchmark có quyền thấy thiết bị | `python -m tools.benchmark --seconds 10`: exit 1, `Cannot open webcam device 0 (auto)`; 0 frame | Cùng báo cáo; context `expanded_device_access` |
+| Benchmark từ terminal Ubuntu của người dùng | `benchmark --seconds 10`: completed, 301 frame, 30.062 FPS, 640×480 | [Baseline thật](evidence/stage0-webcam-baseline.json) |
 | Thử V4L2 tường minh | `WebcamSource(backend='v4l2')`: `Cannot open webcam device 0 (v4l2)` | Đầu ra tiến trình chẩn đoán, không có frame |
 | Chẩn đoán V4L2 | `v4l2-ctl --list-devices`, `--device /dev/video0 --all`, `--device /dev/video1 --all`: đọc được thông tin driver | Mô tả môi trường phía trên; không tính là webcam pass |
 | Giữ nguyên ảnh đề | SHA-256 của ảnh gốc và bản sao giống nhau | `9789260e7191901f0c7ab579671a52862fac0109a27d9b1749e5e33083b63389` |
@@ -46,9 +68,9 @@ nằm ở `status`, `errors`, `frames_read` của chính phiên đo.
 | Ca webcam thật | Trạng thái |
 |---|---|
 | W00 — doctor/kiểm tra môi trường | Đã chạy kiểm tra môi trường và chẩn đoán thiết bị |
-| W01 — mở preview và thấy hình | Chưa đạt: OpenCV chưa mở được camera; chưa chạy GUI thực |
+| W01 — mở preview và thấy hình | Chờ người dùng kiểm tra GUI thực; benchmark đã mở được camera |
 | W02 — hình cập nhật liên tục 60 giây | Chưa chạy |
-| W03 — baseline FPS/độ phân giải từ frame | Đã thử nhưng thất bại mở camera; không có FPS thực |
+| W03 — baseline FPS/độ phân giải từ frame | Đạt trong phiên terminal Ubuntu: 30.062 FPS, 640×480, 301 frame |
 | W04 — thoát rồi mở lại camera thật | Chưa chạy; mới xác nhận bằng unit test |
 | W05 — camera ID không tồn tại | Chưa chạy thủ công; đường từ chối đã có unit/integration test |
 | W06 — ngắt camera lúc đang đọc | Chưa chạy thủ công |
@@ -56,10 +78,10 @@ nằm ở `status`, `errors`, `frames_read` của chính phiên đo.
 
 ## Lỗi đã biết và giới hạn
 
-1. Camera được OS liệt kê nhưng OpenCV chưa mở được, kể cả thử ngoài sandbox và
-   thử backend V4L2. Có thông báo `VIDIOC_G_INPUT: Inappropriate ioctl for device`
-   từ backend FFMPEG. Chưa xác định nguyên nhân; không kết luận camera hỏng, thiếu
-   quyền hay chỉ do sandbox. Chạy lại tại terminal desktop của laptop để phân biệt.
+1. Các lần thử ban đầu trong môi trường trợ lý không mở được camera, kể cả thử
+   ngoài sandbox và backend V4L2; từng có lỗi `VIDIOC_G_INPUT: Inappropriate ioctl
+   for device` từ FFMPEG. Lần chạy sau từ terminal Ubuntu đã thành công với V4L2.
+   Chưa xác định nguyên nhân chênh lệch môi trường; không kết luận camera hỏng.
 2. `--seconds` giới hạn khoảng đo giữa các lần đọc, chưa cưỡng bức timeout nếu
    lời gọi native `open()` hoặc `read()` treo. Warm-up và khởi động nằm ngoài khoảng đo.
 3. Preview cần GUI OpenCV hoạt động. Kiểm tra GUI không thay thế quan sát hình và
@@ -70,7 +92,7 @@ nằm ở `status`, `errors`, `frames_read` của chính phiên đo.
 ## Việc cần làm để mở cổng bước 1
 
 Chạy `bash scripts/run.sh preview --seconds 60` tại terminal desktop laptop,
-quan sát hình cập nhật, thoát và mở lại; chạy `bash scripts/run.sh benchmark --seconds 10`.
+quan sát hình cập nhật, sau khi kết thúc mở lại rồi thử Q/ESC. Baseline W03 đã có.
 Đối chiếu W01–W05 của [kế hoạch](test_plan.md), ghi lỗi và đường dẫn log thực vào
 báo cáo này, rồi lưu checkpoint Git. Khi webcam đạt mới triển khai phát hiện
 nhiều khuôn mặt và tracking. Các tài liệu giao thức còn thiếu không cản thử webcam.
