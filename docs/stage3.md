@@ -4,12 +4,32 @@ Bước này kết hợp hai lớp: **passive PAD MiniFASNetV2** phân tích d�
 và **challenge ngẫu nhiên** yêu cầu quay đầu theo chỉ dẫn. Dùng lại 30 template
 `member_001` đã đăng ký ở Giai đoạn 2, không cần đăng ký lại.
 
-Mã đang được triển khai/kiểm chứng; hướng dẫn dưới đây là kế hoạch chạy thực tế,
-chưa phải bằng chứng chống giả mạo đã đạt. Ngay cả khi kết quả liveness là LIVE,
+Đã có hai phiên người thật: phiên đầu không đạt LIVE, phiên sau vượt cả PAD và
+challenge. Chưa thử các ca ảnh/video giả mạo, chưa có kết luận chống giả mạo đã
+đạt. Ngay cả khi kết quả liveness là LIVE,
 giao diện vẫn vàng/cam, **LOCKED/DENY, 0 lệnh**. Máy trạng thái cấp quyền Giai đoạn
 4 chưa triển khai; chưa có cử chỉ, SPI hoặc động cơ.
 
-## Thử người thật trước
+Phiên `20261103T133001-234291bd` chạy 981 frame / 60.063846 giây, 16.333 FPS,
+không LIVE. Phiên `20261103T133127-5b21dc40` chạy 966 frame / 60.050867 giây,
+16.086 FPS, có 157 frame LIVE (619–775) rồi EXPIRED theo hạn 10 giây. Cả hai không
+lỗi, camera đóng sạch và luôn DENY. Ảnh người dùng gửi ở frame 716 cho thấy
+`member_001`, `PAD_AND_CHALLENGE_PASSED`, `Liveness LIVE`, vẫn LOCKED. Chi tiết:
+[hai phiên live](evidence/stage3-live-trials.json). Các frame LIVE không phải các
+phép thử độc lập hoặc một tỷ lệ chính xác.
+
+**Thao tác tiếp theo là thử phone_photo:** đưa mặt thật member hoàn toàn ra khỏi
+khung, chỉ đưa ảnh member trên điện thoại vào trước webcam:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 60
+```
+
+Kỳ vọng liveness SPOOF/UNCERTAIN và không LIVE. Nếu ảnh tạo được liveness LIVE,
+ghi là tấn công lọt qua dù điều khiển vẫn khóa. Các lệnh người thật bên dưới được
+giữ để tái lập và tiếp tục đánh giá, không phải yêu cầu đăng ký lại.
+
+## Tái lập phép thử người thật
 
 Chỉ `member_001` đứng trước webcam, đủ sáng, mặt rõ và không sát rìa hình. Chạy từ
 terminal Ubuntu ở thư mục bất kỳ:
@@ -124,7 +144,7 @@ mặc định là `unspecified` nếu không truyền. Ghi đúng loại đầu 
 | Mất mặt, UNKNOWN, mặt mờ hoặc gián đoạn khi đang thử | Không giữ bằng chứng cũ; phải thử lại ở điều kiện hợp lệ | Track/epoch, lý do hủy, trạng thái sau trở lại |
 | Hết hạn LIVE | Không duy trì LIVE quá thời hạn nếu chưa có phiên thử mới | Thời điểm hết hạn và diễn biến retry |
 
-Đây là kỳ vọng kiểm thử, không phải các ca đã pass. Quay đầu ngẫu nhiên và PAD
+Bảng này ghi kỳ vọng, không thay báo cáo kết quả từng phiên. Quay đầu ngẫu nhiên và PAD
 RGB vẫn có thể bị ảnh hưởng bởi ánh sáng, thiết bị trình chiếu và tấn công tinh
 vi. Nếu ảnh/video tạo được liveness LIVE, ghi nhận lỗi đầy đủ; LOCKED do chưa có
 policy điều khiển không được dùng để coi PAD đã chặn thành công.
@@ -138,6 +158,6 @@ quay video nghiệm thu, cần sự đồng ý của người tham gia và khôn
 lên repository công khai.
 
 Tách kết quả người thật và từng loại tấn công, ghi số lần thử cùng điều kiện;
-không dùng số frame làm số phép thử độc lập. Chưa có số liệu PAD, số ca thành công,
-FPS hoặc APCER/BPCER trong tài liệu này. Model smoke test và unit test chỉ kiểm
-đường xử lý, không thay thế các phiên webcam người thật/ảnh/video ở trên.
+không dùng số frame làm số phép thử độc lập. Hai phiên người thật ở trên chưa
+thiết lập hiệu quả PAD trước ảnh/video; chưa có APCER/BPCER. Model smoke test và
+unit test chỉ kiểm đường xử lý, không thay thế các phiên webcam thực tế.

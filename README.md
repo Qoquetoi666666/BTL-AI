@@ -3,8 +3,8 @@
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
-nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã có mã PAD và
-challenge ngẫu nhiên, còn chờ kiểm chứng người thật/ảnh/video thực tế.**
+nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
+phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge; chưa thử ảnh/video giả mạo.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -18,6 +18,13 @@ Hướng dẫn hiện tại: [bước 3](docs/stage3.md), [báo cáo bước 3](
 Các phép thử webcam/tracking đã chạy nằm trong [báo cáo bước 1](docs/stage1_report.md)
 và [báo cáo webcam](docs/test_report.md); xem [tiến độ](docs/progress.md) để biết
 phần đã kiểm chứng và phần còn chờ.
+
+Hai phiên người thật đều chạy hết 60 giây, không lỗi và đóng camera sạch. Phiên
+`20261103T133001-234291bd` không có LIVE; phiên `20261103T133127-5b21dc40` có 157
+frame LIVE rồi EXPIRED theo TTL 10 giây. Ảnh người dùng gửi ở frame 716 hiển thị
+`member_001`, `PAD_AND_CHALLENGE_PASSED`, `Liveness LIVE` và vẫn LOCKED. Đây là
+bằng chứng một lần vượt luồng người thật, chưa chứng minh chống ảnh/video;
+xem [hai phiên live](docs/evidence/stage3-live-trials.json).
 
 Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01475` giây,
 đạt `17.579` FPS và không ghi nhận lỗi. Có `699` quan sát khớp thành viên; đây là
@@ -68,9 +75,21 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Đang kiểm chứng bước 3: thử người thật trước, dùng lại 30 template hiện có.**
-Không đăng ký lại. Cho `member_001` đứng đủ sáng, mặt rõ và gần giữa khung hình;
-chạy từ terminal Ubuntu ở thư mục bất kỳ:
+**Bước tiếp theo: thử ảnh member trên điện thoại, dùng lại template hiện có.**
+Không đăng ký lại. Đưa mặt thật của `member_001` hoàn toàn ra khỏi khung; chỉ đưa
+ảnh trên màn hình điện thoại vào trước webcam, đủ rõ và không sát rìa hình.
+Chạy từ terminal Ubuntu ở thư mục bất kỳ:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 60
+```
+
+Kỳ vọng liveness SPOOF hoặc UNCERTAIN, không LIVE. Nếu ảnh tạo được LIVE, ghi nhận
+là tấn công lọt qua dù quyền vẫn khóa. Nhãn `--case` do người thử cung cấp, không
+ép kết quả model. Các ca phone_photo, ảnh giấy, ảnh màn hình và video phát lại
+chưa có kết quả thực nghiệm.
+
+**Lệnh người thật để tái lập:** chỉ `member_001` đứng trước webcam, đủ sáng và mặt rõ:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 60
