@@ -3,10 +3,13 @@
 Tài liệu thiết kế theo [AGENTS.md](../AGENTS.md) và [đề bài gốc](de_bai_goc/de_bai.md).
 Đã nghiệm thu nền tảng Giai đoạn 0. Theo yêu cầu người dùng, Giai đoạn 1 được chấp
 nhận trong phạm vi hai người để chuyển sang Giai đoạn 2; ca ba người và outsider
-thứ hai vẫn để lại. Giai đoạn 2 đã có mã SFace, đăng ký template và so danh tính
-theo track, còn chờ đăng ký/kiểm thử người thật. Tình trạng kiểm chứng nằm trong
+thứ hai vẫn để lại. Giai đoạn 2 đã được chấp nhận cho một member và một outsider:
+đã lưu 30 mẫu, nhận member trên webcam và có phiên outsider được chấm score dưới
+ngưỡng. Giai đoạn 3 đã có mã PAD/challenge nhưng chưa nghiệm thu trên người thật
+và các kiểu giả mạo thực tế. Tình trạng kiểm chứng nằm trong
 [progress.md](progress.md), [báo cáo bước 1](stage1_report.md) và
-[báo cáo bước 2](stage2_report.md).
+[báo cáo bước 2](stage2_report.md), [hướng dẫn bước 3](stage3.md) và
+[báo cáo bước 3](stage3_report.md).
 
 ## Phạm vi Giai đoạn 0
 
@@ -25,7 +28,7 @@ Mọi khung hình ở Giai đoạn 0 đều chưa được nhận diện hay xá
 
 Baseline webcam chỉ phản ánh đọc khung hình/hiển thị ở cấu hình đã chạy. Không dùng FPS baseline làm FPS của toàn bộ hệ thống AI.
 
-## Các mô-đun đã triển khai đến Giai đoạn 2
+## Các mô-đun đã triển khai đến Giai đoạn 3
 
 | Mô-đun | Trách nhiệm thực tế | Giai đoạn |
 |---|---|---|
@@ -36,8 +39,11 @@ Baseline webcam chỉ phản ánh đọc khung hình/hiển thị ở cấu hìn
 | `EnrollmentCollector` | Thu đủ mẫu đa tư thế của một người, kiểm chất lượng, khoảng thời gian và mẫu trùng | 2 |
 | `load_gallery` / `save_gallery` | Đọc/ghi NPZ riêng tư; kiểm ID được phép, hình dạng dữ liệu và SHA256 model | 2 |
 | `match_embedding` | So template theo cosine → candidate hoặc `UNKNOWN`, score và lý do | 2 |
-| `FacePipeline` | Ghép detector/tracker/encoder/gallery và lọc ổn định danh tính theo từng track/epoch | 1–2 |
-| `OverlayUI` / audit | Bbox, ID, chất lượng, kết quả danh tính và trạng thái luôn khóa | 0–2 |
+| `PassivePAD` | MiniFASNetV2 với crop vùng quanh mặt → passive score, LIVE/SPOOF/UNCERTAIN | 3 |
+| `ActiveChallenge` | Chuỗi quay đầu ngẫu nhiên, giữ tư thế theo frame/thời gian, timeout và hạn LIVE | 3 |
+| `LivenessChecker` | Gate danh tính/track, kết hợp PAD với challenge và hủy bằng chứng khi mất điều kiện | 3 |
+| `FacePipeline` | Ghép detector/tracker/encoder/gallery, lọc danh tính và gọi liveness theo chế độ | 1–3 |
+| `OverlayUI` / audit | Bbox, danh tính, PAD, prompt/liveness và trạng thái luôn khóa | 0–3 |
 
 Các lớp trên nằm trong `src/camera`, `src/vision`, `src/core` và `src/ui`.
 `tools/enroll_member.py` điều phối phiên đăng ký; `src/session.py` điều phối phiên
@@ -65,7 +71,8 @@ giúp giảm trộn người trong phiên, chưa xác minh người đăng ký l
 đầu `similarity_threshold=0.5`, `match_margin=0.05` yêu cầu score ít nhất `0.55`;
 nếu thêm thành viên còn cần margin giữa hai ứng viên. `FacePipeline` chỉ hiển thị
 danh tính sau năm frame khớp hợp lệ liên tiếp. Đây là ngưỡng chưa hiệu chỉnh và
-score không phải xác suất. Chưa có kết luận độ chính xác nhận diện trên người dùng.
+score không phải xác suất. Đã có bằng chứng ở phạm vi một member/một outsider;
+chưa có kết luận độ chính xác tổng quát hoặc FAR/FRR theo nhiều phiên độc lập.
 
 Lịch sử danh tính đã gắn vào `(track_id, continuity_epoch)`. Khi mất detection,
 epoch tăng; ID hiển thị có thể được phục hồi sau gap ngắn nhưng không giữ chuỗi
@@ -75,13 +82,49 @@ mơ hồ không duy trì lịch sử khớp. Tracker IoU chưa dùng ngoại hì
 
 Không có đường cấp quyền từ chất lượng ảnh, track ID hoặc kết quả SFace. Mặt khớp
 member hiển thị vàng/cam và luôn `LOCKED/DENY`; ảnh giả mạo có thể vẫn khớp danh
-tính. `liveness_status` vẫn `NOT_IMPLEMENTED`, không phải kết luận LIVE hoặc SPOOF.
+tính. Chế độ `members` giữ liveness `NOT_IMPLEMENTED`; chế độ `liveness` mới chạy
+các mô-đun Giai đoạn 3 bên dưới.
+
+## Luồng liveness đã triển khai
+
+```text
+Frame → detection + tracking + danh tính ổn định
+      → đúng member, track ACTIVE, chất lượng GOOD, một detection khớp rõ ràng
+      → PassivePAD → passive LIVE liên tiếp
+      → ActiveChallenge ngẫu nhiên → PASSED còn hạn
+      → liveness LIVE → Overlay + audit, vẫn LOCKED/DENY
+```
+
+`PassivePAD` kiểm model/hash rồi tạo crop có ngữ cảnh quanh mặt cho MiniFASNetV2.
+Crop không đủ vùng quanh mặt trả `INSUFFICIENT_CONTEXT`; giao diện hướng dẫn
+MOVE BACK. Chất lượng ảnh kém có hướng dẫn MORE LIGHT. Ngưỡng ban đầu passive
+LIVE ≥ 0.9, SPOOF ≤ 0.2, còn lại UNCERTAIN; cần ba frame passive LIVE liên tiếp
+trước challenge. Đây là ngưỡng chưa hiệu chỉnh bằng dữ liệu người thật/tấn công
+ở môi trường laptop, không phải xác suất bảo đảm người thật.
+
+`ActiveChallenge` tạo CENTER rồi ba lần chọn ngẫu nhiên LEFT/RIGHT, mỗi lần xen
+CENTER, tổng bảy bước. Mỗi tư thế phải có đủ ba frame và ít nhất 250 ms giữ liên
+tục; có timeout từng bước/cả phiên. Giao diện đổi hướng prompt theo mirror, nên
+người thử làm theo hướng mũi trên preview, không đổi hướng dữ liệu ảnh gốc.
+Quay đầu đơn lẻ hoặc hoàn tất challenge mà thiếu passive PAD hợp lệ không tạo LIVE
+tổng hợp.
+
+`LivenessChecker` ràng buộc bằng chứng vào `(track_id, continuity_epoch)` và member
+được nhận dạng. Mất track/epoch mới, UNKNOWN, chất lượng kém, quan hệ detection
+mơ hồ, PAD SPOOF/UNCERTAIN hoặc gián đoạn quan sát quá hạn làm mất bằng chứng.
+Kết quả PASSED có TTL 10 giây, vẫn cần đầu vào hợp lệ; thất bại/hết hạn yêu cầu thử
+lại có cooldown theo cấu hình. Lỗi model/pipeline không giữ kết quả trước đó.
+
+Kết quả LIVE chỉ là đầu ra liveness có thời hạn, không phải trạng thái cấp quyền.
+Mọi phiên hiện tại vẫn LOCKED/DENY và không phát lệnh, kể cả khi vượt cả PAD và
+challenge. Nhãn `--case` được người thử cung cấp để phân loại log, không phải
+ground truth do model suy ra. Cần chạy riêng người thật, ảnh điện thoại, giấy in,
+ảnh màn hình và video phát lại; mã hoặc smoke test không chứng minh PAD hiệu quả.
 
 ## Các giao diện tương lai
 
 | Giao diện | Đầu vào/đầu ra nghiệp vụ dự kiến | Giai đoạn triển khai |
 |---|---|---|
-| `LivenessChecker` | Dữ liệu theo từng track + challenge → `LIVE/SPOOF/UNCERTAIN` | 3 |
 | `AuthorizationPolicy` | Danh tính, liveness, tuổi phiên, độ ổn định track và chủ thể cử chỉ → `ALLOW/DENY`, lý do | 4–6 |
 | `GestureDetector` | Ảnh → nhiều tay/cử chỉ, độ tin cậy, ổn định thời gian | 5 |
 | `HandPersonAssociator` | Tay, người/pose và lịch sử → owner hoặc không xác định | 5 |
@@ -90,7 +133,7 @@ tính. `liveness_status` vẫn `NOT_IMPLEMENTED`, không phải kết luận LIV
 | `RTSPSource` / `SPITransport` | Cùng hợp đồng nguồn ảnh/lệnh, backend thiết bị thật | 7 |
 | Phần nhận lệnh STM32 | Gói SPI hợp lệ → xử lý động cơ và timeout an toàn | 8 |
 
-PAD, máy trạng thái cấp quyền, detector người/pose/tay, cử chỉ và truyền lệnh trong
+Máy trạng thái cấp quyền, detector người/pose/tay, cử chỉ và truyền lệnh trong
 bảng này chưa được triển khai. Lớp xác thực về sau phải dùng cặp
 `(track_id, continuity_epoch)` và trạng thái quan sát hiện tại; không chỉ dựa vào
 ID hiển thị hoặc kết quả khớp danh tính.
@@ -129,9 +172,9 @@ Khi mất an toàn, khóa quyền ngay. Hành động dừng phần cứng chỉ
 
 Không chuyển sang giai đoạn tiếp theo chỉ vì giao diện hiển thị được. Mỗi giai đoạn cần kết quả test, log, lỗi đã biết và commit chạy lại được, theo điều kiện chặn trong AGENTS.md.
 
-Phạm vi chuyển từ Giai đoạn 1 sang 2 hiện được người dùng yêu cầu giới hạn ở hai
-người đã thử. Yêu cầu ba người và hai outsiders trong bảng là mục tiêu còn thiếu;
-không đánh dấu hoàn thành chúng bằng sự chấp nhận giới hạn này.
+Phạm vi Giai đoạn 1/2 hiện được chấp nhận cho hai người đã thử: một member và một
+outsider. Yêu cầu ba người, outsider thứ hai và số liệu nhiều phiên độc lập trong
+bảng còn thiếu; không đánh dấu hoàn thành chúng bằng sự chấp nhận giới hạn này.
 
 ## Dữ liệu và khả năng chạy lại
 
@@ -142,8 +185,13 @@ Giai đoạn 1 dùng YuNet 2023mar từ OpenCV Zoo, ghim SHA256 và MIT license 
 commit/SHA256 trong manifest. Binary SFace và `data/processed/members.npz` bị Git
 bỏ qua; manifest/giấy phép vẫn theo dõi để khôi phục model đúng phiên bản.
 
-Cấu hình Giai đoạn 0/1/2 lần lượt ở `config/laptop.yaml`, `config/faces.yaml` và
-`config/members.yaml`. Audit không ghi ảnh/embedding; kết quả danh tính trong log
-vẫn được giữ riêng tư. Kiểm thử mô-đun/model trên fixture không thay thế thử nghiệm
-nhận diện thật theo phiên độc lập. Các model về sau vẫn phải kiểm giấy phép,
-môi trường và đánh giá bằng dữ liệu thật.
+Giai đoạn 3 dùng MiniFASNetV2 theo `pad_manifest.json`, giấy phép Apache 2.0 và
+SHA256 đã lưu. Binary PAD bị Git bỏ qua, khôi phục bằng
+`python -m tools.download_models --pad`; nguồn trọng số, nguồn export và giấy
+phép được ghi riêng trong manifest.
+
+Cấu hình Giai đoạn 0/1/2/3 lần lượt ở `config/laptop.yaml`, `config/faces.yaml`,
+`config/members.yaml` và `config/liveness.yaml`. Audit không ghi ảnh/embedding;
+kết quả danh tính và liveness trong log vẫn được giữ riêng tư. Kiểm thử mô-đun/
+model trên fixture không thay thế thử nghiệm webcam và PAD theo phiên độc lập.
+Các model về sau vẫn phải kiểm giấy phép, môi trường và đánh giá bằng dữ liệu thật.

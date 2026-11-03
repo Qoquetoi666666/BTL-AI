@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "config/laptop.yaml"
 DEFAULT_FACE_CONFIG = ROOT / "config/faces.yaml"
 DEFAULT_MEMBER_CONFIG = ROOT / "config/members.yaml"
+DEFAULT_LIVENESS_CONFIG = ROOT / "config/liveness.yaml"
 
 
 class ConfigError(ValueError):
@@ -68,6 +69,31 @@ class EnrollmentConfig:
 
 
 @dataclass(frozen=True)
+class PADConfig:
+    model_path: Path
+    model_sha256: str
+    crop_scale: float = 2.7
+    min_crop_scale: float = 2.0
+    live_threshold: float = .9
+    spoof_threshold: float = .2
+    stable_frames: int = 3
+
+
+@dataclass(frozen=True)
+class ChallengeConfig:
+    turns: int = 3
+    turn_threshold: float = .15
+    center_threshold: float = .07
+    hold_frames: int = 3
+    hold_ms: int = 250
+    step_timeout_ms: int = 6000
+    session_timeout_ms: int = 35000
+    max_observation_gap_ms: int = 500
+    valid_for_ms: int = 10000
+    retry_cooldown_ms: int = 2000
+
+
+@dataclass(frozen=True)
 class AppConfig:
     camera: CameraConfig
     window_title: str
@@ -80,6 +106,8 @@ class AppConfig:
     tracker: TrackerConfig | None = None
     recognition: RecognitionConfig | None = None
     enrollment: EnrollmentConfig | None = None
+    pad: PADConfig | None = None
+    challenge: ChallengeConfig | None = None
 
 
 def _mapping(value: Any, name: str, keys: set[str]) -> dict:
@@ -116,13 +144,15 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise ConfigError(f"Không đọc được cấu hình {path}: {exc}") from exc
-    if not isinstance(raw, dict) or type(raw.get("stage")) is not int or raw["stage"] not in (0, 1, 2):
-        raise ConfigError("Bản hiện tại chỉ hỗ trợ stage: 0, 1 hoặc 2")
+    if not isinstance(raw, dict) or type(raw.get("stage")) is not int or raw["stage"] not in (0, 1, 2, 3):
+        raise ConfigError("Bản hiện tại chỉ hỗ trợ stage: 0, 1, 2 hoặc 3")
     keys = {"stage", "camera", "preview", "benchmark", "logging"}
     if raw["stage"] >= 1:
         keys |= {"face_detector", "tracker"}
-    if raw["stage"] == 2:
+    if raw["stage"] >= 2:
         keys |= {"recognition", "enrollment"}
+    if raw["stage"] == 3:
+        keys |= {"pad", "challenge"}
     root = _mapping(raw, "config", keys)
     camera = _mapping(root["camera"], "camera", {"device", "backend", "width", "height", "fps"})
     backend = camera["backend"]
@@ -185,7 +215,7 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
             raise ConfigError("reacquire_min_iou phải >= min_iou khi bật phục hồi")
     recognition_config = None
     enrollment_config = None
-    if root["stage"] == 2:
+    if root["stage"] >= 2:
         recognition = _mapping(root["recognition"], "recognition", {
             "model_path", "model_sha256", "database_path", "allowed_member_ids",
             "similarity_threshold", "match_margin", "stable_frames", "max_templates_per_member",
@@ -225,6 +255,53 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         )
         if enrollment_config.samples_per_pose * 3 > recognition_config.max_templates_per_member:
             raise ConfigError("Tổng mẫu enrollment phải <= max_templates_per_member")
+    pad_config = None
+    challenge_config = None
+    if root["stage"] == 3:
+        pad = _mapping(root["pad"], "pad", {
+            "model_path", "model_sha256", "crop_scale", "min_crop_scale",
+            "live_threshold", "spoof_threshold", "stable_frames",
+        })
+        if not isinstance(pad["model_path"], str) or not pad["model_path"].strip():
+            raise ConfigError("pad.model_path phải là đường dẫn không rỗng")
+        model_path = Path(pad["model_path"])
+        if not model_path.is_absolute():
+            model_path = ROOT / model_path
+        digest = pad["model_sha256"]
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ConfigError("pad.model_sha256 phải là SHA256 hex 64 ký tự viết thường")
+        crop_scale = _positive(pad["crop_scale"], "pad.crop_scale")
+        min_crop_scale = _positive(pad["min_crop_scale"], "pad.min_crop_scale")
+        if not 1 < min_crop_scale <= crop_scale:
+            raise ConfigError("pad cần 1 < min_crop_scale <= crop_scale")
+        live_threshold = _ratio(pad["live_threshold"], "pad.live_threshold")
+        spoof_threshold = _ratio(pad["spoof_threshold"], "pad.spoof_threshold", allow_zero=True)
+        if spoof_threshold >= live_threshold:
+            raise ConfigError("pad.spoof_threshold phải < live_threshold")
+        pad_config = PADConfig(model_path, digest, crop_scale, min_crop_scale,
+                               live_threshold, spoof_threshold,
+                               _integer(pad["stable_frames"], "pad.stable_frames", 1))
+        challenge = _mapping(root["challenge"], "challenge", {
+            "turns", "turn_threshold", "center_threshold", "hold_frames", "hold_ms",
+            "step_timeout_ms", "session_timeout_ms", "max_observation_gap_ms",
+            "valid_for_ms", "retry_cooldown_ms",
+        })
+        challenge_config = ChallengeConfig(
+            turns=_integer(challenge["turns"], "challenge.turns", 1),
+            turn_threshold=_ratio(challenge["turn_threshold"], "challenge.turn_threshold"),
+            center_threshold=_ratio(challenge["center_threshold"], "challenge.center_threshold"),
+            hold_frames=_integer(challenge["hold_frames"], "challenge.hold_frames", 1),
+            hold_ms=_integer(challenge["hold_ms"], "challenge.hold_ms", 1),
+            step_timeout_ms=_integer(challenge["step_timeout_ms"], "challenge.step_timeout_ms", 1),
+            session_timeout_ms=_integer(challenge["session_timeout_ms"], "challenge.session_timeout_ms", 1),
+            max_observation_gap_ms=_integer(challenge["max_observation_gap_ms"], "challenge.max_observation_gap_ms", 1),
+            valid_for_ms=_integer(challenge["valid_for_ms"], "challenge.valid_for_ms", 1),
+            retry_cooldown_ms=_integer(challenge["retry_cooldown_ms"], "challenge.retry_cooldown_ms", 0),
+        )
+        if challenge_config.center_threshold >= challenge_config.turn_threshold:
+            raise ConfigError("challenge.center_threshold phải < turn_threshold")
+        if not challenge_config.hold_ms < challenge_config.step_timeout_ms <= challenge_config.session_timeout_ms:
+            raise ConfigError("challenge cần hold_ms < step_timeout_ms <= session_timeout_ms")
     return AppConfig(
         camera=CameraConfig(
             _integer(camera["device"], "camera.device", 0), backend,
@@ -238,4 +315,5 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         log_directory=log_directory,
         stage=root["stage"], face_detector=face_config, tracker=tracker_config,
         recognition=recognition_config, enrollment=enrollment_config,
+        pad=pad_config, challenge=challenge_config,
     )

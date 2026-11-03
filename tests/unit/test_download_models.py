@@ -133,6 +133,20 @@ class DownloadModelsTests(unittest.TestCase):
         self.assertFalse(self.license_path.exists())
         self.assertEqual(self.target.read_bytes(), self.model)
 
+    def test_pad_manifest_rejects_unpinned_license_before_publishing(self):
+        apache = "Apache License\nVersion 2.0, January 2004\n"
+        manifest = {**self.manifest, "license": "Apache-2.0", "license_filename": "LICENSE.MiniFASNet",
+                    "license_sha256": hashlib.sha256(apache.encode()).hexdigest()}
+        (self.directory / "pad_manifest.json").write_text(json.dumps(manifest))
+        self.responses(self.model, apache + "unexpected change")
+        with self.assertRaisesRegex(RuntimeError, "License model sai SHA256"):
+            download_models.main("pad_manifest.json")
+        self.assert_no_partial_model()
+        self.assertFalse((self.directory / "LICENSE.MiniFASNet").exists())
+        self.responses(self.model, apache)
+        self.assertEqual(download_models.main("pad_manifest.json"), 0)
+        self.assertEqual((self.directory / "LICENSE.MiniFASNet").read_text(), apache)
+
 
 if __name__ == "__main__":
     unittest.main()

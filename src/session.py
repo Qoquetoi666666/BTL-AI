@@ -2,6 +2,7 @@
 
 from dataclasses import asdict
 import math
+from pathlib import Path
 import time
 from typing import Callable
 
@@ -26,12 +27,15 @@ def run_capture(
     ui_factory: Callable = OverlayUI,
     clock: Callable = time.perf_counter,
     pipeline_factory: Callable | None = None,
+    test_case: str = "unspecified",
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
+    if test_case not in {"unspecified", "live", "phone_photo", "printed_photo", "screen_photo", "replay_video"}:
+        raise ValueError("Nhãn test_case không hợp lệ")
     summary = {
         "stage": config.stage,
-        "mode": (("members" if config.stage == 2 else "faces") + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
+        "mode": ({1: "faces", 2: "members", 3: "liveness"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
         "status": "failed", "auth_status": "LOCKED", "decision": "DENY",
         "protocol_status": "NOT_CONFIGURED", "commands_emitted": 0,
         "requested_duration_seconds": duration_seconds,
@@ -56,9 +60,13 @@ def run_capture(
             "frames_processed": 0, "max_faces_in_frame": 0,
             "max_retained_tracks": 0, "uncertain_detections": 0,
             "track_ids_seen": [], "processing_latency_ms": {"p50": None, "p95": None},
-            "identity_status": "TEMPLATE_MATCHING" if config.stage == 2 else "NOT_IMPLEMENTED",
-            "liveness_status": "NOT_IMPLEMENTED", "member_match_observations": 0,
+            "identity_status": "TEMPLATE_MATCHING" if config.stage >= 2 else "NOT_IMPLEMENTED",
+            "liveness_status": "PAD_AND_RANDOM_CHALLENGE" if config.stage == 3 else "NOT_IMPLEMENTED", "member_match_observations": 0,
         }
+    if config.stage == 3:
+        summary["test_case"] = test_case
+        summary["test_case_source"] = "Operator label; not inferred ground truth"
+        summary["vision"]["liveness_observations"] = {"LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0}
     log.write("session_start", mode=summary["mode"], camera_requested=asdict(config.camera))
     try:
         if config.stage >= 1:
@@ -72,11 +80,17 @@ def run_capture(
                       detector_config={key: str(value) if key == "model_path" else value
                                        for key, value in asdict(config.face_detector).items()},
                       tracker_config=asdict(config.tracker))
-            if config.stage == 2:
+            if config.stage >= 2:
                 log.write("recognition_initialized", recognition_config={
-                    key: str(value) if isinstance(value, type(config.recognition.model_path)) else value
+                    key: str(value) if isinstance(value, Path) else value
                     for key, value in asdict(config.recognition).items()
-                }, authorization="LOCKED_UNTIL_LIVENESS_IMPLEMENTED")
+                }, authorization="LOCKED_NO_MOTOR_POLICY")
+            if config.stage == 3:
+                log.write("liveness_initialized", pad_config={
+                    key: str(value) if isinstance(value, Path) else value
+                    for key, value in asdict(config.pad).items()
+                }, challenge_config=asdict(config.challenge), test_case=test_case,
+                    test_case_source="Operator label; not inferred ground truth")
         source = source_factory(**asdict(config.camera))
         source.open()
         summary["camera"] = source.info()
@@ -107,11 +121,15 @@ def run_capture(
                 track_ids.update(track.track_id for track in analysis.tracks)
                 vision["member_match_observations"] += sum(
                     result.identity != "UNKNOWN" for result in analysis.identities)
+                if config.stage == 3:
+                    for result in analysis.liveness:
+                        vision["liveness_observations"][result.status] += 1
                 log.write("face_frame", frame_id=frame.frame_id, timestamp_ms=frame.timestamp_ms,
                           detected_faces=len(analysis.detections),
                           tracks=[asdict(track) for track in analysis.tracks],
                           identities=[asdict(result) for result in analysis.identities],
-                          identity_status=vision["identity_status"], liveness_status="NOT_IMPLEMENTED")
+                          liveness=[asdict(result) for result in analysis.liveness],
+                          identity_status=vision["identity_status"], liveness_status=vision["liveness_status"])
             elapsed = clock() - started
             fps = summary["frames_read"] / elapsed if elapsed > 0 else 0
             keep_running = True

@@ -1,0 +1,143 @@
+# Giai đoạn 3 — PAD và thử thách ngẫu nhiên
+
+Bước này kết hợp hai lớp: **passive PAD MiniFASNetV2** phân tích dấu hiệu thật/giả
+và **challenge ngẫu nhiên** yêu cầu quay đầu theo chỉ dẫn. Dùng lại 30 template
+`member_001` đã đăng ký ở Giai đoạn 2, không cần đăng ký lại.
+
+Mã đang được triển khai/kiểm chứng; hướng dẫn dưới đây là kế hoạch chạy thực tế,
+chưa phải bằng chứng chống giả mạo đã đạt. Ngay cả khi kết quả liveness là LIVE,
+giao diện vẫn vàng/cam, **LOCKED/DENY, 0 lệnh**. Máy trạng thái cấp quyền Giai đoạn
+4 chưa triển khai; chưa có cử chỉ, SPI hoặc động cơ.
+
+## Thử người thật trước
+
+Chỉ `member_001` đứng trước webcam, đủ sáng, mặt rõ và không sát rìa hình. Chạy từ
+terminal Ubuntu ở thư mục bất kỳ:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 60
+```
+
+Ứng dụng dùng [config/liveness.yaml](../config/liveness.yaml) và cơ sở template
+riêng tư `data/processed/members.npz` hiện có. Quan sát cửa sổ để làm theo prompt:
+
+1. Nhìn gần chính diện, giữ mặt rõ để hệ thống khớp member và ổn định PAD.
+2. Làm đúng hướng đang hiển thị: `LOOK CENTER` hoặc `NOSE TOWARD LEFT/RIGHT IN
+   PREVIEW`. Quay đầu nhẹ để **mũi trên ảnh preview** đi về phía được ghi; không
+   quay quá nghiêng hoặc đưa mặt ra ngoài khung.
+3. Giữ mỗi tư thế ít nhất khoảng **250 ms và 3 frame hợp lệ**, chờ chỉ dẫn chuyển
+   bước rồi mới làm bước kế tiếp. Hai điều kiện thời gian và số frame đều cần đạt.
+4. Thực hiện hết chuỗi mới có thể nhận kết quả liveness LIVE; chỉ thấy PAD LIVE
+   chưa có nghĩa đã vượt thử thách.
+
+Preview mặc định lật gương. Giao diện đã đổi LEFT/RIGHT từ hướng ảnh gốc sang
+hướng trên preview, nên làm theo chữ **IN PREVIEW** thay vì tự đảo chiều thêm lần
+nữa. Các hướng được ước lượng bằng vị trí mũi/hai mắt, không phải góc đầu đã hiệu
+chỉnh. Nếu prompt chưa chuyển, quay nhẹ thêm rồi giữ yên, cải thiện ánh sáng hoặc
+vị trí nếu báo chất lượng kém.
+
+Challenge gồm **7 bước**: CENTER → một hướng LEFT/RIGHT ngẫu nhiên → CENTER → một
+hướng ngẫu nhiên → CENTER → một hướng ngẫu nhiên → CENTER. Ba lần chọn hướng có
+thể trùng nhau; không học thuộc một chuỗi cố định. Mỗi bước có hạn 6 giây và cả
+challenge có hạn 35 giây theo cấu hình hiện tại. Q/ESC kết thúc phiên chạy.
+
+## Đọc trạng thái và các ngưỡng ban đầu
+
+| Tín hiệu | Ý nghĩa hiện tại |
+|---|---|
+| `UNKNOWN`, mặt kém chất lượng hoặc track không ACTIVE | Chưa đủ điều kiện tiếp tục bằng chứng liveness cho track đó |
+| PAD score ≥ `0.9` | Passive PAD trả LIVE ở quan sát này; cần 3 quan sát LIVE liên tiếp trước khi bắt đầu challenge |
+| PAD score ≤ `0.2` | Passive PAD trả SPOOF; không tiếp tục challenge |
+| PAD score giữa `0.2` và `0.9` | Passive PAD trả UNCERTAIN; không giữ bằng chứng challenge cũ |
+| PAD LIVE, challenge ACTIVE | Đang thử thách; liveness tổng hợp chưa LIVE |
+| PAD LIVE và challenge PASSED còn hạn | Liveness tổng hợp LIVE, vẫn LOCKED/DENY, không cấp quyền điều khiển |
+
+Score là đầu ra mô hình sau softmax, không phải xác suất đã hiệu chỉnh cho webcam
+của nhóm. Các ngưỡng `0.9/0.2`, độ ổn định PAD, ngưỡng tư thế và thời gian đều là
+**cấu hình khởi đầu chưa hiệu chỉnh**, phải kiểm thử cả người thật và các loại tấn
+công. Không hạ ngưỡng chỉ để làm màn hình hiện LIVE; lưu cấu hình cùng log khi có
+thay đổi để so sánh kết quả.
+
+Bằng chứng gắn với đúng member và `(track_id, continuity_epoch)`. Mất track, đổi
+epoch, danh tính trở về UNKNOWN, chất lượng kém, quan hệ detection–track mơ hồ
+hoặc PAD SPOOF/UNCERTAIN làm mất bằng chứng đang có. Khoảng ngắt quan sát quá
+500 ms cũng không được nối tiếp như phiên liên tục. Lỗi camera/model không được
+tạo quyền hoặc tái dùng kết quả cũ.
+
+LIVE sau khi vượt cả hai lớp có hạn **10 giây** và vẫn cần các quan sát hợp lệ;
+không phải trạng thái vĩnh viễn. Challenge thất bại hoặc hết hạn có khoảng chờ
+**2 giây** trước lần thử mới khi các điều kiện đầu vào còn đạt. Nếu mất điều kiện
+đầu vào, cần ổn định lại danh tính/PAD và làm challenge mới theo prompt.
+
+Model PAD là MiniFASNetV2, giấy phép Apache 2.0. Nguồn trọng số, nguồn export,
+giấy phép, SHA256 và giới hạn được ghi trong
+[pad_manifest.json](../models/public_models/pad_manifest.json) và
+[LICENSE.MiniFASNet](../models/public_models/LICENSE.MiniFASNet). Nếu cần khôi phục
+model trên máy khác, chạy tại thư mục gốc dự án:
+
+```bash
+.venv/bin/python -m tools.download_models --pad
+```
+
+## Thử ảnh và video giả mạo
+
+Sau phiên người thật, chạy riêng từng loại đầu vào. Dùng ảnh/video của thành viên
+đã đồng ý thử; không để mặt thật của member lọt vào khung cùng vật trình chiếu.
+Giữ màn hình/giấy đủ rõ và trong khung để đánh giá cả trường hợp mặt giả được nhận
+diện; UNKNOWN hoặc chất lượng kém một mình chưa chứng minh PAD đã phân biệt đúng.
+
+Ảnh member trên điện thoại:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 60
+```
+
+Ảnh in/photo trên giấy:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case printed_photo --seconds 60
+```
+
+Ảnh tĩnh trên màn hình laptop/màn hình khác:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case screen_photo --seconds 60
+```
+
+Video member đã quay, phát lại trên màn hình:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 60
+```
+
+`--case` chỉ là **nhãn kịch bản do người vận hành cung cấp**, không phải kết luận
+của model và không ép kết quả trả về theo nhãn. Các giá trị hợp lệ là `live`,
+`phone_photo`, `printed_photo`, `screen_photo`, `replay_video`, `unspecified`;
+mặc định là `unspecified` nếu không truyền. Ghi đúng loại đầu vào của mỗi phiên.
+
+| Ca | Kỳ vọng cần kiểm chứng | Điều phải ghi nhận |
+|---|---|---|
+| Người thật, làm đủ prompt | Có khả năng vượt PAD và challenge để liveness LIVE; vẫn LOCKED | Có/không hoàn tất; lý do thất bại, thời gian và điều kiện ánh sáng |
+| Người thật, không làm hoặc làm sai prompt | Không hoàn tất challenge; UNCERTAIN/FAILED/timeout, không LIVE tổng hợp | Bước dừng, prompt và trạng thái khi hết hạn |
+| Ảnh điện thoại, ảnh giấy, ảnh màn hình | SPOOF hoặc UNCERTAIN/không vượt challenge; không LIVE tổng hợp | PAD score, có khớp member không, lý do từ chối và trường hợp lọt qua nếu có |
+| Video phát lại | Không vượt luồng kết hợp; SPOOF/UNCERTAIN hoặc challenge không hoàn tất | Nội dung video có tình cờ khớp prompt không; mọi lần liveness LIVE phải ghi là tấn công lọt qua |
+| Mất mặt, UNKNOWN, mặt mờ hoặc gián đoạn khi đang thử | Không giữ bằng chứng cũ; phải thử lại ở điều kiện hợp lệ | Track/epoch, lý do hủy, trạng thái sau trở lại |
+| Hết hạn LIVE | Không duy trì LIVE quá thời hạn nếu chưa có phiên thử mới | Thời điểm hết hạn và diễn biến retry |
+
+Đây là kỳ vọng kiểm thử, không phải các ca đã pass. Quay đầu ngẫu nhiên và PAD
+RGB vẫn có thể bị ảnh hưởng bởi ánh sáng, thiết bị trình chiếu và tấn công tinh
+vi. Nếu ảnh/video tạo được liveness LIVE, ghi nhận lỗi đầy đủ; LOCKED do chưa có
+policy điều khiển không được dùng để coi PAD đã chặn thành công.
+
+## Lưu bằng chứng
+
+Mặc định không tự lưu ảnh, crop khuôn mặt hoặc video. Báo cáo và audit nằm trong
+`logs/private`; ghi lại nhãn case, cấu hình, track/epoch, score PAD, trạng thái và
+lý do challenge/liveness, cùng diễn biến nhìn thấy. Giữ log cục bộ; nếu chủ động
+quay video nghiệm thu, cần sự đồng ý của người tham gia và không đưa dữ liệu mặt
+lên repository công khai.
+
+Tách kết quả người thật và từng loại tấn công, ghi số lần thử cùng điều kiện;
+không dùng số frame làm số phép thử độc lập. Chưa có số liệu PAD, số ca thành công,
+FPS hoặc APCER/BPCER trong tài liệu này. Model smoke test và unit test chỉ kiểm
+đường xử lý, không thay thế các phiên webcam người thật/ảnh/video ở trên.

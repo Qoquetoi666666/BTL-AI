@@ -8,6 +8,7 @@ data/raw/
 data/processed/
 models/private/
 models/public_models/face_recognition_sface_2021dec.onnx
+models/public_models/MiniFASNetV2.onnx
 models/public_models/*.part
 logs/
 outputs/

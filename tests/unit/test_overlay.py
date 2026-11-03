@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
@@ -168,6 +168,29 @@ class OverlayUITest(unittest.TestCase):
         self.assertTrue(all(len(line) <= 68 for line in instruction_lines))
         locked = next(args for args in calls if args[1].startswith("LOCKED"))
         self.assertEqual(locked[5], (0, 0, 255))
+
+    def test_liveness_prompt_follows_mirrored_preview_and_live_remains_locked(self):
+        ui = OverlayUI("Liveness", True)
+        self.addCleanup(ui.close)
+        face = FaceDetection((100, 150, 200, 250), .99)
+        track = FaceTrack(1, face.bbox, .99, "GOOD", (), 1000)
+        identity = TrackIdentity(1, 0, "member_001", .9, "MATCHED", 5)
+        active = TrackLiveness(1, 0, passive_status="LIVE", live_score=.99,
+                               challenge_status="ACTIVE", prompt="LEFT", step_index=1, total_steps=7)
+        image = np.zeros((480, 640, 3), np.uint8)
+        analysis = FaceAnalysis((face,), (track,), (identity,), stage=3, liveness=(active,))
+        ui.show(Frame(0, 1000, image), 20, analysis)
+        self.assertTrue(any("NOSE TOWARD RIGHT IN PREVIEW" in call.args[1]
+                            for call in self.cv2.putText.call_args_list))
+        live = TrackLiveness(1, 0, "LIVE", "LIVE", .99, "PASSED", "",
+                              "PAD_AND_CHALLENGE_PASSED", 7, 7, 11000)
+        self.cv2.putText.reset_mock()
+        ui.show(Frame(1, 1100, image), 20,
+                FaceAnalysis((face,), (track,), (identity,), stage=3, liveness=(live,)))
+        calls = [call.args for call in self.cv2.putText.call_args_list]
+        self.assertTrue(any("Liveness LIVE | LOCKED" in args[1] for args in calls))
+        self.assertTrue(all(args[5] != (0, 255, 0) for args in calls))
+        self.assertEqual(self.cv2.rectangle.call_args.args[3], (0, 215, 255))
 
     def test_face_overlay_mirrors_geometry_and_never_shows_verified(self):
         detection = FaceDetection((10, 20, 40, 70), .95)

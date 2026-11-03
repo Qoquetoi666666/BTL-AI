@@ -8,15 +8,16 @@ from src.vision.tracker import FaceTracker
 
 class FacePipeline:
     def __init__(self, config: AppConfig):
-        if config.stage not in (1, 2) or config.face_detector is None or config.tracker is None:
-            raise ValueError("FacePipeline cần stage 1/2 và detector/tracker")
+        if config.stage not in (1, 2, 3) or config.face_detector is None or config.tracker is None:
+            raise ValueError("FacePipeline cần stage 1/2/3 và detector/tracker")
         self.config = config
         self.detector = FaceDetector(config.face_detector)
         self.tracker = FaceTracker(config.tracker)
         self.encoder = None
         self.gallery = {}
         self._identity_history = {}
-        if config.stage == 2:
+        self.liveness_checker = None
+        if config.stage >= 2:
             if config.recognition is None:
                 raise ValueError("Bước 2 cần cấu hình recognition")
             from src.vision.face_recognizer import SFaceEncoder, load_gallery
@@ -25,8 +26,20 @@ class FacePipeline:
                 config.recognition.database_path, config.recognition.model_sha256,
                 config.recognition.allowed_member_ids, config.recognition.max_templates_per_member,
             )
+        if config.stage == 3:
+            from src.vision.liveness import LivenessChecker
+            self.liveness_checker = LivenessChecker(config)
 
     def process(self, frame: Frame) -> FaceAnalysis:
+        try:
+            return self._process(frame)
+        except BaseException:
+            self._identity_history = {}
+            if self.liveness_checker is not None:
+                self.liveness_checker.reset()
+            raise
+
+    def _process(self, frame: Frame) -> FaceAnalysis:
         # Publish no prior confirmation while processing this frame. Any failure
         # in detection, tracking, encoding or matching breaks the consecutive
         # evidence, even when a caller catches it and reuses this pipeline.
@@ -70,4 +83,8 @@ class FacePipeline:
                                                 identity, score, reason, count))
         # Omitted/missing/low-quality observations cannot preserve prior matches.
         self._identity_history = history
-        return FaceAnalysis(tuple(detections), tuple(tracks), tuple(identities), stage=self.config.stage)
+        liveness = ()
+        if self.liveness_checker is not None:
+            liveness = self.liveness_checker.evaluate(frame, detections, tracks, identities)
+        return FaceAnalysis(tuple(detections), tuple(tracks), tuple(identities),
+                            stage=self.config.stage, liveness=liveness)

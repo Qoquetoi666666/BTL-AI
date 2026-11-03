@@ -65,9 +65,32 @@ class TrackIdentity:
 
 
 @dataclass(frozen=True)
+class PADResult:
+    status: str = "UNCERTAIN"
+    live_score: float | None = None
+    reason: str = "NOT_EVALUATED"
+
+
+@dataclass(frozen=True)
+class TrackLiveness:
+    track_id: int
+    continuity_epoch: int
+    status: str = "UNCERTAIN"
+    passive_status: str = "UNCERTAIN"
+    live_score: float | None = None
+    challenge_status: str = "NOT_STARTED"
+    prompt: str = ""
+    reason: str = "NOT_EVALUATED"
+    step_index: int = 0
+    total_steps: int = 0
+    valid_until_ms: int | None = None
+
+
+@dataclass(frozen=True)
 class FaceAnalysis:
     detections: tuple[FaceDetection, ...]
     tracks: tuple[FaceTrack, ...]
     identities: tuple[TrackIdentity, ...] = ()
     stage: int = 1
     enrollment_message: str = ""
+    liveness: tuple[TrackLiveness, ...] = ()

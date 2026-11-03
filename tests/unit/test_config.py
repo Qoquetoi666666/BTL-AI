@@ -5,7 +5,7 @@ import unittest
 
 import yaml
 
-from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, ROOT, load_config
+from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, ROOT, load_config
 
 
 class ConfigTests(unittest.TestCase):
@@ -97,6 +97,36 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.recognition.allowed_member_ids, ("member_001",))
         self.assertEqual(config.recognition.database_path, ROOT / "data/processed/members.npz")
         self.assertEqual(config.enrollment.samples_per_pose * 3, 30)
+
+    def test_liveness_config_reuses_private_gallery_and_keeps_thresholds_separate(self):
+        config = load_config(DEFAULT_LIVENESS_CONFIG)
+        self.assertEqual(config.stage, 3)
+        self.assertEqual(config.recognition.database_path, load_config(DEFAULT_MEMBER_CONFIG).recognition.database_path)
+        self.assertLess(config.pad.spoof_threshold, config.pad.live_threshold)
+        self.assertLess(config.challenge.center_threshold, config.challenge.turn_threshold)
+        self.assertEqual(config.challenge.turns, 3)
+
+    def test_rejects_invalid_pad_and_challenge_parameters(self):
+        original = yaml.safe_load(DEFAULT_LIVENESS_CONFIG.read_text())
+        changes = [
+            ("pad", "model_sha256", "bad"), ("pad", "model_path", ""),
+            ("pad", "live_threshold", float("nan")), ("pad", "spoof_threshold", .95),
+            ("pad", "min_crop_scale", 1), ("pad", "crop_scale", 1.5),
+            ("pad", "stable_frames", 0), ("challenge", "turns", True),
+            ("challenge", "center_threshold", .2), ("challenge", "hold_ms", 6000),
+            ("challenge", "step_timeout_ms", 40000), ("challenge", "hold_frames", 0),
+            ("challenge", "max_observation_gap_ms", 0), ("challenge", "valid_for_ms", -1),
+            ("challenge", "retry_cooldown_ms", -1),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "liveness.yaml"
+            for section, key, value in changes:
+                with self.subTest(section=section, key=key):
+                    raw = deepcopy(original)
+                    raw[section][key] = value
+                    path.write_text(yaml.safe_dump(raw))
+                    with self.assertRaises(ConfigError):
+                        load_config(path)
 
     def test_rejects_outsider_enrollment_and_bad_recognition_config(self):
         original = yaml.safe_load(DEFAULT_MEMBER_CONFIG.read_text())

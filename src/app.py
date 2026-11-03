@@ -7,30 +7,35 @@ from pathlib import Path
 import sys
 from uuid import uuid4
 
-from src.config import DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, ConfigError, load_config
+from src.config import DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, ConfigError, load_config
 from src.diagnostics import environment_report
 from src.event_log import EventLog, write_json
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="BTL AI — webcam và phát hiện nhiều khuôn mặt")
-    parser.add_argument("mode", choices=("preview", "benchmark", "doctor", "faces", "members"), nargs="?", default="preview")
+    parser.add_argument("mode", choices=("preview", "benchmark", "doctor", "faces", "members", "liveness"), nargs="?", default="preview")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
-    parser.add_argument("--headless", action="store_true", help="Chạy faces/members không mở cửa sổ")
+    parser.add_argument("--headless", action="store_true", help="Chạy faces/members/liveness không mở cửa sổ")
+    parser.add_argument("--case", dest="test_case", default="unspecified",
+                        choices=("unspecified", "live", "phone_photo", "printed_photo", "screen_photo", "replay_video"),
+                        help="Nhãn do người thử cung cấp cho phiên liveness, không phải kết luận model")
     args = parser.parse_args(argv)
     if args.mode == "doctor":
         print(json.dumps(environment_report(), ensure_ascii=False, indent=2))
         return 0
     try:
-        defaults = {"faces": DEFAULT_FACE_CONFIG, "members": DEFAULT_MEMBER_CONFIG}
+        defaults = {"faces": DEFAULT_FACE_CONFIG, "members": DEFAULT_MEMBER_CONFIG, "liveness": DEFAULT_LIVENESS_CONFIG}
         config_path = args.config or defaults.get(args.mode, DEFAULT_CONFIG)
         config = load_config(config_path)
-        expected_stage = {"faces": 1, "members": 2}.get(args.mode, 0)
+        expected_stage = {"faces": 1, "members": 2, "liveness": 3}.get(args.mode, 0)
         if config.stage != expected_stage:
             raise ConfigError(f"Chế độ {args.mode} cần config stage: {expected_stage}")
-        if args.headless and args.mode not in ("faces", "members"):
-            raise ConfigError("--headless dùng với faces/members; benchmark đã không mở cửa sổ")
+        if args.headless and args.mode not in ("faces", "members", "liveness"):
+            raise ConfigError("--headless dùng với faces/members/liveness; benchmark đã không mở cửa sổ")
+        if args.test_case != "unspecified" and args.mode != "liveness":
+            raise ConfigError("--case chỉ dùng trong chế độ liveness")
         from src.session import run_capture
 
         session_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:8]
@@ -38,7 +43,8 @@ def main(argv=None) -> int:
         summary_path = config.log_directory / f"{session_id}.json"
         with EventLog(log_path, stage=config.stage) as log:
             result = run_capture(config, args.seconds if args.seconds is not None else config.duration_seconds,
-                                 args.mode == "preview" or (args.mode in ("faces", "members") and not args.headless), log)
+                                 args.mode == "preview" or (args.mode in ("faces", "members", "liveness") and not args.headless),
+                                 log, test_case=args.test_case)
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"
         result["session_id"] = session_id

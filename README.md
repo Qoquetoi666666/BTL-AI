@@ -3,15 +3,18 @@
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
-nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Đang chuyển sang bước 3.**
+nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã có mã PAD và
+challenge ngẫu nhiên, còn chờ kiểm chứng người thật/ảnh/video thực tế.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
-Nhận diện danh tính vẫn luôn `LOCKED / DENY`. Chưa có PAD/liveness, cử chỉ, SPI hay
-lệnh động cơ; giao thức thầy giữ `NOT_CONFIGURED`. Khuôn mặt khớp thành viên chưa
-được xác minh là người thật và chưa được cấp quyền điều khiển.
+Hệ thống vẫn luôn `LOCKED / DENY`, kể cả khi liveness trả LIVE: máy trạng thái cấp
+quyền bước 4 chưa triển khai. Chưa có cử chỉ, SPI hoặc lệnh động cơ; giao thức
+thầy giữ `NOT_CONFIGURED`. Không suy ra đạt chống giả mạo từ việc mã chạy được.
 
-Hướng dẫn hiện tại: [bước 2](docs/stage2.md), [báo cáo bước 2](docs/stage2_report.md).
+Hướng dẫn hiện tại: [bước 3](docs/stage3.md), [báo cáo bước 3](docs/stage3_report.md).
+Đăng ký và nhận diện đã chạy: [hướng dẫn bước 2](docs/stage2.md),
+[báo cáo bước 2](docs/stage2_report.md).
 Các phép thử webcam/tracking đã chạy nằm trong [báo cáo bước 1](docs/stage1_report.md)
 và [báo cáo webcam](docs/test_report.md); xem [tiến độ](docs/progress.md) để biết
 phần đã kiểm chứng và phần còn chờ.
@@ -65,19 +68,37 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: lưu checkpoint Giai đoạn 2 rồi triển khai liveness/PAD ở bước 3.**
-Phép thử outsider riêng đã đạt trong phạm vi hiện tại; không cần đăng ký lại.
-PAD chưa được triển khai, quyền vẫn khóa. Lệnh sau được giữ để chạy lại phép thử
-outsider: chỉ người ngoài nhóm đứng một mình, đủ sáng, `member_001` ngoài khung.
+**Đang kiểm chứng bước 3: thử người thật trước, dùng lại 30 template hiện có.**
+Không đăng ký lại. Cho `member_001` đứng đủ sáng, mặt rõ và gần giữa khung hình;
+chạy từ terminal Ubuntu ở thư mục bất kỳ:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 60
+```
+
+Làm theo hướng `LOOK CENTER` hoặc `NOSE TOWARD LEFT/RIGHT IN PREVIEW`; giao diện
+đã xử lý hướng theo ảnh lật gương. Quay đầu nhẹ, giữ từng tư thế khoảng 250 ms
+và ít nhất ba frame, chờ prompt chuyển bước. Nếu báo **MOVE BACK**, lùi nhẹ và
+giữ mặt giữa hình để có đủ vùng ảnh quanh mặt; **MORE LIGHT** yêu cầu cải thiện
+ánh sáng và giữ mặt ổn định.
+
+Passive PAD phải ổn định trước khi thử chuỗi quay đầu ngẫu nhiên. PAD LIVE một
+mình chưa hoàn tất liveness; chỉ vượt cả PAD và challenge còn hạn mới trả LIVE,
+vẫn vàng/cam và LOCKED/DENY. Ngưỡng chưa hiệu chỉnh bằng tập người thật/tấn công
+của nhóm. `--case live` là nhãn do người thử cung cấp, không ép model trả LIVE.
+Chạy riêng các ca ảnh điện thoại, giấy in, ảnh màn hình và video phát lại theo
+[hướng dẫn bước 3](docs/stage3.md); chưa có kết luận hiệu quả PAD thực tế.
+
+**Lệnh hồi quy outsider bước 2**, khi cần thử lại: chỉ người ngoài nhóm đứng một
+mình, đủ sáng, `member_001` ngoài khung:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 20
 ```
 
-Khi chạy lại, đối chiếu UNKNOWN/LOCKED cùng cosine score trên quan sát đủ chất
-lượng. UNKNOWN chỉ do LOW_QUALITY hoặc tracking không thay phép so embedding.
-Tiếp tục giữ các ca outsider thứ hai, ba người và đo nhiều phiên độc lập trong
-danh sách cần bổ sung.
+Đối chiếu UNKNOWN/LOCKED cùng cosine score trên quan sát đủ chất lượng. UNKNOWN
+chỉ do LOW_QUALITY hoặc tracking không thay phép so embedding. Outsider thứ hai,
+ba người và đo nhiều phiên độc lập vẫn nằm trong danh sách cần bổ sung.
 
 **Đăng ký để tái lập trên máy mới:** workspace hiện tại đã lưu đủ template, không
 cần chạy lại lệnh này. Khi bắt đầu ở máy chưa có template, chỉ `member_001` đứng
@@ -105,16 +126,17 @@ ghi kết quả I01–I05 trong [hướng dẫn bước 2](docs/stage2.md). Chư
 chính xác trên tập phiên độc lập hoặc FAR/FRR; phiên nhận ra member đã chạy không
 thay thế phép thử người ngoài nhóm có score.
 
-YuNet và SFace đã có cục bộ trong `models/public_models/`. SFace được Git bỏ qua;
-manifest và giấy phép được lưu để khôi phục đúng phiên bản. Nếu thiếu model khi
-sao chép dự án, chạy tại thư mục gốc:
+YuNet, SFace và MiniFASNetV2 được quản lý trong `models/public_models/`.
+SFace/MiniFASNetV2 được Git bỏ qua; manifest và giấy phép được lưu để khôi phục
+đúng phiên bản. Nếu thiếu model khi sao chép dự án, chạy tại thư mục gốc:
 
 ```bash
 .venv/bin/python -m tools.download_models
 .venv/bin/python -m tools.download_models --recognition
+.venv/bin/python -m tools.download_models --pad
 ```
 
-Tool dùng nguồn OpenCV Zoo cố định và kiểm SHA256; model hỏng bị từ chối.
+Tool dùng nguồn công khai trong từng manifest và kiểm SHA256; model hỏng bị từ chối.
 Template của thành viên lưu riêng tại `data/processed/members.npz`, bị Git bỏ qua.
 Đăng ký chỉ tạo template từ model pretrained, không huấn luyện lại model hoặc lưu
 ảnh mặt mặc định.
@@ -131,7 +153,8 @@ bash scripts/run.sh faces --seconds 60
 
 `preview` và `benchmark` đo đường webcam không có model; `faces` chạy phát hiện/
 tracking nhưng chưa so danh tính. Thêm `--headless` cho `faces` hoặc `members` để
-đo đường có AI không mở cửa sổ. Các chế độ có cửa sổ cho phép Q/ESC để thoát và
+đo đường có AI không mở cửa sổ. `liveness` cũng hỗ trợ headless để chẩn đoán, nhưng
+thử challenge tương tác cần quan sát prompt trong cửa sổ. Các chế độ có cửa sổ cho phép Q/ESC để thoát và
 chỉ lật ảnh hiển thị, không sửa frame gốc. Hướng dẫn hồi quy chi tiết:
 [webcam](docs/test_plan.md), [nhiều mặt/tracking](docs/stage1.md).
 
@@ -146,7 +169,8 @@ Các script dùng đường dẫn dự án nên gọi được từ thư mục k
 
 Chọn đúng cấu hình của chế độ: [config/laptop.yaml](config/laptop.yaml) cho bước 0,
 [config/faces.yaml](config/faces.yaml) cho `faces`,
-[config/members.yaml](config/members.yaml) cho đăng ký và `members`.
+[config/members.yaml](config/members.yaml) cho đăng ký và `members`,
+[config/liveness.yaml](config/liveness.yaml) cho `liveness`.
 Camera ID, backend, kích thước, FPS yêu cầu, warm-up và thư mục log nằm trong từng
 file. Có thể tạo bản sao YAML rồi dùng
 `bash scripts/run.sh preview --config /duong/dan/local.yaml`.
@@ -170,6 +194,14 @@ Mỗi frame có audit `face_frame` với hình học/ID; `members` thêm kết q
 score và lý do, không ghi ảnh hoặc embedding vào audit. Báo cáo `vision` có số
 detection lớn nhất, số frame xử lý, p50/p95 xử lý và số quan sát khớp thành viên.
 Các số đếm này không phải FAR/FRR hoặc độ chính xác; cần nhãn và số lần thử độc lập.
+
+Chế độ `liveness` thêm PAD score/status, trạng thái/prompt challenge và thời hạn
+liveness theo từng track/epoch. MiniFASNetV2 trả passive LIVE khi score ≥ `0.9`,
+SPOOF khi ≤ `0.2`, còn lại UNCERTAIN; cần ba frame passive LIVE liên tiếp trước
+challenge. Kết quả tổng hợp LIVE có hạn 10 giây và bị hủy khi mất điều kiện quan
+sát/danh tính/PAD. Các tham số này chưa hiệu chỉnh; đếm LIVE/SPOOF trong log không
+thay APCER/BPCER trên các lượt thử gắn nhãn độc lập. Xem chi tiết trong
+[hướng dẫn bước 3](docs/stage3.md).
 
 `camera.reported` là thông số driver; `actual_frame_sizes` lấy từ ảnh đã đọc;
 `measured_fps = frames_read / measured_seconds` dùng đồng hồ monotonic và loại
@@ -215,22 +247,22 @@ trình đóng nguồn và kết thúc; không tái dùng frame cũ, không tự 
 ## Cấu trúc và lộ trình
 
 ```text
-config/           Cấu hình webcam, faces, members và giao thức thầy chưa cung cấp
+config/           Cấu hình webcam, faces, members, liveness và giao thức thầy
 src/camera/       VideoSource, WebcamSource
 src/core/         Frame, FaceDetection, FaceTrack và kết quả danh tính
-src/vision/       YuNet, tracker, SFace, gallery, enrollment và FacePipeline
+src/vision/       YuNet, tracker, SFace, enrollment, PAD, challenge và FacePipeline
 src/ui/           Overlay khóa điều khiển
 src/session.py    Warm-up, phép đo, dọn tài nguyên
-src/app.py        CLI preview / benchmark / doctor / faces / members
+src/app.py        CLI preview / benchmark / doctor / faces / members / liveness
 tools/            Đăng ký thành viên, tải model, doctor, benchmark và test runner
 tests/            Unit, integration và smoke test model cục bộ
 docs/             Đề gốc, kiến trúc, test, tiến độ và kết quả
 scripts/          Lệnh khởi động và kiểm thử
 ```
 
-Hiện tại: bước 2 đã được chấp nhận cho một member và một outsider; chốt checkpoint
-trước khi triển khai liveness/PAD. Các bước tiếp theo là
-liveness → quyền theo track → tay/pose/cử chỉ của đúng người → MockTransport →
+Hiện tại: kiểm chứng PAD/challenge trên người thật và các kiểu giả mạo, giữ bước 2
+đã chấp nhận cho một member và một outsider. Các bước tiếp theo là
+quyền theo track → tay/pose/cử chỉ của đúng người → MockTransport →
 Jetson/SPI → STM32/động cơ. Mỗi bước phải có kiểm thử, log, lỗi đã biết và commit
 trước bước kế; phạm vi hai người hiện tại không thay thế ca ba người còn thiếu.
 Chi tiết: [kiến trúc](docs/architecture.md).

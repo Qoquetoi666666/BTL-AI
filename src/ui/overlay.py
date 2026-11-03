@@ -121,6 +121,7 @@ class OverlayUI:
         if analysis is not None:
             width = image.shape[1]
             identity_by_track = {identity.track_id: identity for identity in analysis.identities}
+            liveness_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.liveness}
             for track in analysis.tracks:
                 x1, y1, x2, y2 = track.bbox
                 if self.mirror:
@@ -140,12 +141,21 @@ class OverlayUI:
                     label += f" {result.score:.2f}"
                 cv2.putText(image, label, (pt1[0], max(16, pt1[1] - 8)),
                             cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1, cv2.LINE_AA)
+                live = liveness_by_key.get((track.track_id, track.continuity_epoch))
+                if live is not None:
+                    live_label = f"PAD {live.passive_status} | Liveness {live.status} | LOCKED"
+                    if live.live_score is not None:
+                        live_label += f" {live.live_score:.2f}"
+                    cv2.putText(image, live_label, (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
+                                cv2.FONT_HERSHEY_SIMPLEX, .4,
+                                (0, 0, 255) if live.status == "SPOOF" else (0, 165, 255), 1, cv2.LINE_AA)
                 if track.quality_reasons:
                     cv2.putText(image, "/".join(track.quality_reasons),
-                                (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
+                                (pt1[0], min(image.shape[0] - 8, pt2[1] + (32 if live is not None else 16))),
                                 cv2.FONT_HERSHEY_SIMPLEX, .4, color, 1, cv2.LINE_AA)
         lines = [
-            ("STAGE 2 | MEMBER / UNKNOWN" if analysis.stage == 2 else "STAGE 1 | MULTI-FACE TRACKING") if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
+            {1: "STAGE 1 | MULTI-FACE TRACKING", 2: "STAGE 2 | MEMBER / UNKNOWN",
+             3: "STAGE 3 | PAD + RANDOM CHALLENGE"}.get(analysis.stage, "FACE ANALYSIS") if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
             "LOCKED | DENY | No authorization",
             f"Frame {frame.frame_id} | {image.shape[1]}x{image.shape[0]} | {fps:.1f} FPS",
             "Protocol NOT_CONFIGURED | No motor commands",
@@ -153,8 +163,28 @@ class OverlayUI:
         ]
         if analysis is not None:
             lines[3] = f"Faces: {len(analysis.detections)} | Tracks: {len(analysis.tracks)} | Verified: 0"
-            lines.insert(4, "Face match only | Liveness pending | No motor commands" if analysis.stage == 2
-                         else "No identity/liveness yet | No motor commands")
+            lines.insert(4, {2: "Face match only | Liveness pending | No motor commands",
+                             3: "PAD + random head turns | No motor commands"}.get(
+                                 analysis.stage, "No identity/liveness yet | No motor commands"))
+            if analysis.stage == 3:
+                prompts = []
+                for live in analysis.liveness:
+                    if live.prompt:
+                        direction = live.prompt
+                        if self.mirror and direction in {"LEFT", "RIGHT"}:
+                            direction = "RIGHT" if direction == "LEFT" else "LEFT"
+                        instruction = "LOOK CENTER" if direction == "CENTER" else f"NOSE TOWARD {direction} IN PREVIEW"
+                        prompts.append(f"ID {live.track_id} | Step {live.step_index + 1}/{live.total_steps} | {instruction}")
+                    else:
+                        guidance = {
+                            "INSUFFICIENT_CONTEXT": "MOVE BACK; keep head centered",
+                            "LOW_QUALITY": "MORE LIGHT; keep face steady",
+                            "IDENTITY_NOT_CONFIRMED": "Waiting for member match",
+                            "PAD_STABILIZING": "Hold still; checking PAD",
+                            "RETRY_COOLDOWN": "Wait briefly before the next challenge",
+                        }.get(live.reason, live.reason)
+                        prompts.append(f"ID {live.track_id} | {live.status} | {guidance}")
+                lines[0:0] = prompts or ["Show the registered member, face clear and centered"]
             if analysis.enrollment_message:
                 # Keep collection instructions readable on the 640px webcam.
                 line_width = max(24, (image.shape[1] - 20) // 9)

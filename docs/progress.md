@@ -5,7 +5,8 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 ## Trạng thái hiện tại
 
 **Giai đoạn 2 được chấp nhận trong phạm vi hai người hiện có: một member và một
-outsider. Chốt checkpoint rồi chuyển sang triển khai Giai đoạn 3. Ca ba người và
+outsider. Checkpoint `e668c21` đã lưu; Giai đoạn 3 đã có mã PAD/challenge và đang
+chờ kiểm thử người thật/giả mạo. Ca ba người và
 outsider thứ hai vẫn hoãn, không coi là đã đạt.**
 
 Ngày 03/11/2026 người dùng chỉ có hai người để thử và yêu cầu chuyển bước tiếp.
@@ -16,6 +17,10 @@ xác nhận video nhận member_001; phiên 60 giây đạt 17.579 FPS. Phép th
 riêng 20 giây đạt 18.987 FPS, 256 quan sát GOOD có score dưới ngưỡng đều UNKNOWN,
 0 member match; người dùng xác nhận UNKNOWN. Vẫn cần nhiều phiên độc lập và bổ
 sung ca ba người/outsider thứ hai khi có người.
+
+Bước 3 đã có MiniFASNetV2, challenge ngẫu nhiên theo track/epoch, TTL và audit;
+toàn bộ 218 test đạt. Hai smoke webcam chạy không lỗi nhưng chưa hoàn tất challenge,
+không thay thế kiểm thử người thật hoặc ảnh/video giả mạo. Xem [báo cáo bước 3](stage3_report.md).
 
 Người dùng đã xác nhận thêm bằng quan sát video hai người: người còn lại UNKNOWN,
 nhãn `member_001` chỉ đúng người dùng. Riêng phiên hai người này chưa chứng minh
@@ -30,8 +35,8 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
-| 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; đã có score từ chối outsider | Hoàn tất checkpoint; tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
-| 3 — Liveness/PAD | Chuẩn bị triển khai sau checkpoint bước 2; chưa có mã PAD | Thiết kế/triển khai challenge và kiểm thử người thật, ảnh số, giấy in, video phát lại |
+| 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; checkpoint e668c21 | Tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
+| 3 — Liveness/PAD | Mã PAD + challenge đã qua 218 test và smoke webcam | Kiểm thử người thật hoàn tất challenge; ảnh số, giấy in, video phát lại; hiệu chỉnh và đánh giá theo phiên |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
 | 6 — Byte mô phỏng | Chưa bắt đầu | Giai đoạn 5 đạt, mapper và MockTransport; mapping chính thức để kiểm chứng byte |
@@ -71,9 +76,12 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Preview và thoát/mở lại | Đạt: hiển thị hình, đóng/mở lại và phiên đủ 60 giây | [Log 60 giây](evidence/stage0-preview-60s.json) |
 | Camera ID không tồn tại | ID 999: exit 1 có kiểm soát, DENY, 0 frame và 0 lệnh | Cùng log preview/negative |
 | Từ chối outsider với mặt đủ rõ | Completed, 380 frame / 20.013345 giây, 18.987 FPS; 256 GOOD scored UNKNOWN/BELOW_THRESHOLD, score 0.1775–0.3017, 28 LOW_QUALITY; 0 member match. Người dùng xác nhận UNKNOWN, không lỗi, camera đóng sạch | [Log outsider](evidence/stage2-outsider-20s.json), [phân tích](evidence/stage2-outsider-20s-analysis.json) |
-| PAD, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
+| Test hồi quy Giai đoạn 0–3 | 218/218 đạt, gồm model PAD thật và các ca hủy/chặn/cooldown; chưa chứng minh chống giả mạo thực tế | [Log test](evidence/stage3-tests.txt), [báo cáo](stage3_report.md) |
+| Webcam PAD/challenge smoke | Headless 3 giây và preview 5 giây completed, không lỗi; có suy luận PAD/challenge ACTIVE, chưa hoàn tất challenge | [Smoke webcam](evidence/stage3-webcam-smoke.json) |
+| Chống giả mạo thực tế | Chờ các phiên người thật và ảnh/video với nhãn case rõ ràng | [Hướng dẫn](stage3.md) |
+| Quyền, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
-Bước tiếp theo là chốt checkpoint Giai đoạn 2 với log đã có, giữ nguyên template
-đăng ký rồi triển khai liveness/PAD Giai đoạn 3. Chưa có PAD hoặc quyền điều
-khiển. Không báo các ca ba người, hai outsiders hoặc thống kê nhiều phiên đã đạt
-khi chưa thử.
+Bước tiếp theo là thử người thật theo prompt của Giai đoạn 3, rồi thử riêng các
+loại ảnh/video giả mạo và lưu kết quả. Giữ nguyên template đã đăng ký; mọi chế độ
+vẫn khóa điều khiển. Không báo các ca ba người, hai outsiders, PAD hoặc thống kê
+nhiều phiên đã đạt khi chưa thử.

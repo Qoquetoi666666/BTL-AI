@@ -26,7 +26,10 @@ def main(manifest_name: str = "manifest.json") -> int:
         raise RuntimeError("Model tải về sai kích thước/SHA256; không sử dụng")
     # Fetch the pinned license before publishing the model.
     with urllib.request.urlopen(manifest["license_url"], timeout=30) as response:
-        license_text = response.read(65536).decode("utf-8")
+        license_data = response.read(65536)
+    if manifest.get("license_sha256") and hashlib.sha256(license_data).hexdigest() != manifest["license_sha256"]:
+        raise RuntimeError("License model sai SHA256; không sử dụng")
+    license_text = license_data.decode("utf-8")
     if manifest.get("license") == "Apache-2.0":
         valid_license = "Apache License" in license_text and "Version 2.0" in license_text
     else:
@@ -46,10 +49,12 @@ def main(manifest_name: str = "manifest.json") -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--recognition", action="store_true", help="Tải SFace dùng cho bước 2")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--recognition", action="store_true", help="Tải SFace dùng cho bước 2")
+    selection.add_argument("--pad", action="store_true", help="Tải MiniFASNetV2 dùng cho bước 3")
     args = parser.parse_args()
     try:
-        raise SystemExit(main("sface_manifest.json" if args.recognition else "manifest.json"))
+        raise SystemExit(main("pad_manifest.json" if args.pad else ("sface_manifest.json" if args.recognition else "manifest.json")))
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"Lỗi tải model: {exc}", file=sys.stderr)
         raise SystemExit(1)

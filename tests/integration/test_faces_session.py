@@ -6,8 +6,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.config import DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, load_config
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity
+from src.config import DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, load_config
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness
 from src.event_log import EventLog
 from src.session import run_capture
 from src.vision import VisionError
@@ -15,17 +15,40 @@ from tests.integration.test_session import FakeClock, FakeSource
 
 
 class FacesSessionTests(unittest.TestCase):
-    def run_faces(self, pipeline, stage=1):
+    def run_faces(self, pipeline, stage=1, test_case="unspecified"):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name) / "audit.jsonl"
         self.clock = FakeClock()
         self.source = FakeSource(self.clock)
-        config = replace(load_config(DEFAULT_MEMBER_CONFIG if stage == 2 else DEFAULT_FACE_CONFIG), warmup_frames=0)
+        defaults = {1: DEFAULT_FACE_CONFIG, 2: DEFAULT_MEMBER_CONFIG, 3: DEFAULT_LIVENESS_CONFIG}
+        config = replace(load_config(defaults[stage]), warmup_frames=0)
         with EventLog(self.path, stage=stage) as log:
             return run_capture(config, 1, False, log,
                                source_factory=lambda **_: self.source, clock=self.clock,
-                               pipeline_factory=lambda _: pipeline)
+                               pipeline_factory=lambda _: pipeline, test_case=test_case)
+
+    def test_liveness_live_and_operator_attack_label_are_audited_without_authorization(self):
+        class Pipeline:
+            def process(self, frame):
+                detection = FaceDetection((1, 1, 12, 15), .95)
+                track = FaceTrack(7, detection.bbox, .95, "GOOD", (), frame.timestamp_ms)
+                identity = TrackIdentity(7, 0, "member_001", .9, "MATCHED", 5)
+                live = TrackLiveness(7, 0, "LIVE", "LIVE", .99, "PASSED", "",
+                                      "PAD_AND_CHALLENGE_PASSED", 7, 7, frame.timestamp_ms + 1000)
+                return FaceAnalysis((detection,), (track,), (identity,), stage=3, liveness=(live,))
+
+        report = self.run_faces(Pipeline(), stage=3, test_case="phone_photo")
+        self.assertEqual(report["mode"], "liveness_headless")
+        self.assertEqual(report["test_case"], "phone_photo")
+        self.assertEqual(report["vision"]["liveness_observations"], {"LIVE": 8, "SPOOF": 0, "UNCERTAIN": 0})
+        self.assertEqual(report["commands_emitted"], 0)
+        events = [json.loads(line) for line in self.path.read_text().splitlines()]
+        self.assertTrue(all(event["auth_status"] == "LOCKED" and event["decision"] == "DENY" for event in events))
+        # A supplied attack label must not silently overwrite model outcomes.
+        frames = [event for event in events if event["event"] == "face_frame"]
+        self.assertTrue(all(event["liveness"][0]["status"] == "LIVE" for event in frames))
+        self.assertTrue(self.source.closed)
 
     def test_member_match_is_audited_without_liveness_or_authorization(self):
         class MatchedPipeline:
