@@ -5,7 +5,7 @@ Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
 nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
 phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Một ca ảnh điện thoại đã
-có PAD score và trả SPOOF/UNCERTAIN. Sáu phiên replay chưa có LIVE tổng hợp,
+có PAD score và trả SPOOF/UNCERTAIN. Sáu phiên replay trước capture chưa có LIVE tổng hợp,
 nhưng một phiên có 104 passive LIVE. Ảnh in đã có PAD score SPOOF/UNCERTAIN;
 ảnh màn hình còn chờ, điểm yếu replay chưa giải quyết.**
 Kịch bản ba người và outsider thứ hai được
@@ -51,6 +51,15 @@ challenge chỉ bắt đầu tại giây 52.894, ACTIVE 6.991 giây và kết th
 minh challenge đã từ chối một lần thử đầy đủ.** Bốn phiên còn lại không có PAD
 score do chất lượng/danh tính. Xem [các phiên replay](docs/evidence/stage3-replay-trials.json);
 các phiên cùng ngày này không thiết lập độ chính xác độc lập hoặc độ bền PAD.
+
+Đã có capture thực `20261103T184426-85939d17`: `1494` frame / `90.016453` giây,
+`16.597` FPS, không lỗi, camera đóng sạch, mọi sự kiện DENY. Chỉ hai frame được
+chấm PAD, đều SPOOF; lưu một PNG đúng giới hạn 500 ms và evaluator cho cùng score
+`0.006103471941069777` trên ảnh đó. Người dùng xác nhận video đã tạm dừng/chỉ hiện
+ảnh và mặt thật lọt vào trong khi thử. Nhãn log vẫn `replay_video`, nhưng thủ tục
+này **không phải replay liên tục/F10 hoặc dữ liệu live gốc**. Một PNG không cho
+thấy chuyển động; không coi đây là tái hiện ca 104 passive LIVE hoặc đã khắc phục
+điểm yếu đó. Xem [capture thực](docs/evidence/stage3-replay-private-capture.json).
 
 Ảnh in của chính member không kính đã được thử, giữ nguyên gallery. Phiên
 `20261103T182230-071a825b` hoàn thành `1014` frame / `60.040312` giây, `16.889` FPS;
@@ -114,25 +123,27 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: ghi riêng tư ảnh webcam của video đang phát trên điện thoại.**
+**Bước tiếp theo: chạy lại 90 giây với video PLAY liên tục.**
 Người dùng xác nhận `VID20261104010614.mp4` trên Ubuntu là clip người thật gốc,
-không phải webcam quay màn hình; không gán SPOOF trực tiếp cho file gốc. Phát clip
-trên điện thoại, mặt thật hoàn toàn ngoài hình và chỉ màn hình trước webcam:
+không phải webcam quay màn hình; không gán SPOOF trực tiếp cho file gốc. Bật PLAY
+trên điện thoại và lặp clip nếu ngắn, không để dừng ở ảnh. Giảm độ sáng màn hình
+một chút, tránh phản chiếu, giữ điện thoại yên giữa khung. Mặt thật hoàn toàn
+ngoài hình **trong suốt phiên**, chỉ màn hình trước webcam:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
 ```
 
-Capture/evaluator đã có mã; **chưa có phiên capture mới**. `--capture-private`
-mặc định tắt, chỉ dùng với liveness và nhãn case rõ ràng. Khi bật, lưu tối đa 60
+Capture/evaluator đã chạy trên một PNG riêng tư thực. `--capture-private` mặc
+định tắt, chỉ dùng với liveness và nhãn case rõ ràng. Khi bật, lưu tối đa 60
 PNG nguyên khung cách nhau ít nhất 500 ms, chỉ frame có PAD score bất kể LIVE/
 SPOOF/UNCERTAIN, kèm index trạng thái/thời gian tại `logs/private/SESSION-frames`.
-Dữ liệu riêng tư, bị Git bỏ qua, chỉ giữ cục bộ và không upload; các lần chạy
-trước không tự lưu ảnh. Giữ nguyên 30 template/model/ngưỡng.
+Dữ liệu riêng tư, bị Git bỏ qua, chỉ giữ cục bộ và không upload; phiên không bật
+capture không tự lưu ảnh. Giữ nguyên 30 template/model/ngưỡng.
 
 Kiểm thử mở rộng: **259 test đạt, không ghi nhận skip**;
-[log capture/evaluator](docs/evidence/stage3-capture-tests.txt). Roundtrip chỉ dùng
-pixel fixture trong thư mục tạm, chưa có capture người dùng mới.
+[log capture/evaluator](docs/evidence/stage3-capture-tests.txt). Roundtrip trong
+bộ test dùng pixel fixture/thư mục tạm, tách khỏi phiên thực đã lưu một PNG.
 
 Sau phiên, thay SESSION bằng ID thực tế và chạy tại thư mục gốc dự án:
 

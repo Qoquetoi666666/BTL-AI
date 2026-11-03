@@ -57,6 +57,7 @@ vẫn LOCKED/DENY, không màu xanh, 0 lệnh động cơ, giao thức NOT_CONFI
 | Ảnh điện thoại, phiên đã đến PAD | 534 frame / 20.01149 giây, 26.685 FPS; 332 match member được PAD chấm, 330 SPOOF và hai UNCERTAIN, không LIVE; không lỗi, camera đóng sạch | [Các phiên thử lại](evidence/stage3-phone-photo-retries.json) |
 | Replay video, sáu phiên | 6346 frame; không LIVE tổng hợp/không lệnh. PAD chấm 111 lần: 6 SPOOF, 104 LIVE, 1 UNCERTAIN. Một challenge bắt đầu muộn và chưa hoàn tất khi hết phiên; chưa chứng minh từ chối một attempt đầy đủ | [Sáu phiên replay](evidence/stage3-replay-trials.json) |
 | Ảnh in không đeo kính | 1014 frame / 60.040312 giây, 16.889 FPS; 450 match member/PAD scores: 449 SPOOF, một UNCERTAIN; không LIVE, không lỗi và camera đóng sạch | [Phiên ảnh in](evidence/stage3-printed-photo.json) |
+| Capture nhãn replay_video, thực tế video dừng | 1494 frame / 90.016453 giây, 16.597 FPS; hai PAD SPOOF, một PNG lưu/đánh giá lại SPOOF. Người dùng xác nhận video dừng/ảnh tĩnh và mặt thật trong lúc thử; chưa tính F10 | [Capture riêng tư](evidence/stage3-replay-private-capture.json) |
 | Tách PAD/challenge và hủy bằng chứng | Không chấp nhận chỉ một lớp; UNKNOWN, epoch mới, mất chất lượng, lỗi model và hết hạn không giữ LIVE cũ; cooldown không bị bỏ qua bởi frame nghi ngờ | [Coordinator tests](../tests/integration/test_liveness_pipeline.py) |
 | LIVE trong session và nhãn tấn công do người thử nhập | Vẫn log LOCKED/DENY, 0 lệnh; nhãn case không ép kết quả model thành đáp án mong muốn | [Session tests](../tests/integration/test_faces_session.py) |
 
@@ -181,6 +182,33 @@ chuẩn bị. Mọi sự kiện LOCKED/DENY, 0 lệnh, không lỗi và camera �
 Kết quả xác nhận ca ảnh in đã thử, không phải 449 lượt tấn công độc lập và không
 loại bỏ hạn chế replay đã quan sát.
 
+## Capture nhãn replay_video — video dừng và có mặt thật
+
+Phiên `20261103T184426-85939d17` hoàn tất 1494 frame trong 90.016453 giây,
+16.597 FPS, không lỗi và camera đóng sạch. Có 392 frame không có mặt, 1077 frame
+một detection và 25 frame hai detections. Trong 1127 detections, 1085 chất lượng
+UNCERTAIN có LOW_CONFIDENCE (30 kèm BLUR, 20 kèm SMALL_FACE; lý do có chồng nhau).
+42 lần chấm danh tính gồm 33 STABILIZING, 7 BELOW_THRESHOLD và 2 MATCHED.
+
+PAD chỉ chấm frame 112/113 tại 6.288/6.398 giây, đều SPOOF với live-score
+0.006103471941069777 và 0.007357510837321819. Cả hai lúc chỉ có một detection;
+không PAD LIVE, challenge ACTIVE/PASSED hoặc LIVE tổng hợp. Các frame hai
+detections xuất hiện muộn hơn, từ 70.180 đến 81.856 giây. Mọi 1502 sự kiện
+LOCKED/DENY, 0 lệnh. Không gán vai trò mặt thật/màn hình cho mọi track từ log.
+
+Capture lưu một PNG do hai frame đủ điều kiện cách nhau 110 ms, dưới mức lấy
+mẫu 500 ms. Đã dùng evaluator trên PNG thật này, giữ nguyên model/ngưỡng;
+score 0.006103471941069777 và SPOOF khớp bản ghi. Ảnh lưu được xem cục bộ, cho
+thấy điện thoại với vùng mặt sáng gắt; đây là quan sát định tính, không suy ra
+nguyên nhân duy nhất của LOW_CONFIDENCE hoặc chuyển động video từ một ảnh.
+
+Người dùng xác nhận **video bị dừng hoặc chỉ hiện ảnh** và **mặt thật xuất hiện
+trong lúc thử**. Vì thế giữ nhãn vận hành `replay_video` nhưng mô tả điều kiện là
+màn hình tĩnh có lẫn mặt thật, không tính là nghiệm thu F10 replay liên tục.
+Một PNG và hai lần PAD chấm điểm không tái hiện hay khắc phục phiên 104 passive LIVE
+trước đó. Xem [bằng chứng tổng hợp](evidence/stage3-replay-private-capture.json);
+không đưa ảnh gốc hoặc index có bbox vào tài liệu công khai.
+
 ## Sửa lỗi đóng cửa sổ Qt — 04/11/2026
 
 Phiên FAILED `20261103T134823-74c1095e` báo `NULL guiReceiver` khi đọc trạng thái
@@ -207,7 +235,7 @@ không đủ đo chớp mắt. Challenge quay đầu và PAD RGB phụ thuộc �
 vật trình chiếu và có thể bị vượt qua; số hướng ngẫu nhiên hữu hạn không bảo đảm
 loại bỏ replay. Chưa đo APCER/BPCER, FAR/FRR hoặc tuyên bố đạt mốc 9 điểm.
 
-Người dùng xác nhận `/home/xuan-huan/Downloads/VID20261104010614.mp4` là video gốc
+Người dùng xác nhận `VID20261104010614.mp4` là video gốc
 quay trực tiếp người thật để phát lại. Không gán video gốc này thành đầu vào giả
 mạo cho PAD: dữ liệu cần đối chiếu là khung hình webcam quay màn hình đang phát.
 Các phiên trước chỉ lưu audit, không tự lưu ảnh/video nên không thể chạy lại
@@ -220,8 +248,11 @@ nhãn đáp án; tối đa 60 PNG, cách nhau ít nhất 500 ms. Không thêm �
 không huấn luyện và không phát lệnh. Bộ kiểm thử hiện tại đạt **259 test**, gồm
 PNG giữ nguyên pixel, đánh giá lại PAD thật trên ảnh mẫu công khai, mặc định không
 lưu ảnh và xử lý lỗi ghi/đóng file an toàn. Xem [log](evidence/stage3-capture-tests.txt).
-Chưa có capture thật mới; lệnh 90 giây nằm trong [hướng dẫn](stage3.md). Ghi PNG
-có thể giảm FPS nên đây là phiên chẩn đoán, không thay baseline bình thường.
+Đã có một PNG capture thực và đánh giá offline như mục trên; phiên thực tế chưa
+phát video liên tục. Tái thử bằng lệnh 90 giây trong [hướng dẫn](stage3.md): bật
+PLAY/loop, giữ mặt thật ngoài khung suốt phiên, giảm độ sáng màn hình và tránh
+phản chiếu để thấy rõ mắt/mũi/má. Không thay model/ngưỡng chỉ để ép kết quả SPOOF.
+Ghi PNG có thể giảm FPS nên phiên chẩn đoán không thay baseline bình thường.
 
 Bổ sung ảnh màn hình và replay đủ điều kiện ở phiên riêng; mọi lần LIVE trong
 ca tấn công cần được ghi nhận. Nhãn `--case` không làm thay đổi kết quả model.

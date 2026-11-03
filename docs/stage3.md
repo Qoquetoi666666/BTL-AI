@@ -73,7 +73,27 @@ detections và 448 ở frame một detection. Xem
 [bằng chứng ảnh in](evidence/stage3-printed-photo.json). Kết quả chỉ áp dụng ca
 ảnh in đã thử, không khắc phục điểm yếu replay.
 
-## Lần kiểm chứng replay tiếp theo: ghi riêng tư ảnh webcam của màn hình
+## Capture riêng tư đã thử — video dừng, chưa phải replay liên tục
+
+Phiên `20261103T184426-85939d17` chạy đủ 90.016453 giây, 1494 frame, 16.597 FPS;
+không lỗi, camera đóng sạch. PAD chỉ chấm hai frame 112/113, đều SPOOF (live-score
+0.00610347 và 0.00735751), không challenge ACTIVE/PASSED hoặc LIVE tổng hợp.
+Hai frame này cách 110 ms, nên khoảng lấy mẫu tối thiểu 500 ms lưu **một PNG**
+đúng thiết kế. Đánh giá offline ảnh đó với nguyên model/ngưỡng cho cùng score và
+kết quả SPOOF. Có 1085 detections chất lượng UNCERTAIN; 42 detections GOOD chỉ
+dẫn đến hai member match/PAD scores. Không dùng việc không LIVE để suy ra PAD
+đã xử lý cả phiên.
+
+Người dùng xác nhận video bị dừng hoặc chỉ hiện ảnh, và mặt thật xuất hiện trong
+lúc thử. Giữ nguyên nhãn nhập ban đầu `replay_video`, ghi riêng điều kiện thực tế:
+màn hình điện thoại tĩnh có lẫn mặt thật. Phiên này **không nghiệm thu F10 video
+phát liên tục**. Ảnh lưu nhìn thấy điện thoại và vùng mặt sáng gắt; một PNG không
+chứng minh chuyển động video. Không gán vai trò cho các track còn lại, không dùng
+phiên này để coi điểm yếu 104 passive LIVE trước đó đã được giải quyết. Xem
+[báo cáo capture](evidence/stage3-replay-private-capture.json); PNG/index chỉ giữ
+trong `logs/private`.
+
+## Lần kiểm chứng replay tiếp theo: video phải đang chạy
 
 Người dùng xác nhận `VID20261104010614.mp4` trên Ubuntu là **clip người thật gốc**,
 không phải video webcam quay màn hình điện thoại phát lại. File gốc là dữ liệu
@@ -83,7 +103,10 @@ trên màn hình điện thoại.
 
 Capture/evaluator đã qua bộ kiểm thử 259 test, gồm đối chiếu PNG và PAD thật trên
 ảnh mẫu công khai; xem [log kiểm thử](evidence/stage3-capture-tests.txt). Phát clip
-gốc trên điện thoại, mặt thật hoàn toàn ngoài khung và chỉ màn hình điện thoại trước webcam.
+gốc trên điện thoại và kiểm tra video **thực sự đang phát chuyển động**; bật lặp
+nếu clip ngắn. Mặt thật hoàn toàn ngoài khung suốt phiên, chỉ màn hình điện thoại
+trước webcam. Giảm độ sáng màn hình để thấy rõ mắt/mũi/má, tránh phản chiếu đèn,
+giữ điện thoại ổn định và không che vùng mặt.
 Giữ nguyên template/model/ngưỡng, chạy lệnh sau để **chủ động cho phép lưu ảnh
 nguyên khung** nhằm đối chiếu offline:
 
@@ -91,8 +114,8 @@ nguyên khung** nhằm đối chiếu offline:
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case replay_video --seconds 90 --capture-private
 ```
 
-Đây là hướng dẫn cho lần chạy tiếp theo, **chưa phải một phiên capture mới đã
-thực hiện**. `--capture-private` là tùy chọn, mặc định tắt, chỉ dùng ở chế độ
+Đây là hướng dẫn tái thử sau phiên video dừng đã ghi nhận. `--capture-private`
+là tùy chọn, mặc định tắt, chỉ dùng ở chế độ
 `liveness` với nhãn `--case` rõ ràng. Các lần chạy trước không tự lưu ảnh webcam.
 Khi chủ động bật tùy chọn:
 
