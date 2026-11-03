@@ -4,18 +4,23 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
-**Theo yêu cầu người dùng, chuyển sang Giai đoạn 2 với phạm vi đã kiểm chứng là hai người. Ca ba người được hoãn, không coi là đã đạt.**
+**Giai đoạn 2 được chấp nhận trong phạm vi hai người hiện có: một member và một
+outsider. Chốt checkpoint rồi chuyển sang triển khai Giai đoạn 3. Ca ba người và
+outsider thứ hai vẫn hoãn, không coi là đã đạt.**
 
 Ngày 03/11/2026 người dùng chỉ có hai người để thử và yêu cầu chuyển bước tiếp.
 Bước 1 đã có 118 test đạt, log 60 giây, xác nhận ID ổn định với hai người và
 checkpoint chạy lại được. Bước 2 đã có SFace, lệnh đăng ký, gallery private và
 nhận diện theo từng track; toàn bộ 170 test đạt. Người dùng đã thu đủ 30 mẫu và
-xác nhận video nhận member_001; phiên 60 giây đạt 17.579 FPS. Còn cần thử riêng
-người ngoài với mặt đủ rõ để so template; bổ sung ca ba người và outsider thứ hai khi có người.
+xác nhận video nhận member_001; phiên 60 giây đạt 17.579 FPS. Phép thử outsider
+riêng 20 giây đạt 18.987 FPS, 256 quan sát GOOD có score dưới ngưỡng đều UNKNOWN,
+0 member match; người dùng xác nhận UNKNOWN. Vẫn cần nhiều phiên độc lập và bổ
+sung ca ba người/outsider thứ hai khi có người.
 
 Người dùng đã xác nhận thêm bằng quan sát video hai người: người còn lại UNKNOWN,
-nhãn `member_001` chỉ đúng người dùng. Đây chưa phải kiểm chứng từ chối bằng
-embedding vì track 2 không có score; chưa có log thử riêng outsider 20 giây.
+nhãn `member_001` chỉ đúng người dùng. Riêng phiên hai người này chưa chứng minh
+embedding từ chối outsider vì track 2 không có score; phiên outsider riêng sau đó
+đã bổ sung các quan sát có score và dưới ngưỡng.
 
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
@@ -25,8 +30,8 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
-| 2 — Member/UNKNOWN | Đã đăng ký 30 mẫu và nhận member trên webcam | Thử người ngoài hiện có với mặt đủ rõ, thử nhiều phiên và hiệu chỉnh ngưỡng; bổ sung outsider thứ hai khi có người |
-| 3 — Liveness/PAD | Chưa bắt đầu | Giai đoạn 2 đạt, challenge và dữ liệu người thật/giả mạo thực tế |
+| 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; đã có score từ chối outsider | Hoàn tất checkpoint; tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
+| 3 — Liveness/PAD | Chuẩn bị triển khai sau checkpoint bước 2; chưa có mã PAD | Thiết kế/triển khai challenge và kiểm thử người thật, ảnh số, giấy in, video phát lại |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
 | 6 — Byte mô phỏng | Chưa bắt đầu | Giai đoạn 5 đạt, mapper và MockTransport; mapping chính thức để kiểm chứng byte |
@@ -65,9 +70,10 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Webcam thật và baseline | Đạt W03 từ terminal Ubuntu; 30.062 FPS, 640×480 | [Báo cáo baseline](evidence/stage0-webcam-baseline.json) |
 | Preview và thoát/mở lại | Đạt: hiển thị hình, đóng/mở lại và phiên đủ 60 giây | [Log 60 giây](evidence/stage0-preview-60s.json) |
 | Camera ID không tồn tại | ID 999: exit 1 có kiểm soát, DENY, 0 frame và 0 lệnh | Cùng log preview/negative |
-| Từ chối outsider với mặt đủ rõ | Chờ phép thử riêng người ngoài; UNKNOWN do LOW_QUALITY chưa chứng minh embedding từ chối đúng người | [Hướng dẫn](stage2.md) |
+| Từ chối outsider với mặt đủ rõ | Completed, 380 frame / 20.013345 giây, 18.987 FPS; 256 GOOD scored UNKNOWN/BELOW_THRESHOLD, score 0.1775–0.3017, 28 LOW_QUALITY; 0 member match. Người dùng xác nhận UNKNOWN, không lỗi, camera đóng sạch | [Log outsider](evidence/stage2-outsider-20s.json), [phân tích](evidence/stage2-outsider-20s-analysis.json) |
 | PAD, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
-Bước tiếp theo là thử riêng người ngoài đang có trong 20 giây, đủ sáng, không có
-member trong hình. Giữ nguyên template đã đăng ký; chưa chuyển triển khai PAD
-khi thiếu phép thử này. Không báo các ca ba người hoặc hai outsiders đã đạt khi chưa thử.
+Bước tiếp theo là chốt checkpoint Giai đoạn 2 với log đã có, giữ nguyên template
+đăng ký rồi triển khai liveness/PAD Giai đoạn 3. Chưa có PAD hoặc quyền điều
+khiển. Không báo các ca ba người, hai outsiders hoặc thống kê nhiều phiên đã đạt
+khi chưa thử.

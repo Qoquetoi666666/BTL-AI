@@ -1,8 +1,9 @@
 # Kết quả triển khai bước 2 — 03/11/2026
 
-**Đã đăng ký đủ 30 mẫu và người dùng xác nhận video nhận diện member_001.
-Đã có log webcam 60 giây; còn thiếu phép thử người ngoài có mặt đủ rõ để so khớp.
-Chưa nghiệm thu độ chính xác nhận diện.**
+**Chấp nhận bước 2 trong phạm vi một member và một outsider hiện có: đã đăng ký
+30 mẫu, nhận member trên webcam và từ chối outsider có score dưới ngưỡng.
+Chốt checkpoint trước khi triển khai bước 3; chưa có đánh giá độ chính xác trên
+nhiều người/phiên độc lập.**
 Theo yêu cầu người dùng, bước 1 được chấp nhận trong phạm vi hai người đã thử;
 ca ba người và người ngoài thứ hai được hoãn, không đánh dấu đã đạt.
 
@@ -35,6 +36,7 @@ ca ba người và người ngoài thứ hai được hoãn, không đánh dấu
 | Webcam thật, gallery chưa đăng ký, headless 3 giây | Completed; 90 frame / 3.015382 giây, 640×480, 29.847 FPS; 90 quan sát `NOT_ENROLLED`, không lỗi, camera đóng sạch | [Log webcam](evidence/stage2-webcam-empty-gallery.json) |
 | Đăng ký thực tế member_001 | Phiên đầu Ctrl+C sau 11 mẫu, không lưu; phiên sau lưu đủ 30 mẫu, LEFT/CENTER/RIGHT đều 10. Gallery chỉ có member_001, file 0600, thư mục chứa 0700 | [Log đăng ký đã lược dữ liệu](evidence/stage2-enrollment.json) |
 | Webcam nhận diện sau đăng ký, preview 60 giây | Completed; 1055 frame / 60.01475 giây, **17.579 FPS**, 640×480; 955 frame có 2 detections, 100 frame có 1. Không lỗi, camera đóng sạch, 699 quan sát member. Người dùng xác nhận video nhận member_001 | [Log 60 giây](evidence/stage2-webcam-60s.json), [phân tích](evidence/stage2-webcam-60s-analysis.json) |
+| Outsider đứng một mình, preview 20 giây | Completed; 380 frame / 20.013345 giây, **18.987 FPS**; 284 frame có mặt, 96 không có mặt. 256 quan sát GOOD đều UNKNOWN/BELOW_THRESHOLD, 28 LOW_QUALITY; 0 member match. Người dùng xác nhận UNKNOWN; không lỗi, camera đóng sạch | [Log outsider](evidence/stage2-outsider-20s.json), [phân tích](evidence/stage2-outsider-20s-analysis.json) |
 | Nhận member giả lập trong session | Log có member match nhưng mọi sự kiện vẫn LOCKED/DENY, liveness NOT_IMPLEMENTED và 0 lệnh | [Session test](../tests/integration/test_faces_session.py) |
 | Mất detection, chất lượng kém, đổi người cùng bbox, lỗi detector/encoder/matcher | Không giữ chuỗi xác nhận cũ; hai track có kết quả độc lập | [Identity pipeline tests](../tests/integration/test_identity_pipeline.py) |
 | Đăng ký/hủy/lỗi và dữ liệu private | Test thành công, trùng mẫu, nhiều mặt, đổi người, timeout, Ctrl+C, cleanup lỗi, gallery hỏng/model sai và ghi đè có kiểm soát | [Enrollment tests](../tests/unit/test_enrollment.py), [recognizer tests](../tests/unit/test_face_recognizer.py) |
@@ -61,12 +63,19 @@ Track 2 có 984 bản ghi UNKNOWN: 980 LOW_QUALITY, hai OCCLUDED và hai REACQUI
 **Không có bản ghi nào của track 2 được tính score so với template.** Vì vậy phiên
 này chứng minh khóa an toàn khi hình ảnh không đạt; chưa chứng minh bộ embedding
 từ chối người ngoài có mặt đủ rõ. Không tự gán nhãn người thật cho các track từ
-độ tương đồng. Cần phép thử riêng người ngoài trong điều kiện đủ sáng và rõ mặt.
+độ tương đồng. Phép thử riêng người ngoài sau đó đã bổ sung bằng chứng dưới đây.
 
 Người dùng bổ sung xác nhận qua quan sát video: khi cả hai cùng trong hình,
 người còn lại hiển thị UNKNOWN và nhãn `member_001` chỉ đúng người dùng. Đây là
-xác nhận hình ảnh của người dùng, chưa kiểm chứng từ chối bằng embedding: track 2
-vẫn không có score và chưa có log phép thử riêng outsider 20 giây.
+xác nhận hình ảnh của người dùng; riêng track 2 của phiên hai người vẫn không có
+score, không được dùng thay bằng chứng so embedding.
+
+Ở phiên riêng outsider `20261103T131103-c4049eb9`, 256 quan sát GOOD được chấm
+score trong khoảng **0.1775410753195209–0.3016809208430677**, đều dưới ngưỡng 0.55
+và trả UNKNOWN/BELOW_THRESHOLD; không có quan sát khớp thành viên. Người dùng xác
+nhận người trong phép thử là outsider và hiển thị UNKNOWN. Kết quả này chứng minh
+từ chối đúng trong phạm vi người/phiên đã thử; 256 quan sát theo frame không phải
+256 phép thử độc lập và không suy ra FAR bằng 0 ngoài điều kiện đó.
 
 Tất cả sự kiện vẫn LOCKED/DENY, 0 lệnh. Đăng ký và nhận diện diễn ra ở các phiên
 liền nhau cùng ngày; chưa phải đánh giá nhiều phiên/ngày độc lập.
@@ -85,9 +94,8 @@ Tư thế LEFT/CENTER/RIGHT chỉ phân nhóm hình học theo mũi và mắt, c
 thuộc bước 3 và chưa được kiểm chứng. Camera RGB không xác minh được danh tính
 người đăng ký ban đầu chỉ từ nhãn ID do người vận hành nhập.
 
-Giữ nguyên 30 mẫu đã lưu. Thử người ngoài đang có đứng **một mình**, mặt đủ sáng,
-không có member trong hình, chạy `members --seconds 20` theo [hướng dẫn bước 2](stage2.md).
-Đối chiếu UNKNOWN và kiểm tra log có score; nếu mặt vẫn LOW_QUALITY thì chỉnh
-ánh sáng/vị trí thay vì hạ ngưỡng để làm đẹp kết quả. Tiếp tục thử hai người cùng
-hình và ra/vào; bổ sung outsider thứ hai/ba người khi có người tham gia.
+Giữ nguyên 30 mẫu đã lưu. Phép thử outsider riêng đã hoàn tất, đủ để chấp nhận
+bước 2 trong phạm vi hai người hiện có. Chốt checkpoint mã/log trước khi triển
+khai liveness/PAD ở bước 3; hiện chưa có PAD hoặc quyền điều khiển. Tiếp tục bổ
+sung các phiên độc lập, ra/vào, outsider thứ hai và ba người khi có người tham gia.
 Chưa đánh dấu D3 hoặc các mốc 8/9/10 điểm đã hoàn thành.

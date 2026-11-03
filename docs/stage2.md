@@ -4,6 +4,10 @@ Theo yêu cầu của người dùng, dự án chuyển sang bước đăng ký/
 
 Giai đoạn này chỉ đăng ký `member_001`, sau đó so khớp khuôn mặt theo từng track với khả năng trả về `UNKNOWN`. **Kết quả khớp thành viên vẫn `LOCKED/DENY`, chưa có quyền điều khiển.** Chưa có PAD/liveness, cử chỉ, SPI hay động cơ.
 
+**Giai đoạn 2 được chấp nhận trong phạm vi hai người hiện có: một thành viên và
+một outsider. Chốt checkpoint trước khi triển khai Giai đoạn 3.** Outsider thứ hai,
+ba người và thống kê nhiều phiên độc lập vẫn còn chờ.
+
 ## Tiến độ thực tế và thao tác tiếp theo
 
 Đã lưu thành công **30 template của `member_001`: 10 LEFT, 10 CENTER, 10 RIGHT**.
@@ -19,24 +23,33 @@ quan sát khớp thành viên. Xem [báo cáo phiên](evidence/stage2-webcam-60s
 Enrollment và phiên quay liền nhau trong cùng ngày; chưa có đánh giá FAR/FRR theo
 các phiên độc lập.
 
-**Chưa kiểm chứng từ chối outsider bằng embedding:** track 2 trong phiên trên có
-toàn bộ kết quả UNKNOWN nhưng không có cosine score. Các lý do là LOW_QUALITY
-hoặc trạng thái tracking; pipeline chưa đưa các quan sát này qua so embedding.
-Không dùng chúng làm bằng chứng model đã phân biệt outsider với member.
+**Giới hạn của phiên hai người trước đó:** track 2 có toàn bộ kết quả UNKNOWN
+nhưng không có cosine score, do LOW_QUALITY hoặc trạng thái tracking. Không dùng
+riêng phiên này làm bằng chứng model đã phân biệt outsider với member.
 
-Bước tiếp theo là cho **người ngoài nhóm hiện có đứng một mình** ở nơi đủ sáng,
-mặt rõ, gần chính diện và không sát rìa ảnh; `member_001` ra khỏi khung. Không
-đăng ký người này và không chạy lại enrollment. Chạy:
+Phép thử outsider đứng một mình sau đó, phiên `20261103T131103-c4049eb9`, đã hoàn
+thành `380` frame / `20.013345` giây, `18.987` FPS, không lỗi và đóng camera sạch.
+Có `284` frame phát hiện mặt, `96` frame không có mặt; `256` quan sát GOOD được
+chấm score và đều UNKNOWN/BELOW_THRESHOLD, `28` quan sát LOW_QUALITY. Score của
+các quan sát được chấm nằm trong khoảng `0.1775410753195209–0.3016809208430677`,
+dưới ngưỡng nhận `0.55`; không có member match. Người dùng xác nhận UNKNOWN.
+Xem [log outsider](evidence/stage2-outsider-20s.json) và
+[phân tích](evidence/stage2-outsider-20s-analysis.json). Đây là một phiên của một
+outsider, không phải 256 phép thử độc lập hoặc FAR bằng 0 trong thực tế.
+
+Lệnh để tái lập phép thử đã chạy: chỉ **người ngoài nhóm hiện có đứng một mình**,
+đủ sáng, mặt rõ, gần chính diện và không sát rìa ảnh; `member_001` ra khỏi khung.
+Không đăng ký người này và không chạy lại enrollment:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 20
 ```
 
-Lưu log của phiên này. Cần kiểm tra UNKNOWN/LOCKED cùng các quan sát có chất lượng
-đủ và cosine score để đánh giá việc từ chối theo ngưỡng. Nếu chỉ có LOW_QUALITY/
-tracking và không có score, phép thử vẫn chưa đủ. Không triển khai PAD Giai đoạn 3
-trước khi ghi nhận kết quả phép thử outsider này. Các lệnh đăng ký ở dưới được giữ
-để tái lập trên máy mới; **workspace hiện tại không cần đăng ký lại**.
+Khi chạy lại, lưu log và đối chiếu score trên các quan sát đủ chất lượng; UNKNOWN
+chỉ do LOW_QUALITY/tracking không thay thế đánh giá embedding. Bước kế tiếp là
+chốt checkpoint Giai đoạn 2 rồi triển khai liveness/PAD ở Giai đoạn 3; hiện chưa có
+mã PAD. Các lệnh đăng ký ở dưới giữ để tái lập trên máy mới; **workspace hiện tại
+không cần đăng ký lại**.
 
 ## Model và dữ liệu cục bộ
 
@@ -86,8 +99,8 @@ Không dùng `--replace` cho các lần kiểm thử nhận diện thông thư�
 
 ## Bước 2: Chạy nhận diện theo từng track
 
-Đăng ký đã thành công; có thể chạy lại phiên nhận diện 60 giây bằng lệnh sau. Với
-phép thử outsider đang cần thực hiện, dùng lệnh 20 giây ở phần tiến độ phía trên.
+Đăng ký đã thành công; có thể chạy lại phiên nhận diện 60 giây bằng lệnh sau.
+Lệnh 20 giây phía trên dùng để tái lập phép thử outsider đã chạy.
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 60
@@ -119,9 +132,10 @@ Thu đăng ký và quay/chạy kiểm thử ở các phiên tách biệt; tránh
 
 Mỗi phiên lưu lệnh, cấu hình/ngưỡng, điều kiện ánh sáng và khoảng cách xấp xỉ, subject ID, nhãn kỳ vọng, kết quả thực, thời điểm lỗi và đường dẫn log trong `logs/private`. Chưa điền số ca pass hoặc FAR/FRR trước khi có số lượt thử cùng mẫu số. Unit test và smoke test model không thay kết quả thực nghiệm nhận diện người dùng.
 
-**Đăng ký đã hoàn tất và đã có phiên webcam nhận ra member; phép thử outsider có
-embedding score còn chờ.** Các ca I01–I05 trong bảng là kế hoạch đối chiếu, không
-được tự đánh dấu tất cả đạt từ một phiên quay. Chỉ có một outsider để thử hiện tại;
-outsider thứ hai và các ca ba người vẫn để lại. Tiến độ, kết quả chạy và điều kiện
+**Đăng ký, nhận member và thử riêng outsider có score đã hoàn tất trong phạm vi
+hiện tại; chuyển sang Giai đoạn 3 sau checkpoint.** Các ca I01–I05 trong bảng là
+kế hoạch đối chiếu, không được tự đánh dấu tất cả đạt từ các phiên đã chạy. Chỉ có
+một outsider được thử; outsider thứ hai, ba người và các phép đo độc lập theo
+phiên/ngày vẫn để lại. Tiến độ, kết quả chạy và điều kiện
 chuyển tiếp được cập nhật riêng trong [progress.md](progress.md) và
 [báo cáo bước 2](stage2_report.md).

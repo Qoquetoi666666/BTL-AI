@@ -2,8 +2,9 @@
 
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
-của người dùng. Bước 2 đã đăng ký đủ 30 mẫu và người dùng xác nhận video nhận ra
-`member_001`; còn chờ kiểm chứng từ chối người ngoài nhóm bằng embedding.** Kịch bản ba người và outsider thứ hai được
+của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
+nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Đang chuyển sang bước 3.**
+Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
 Nhận diện danh tính vẫn luôn `LOCKED / DENY`. Chưa có PAD/liveness, cử chỉ, SPI hay
@@ -21,8 +22,16 @@ Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01
 [Log enrollment](docs/evidence/stage2-enrollment.json),
 [kết quả phiên chạy](docs/evidence/stage2-webcam-60s.json) và
 [phân tích theo track](docs/evidence/stage2-webcam-60s-analysis.json) ghi chi tiết.
-Track 2 không có cosine score: UNKNOWN do chất lượng/tracking, nên chưa chứng minh
-bộ embedding đã phân biệt và từ chối người ngoài nhóm.
+Riêng track 2 trong phiên này không có cosine score: UNKNOWN do chất lượng/
+tracking, nên bản thân phiên đó không chứng minh embedding từ chối outsider.
+
+Phép thử riêng outsider `20261103T131103-c4049eb9` đã bổ sung bằng chứng:
+`380` frame / `20.013345` giây, `18.987` FPS; `256` quan sát GOOD có score
+`0.1775–0.3017`, đều UNKNOWN/BELOW_THRESHOLD, không có member match. Người dùng
+xác nhận UNKNOWN; phiên không lỗi, camera đóng sạch. Xem
+[log outsider](docs/evidence/stage2-outsider-20s.json) và
+[phân tích](docs/evidence/stage2-outsider-20s-analysis.json). Đây là kết quả của một
+người trong phiên này, chưa phải FAR/FRR trên nhiều người/phiên độc lập.
 
 ## Cài đặt
 
@@ -56,18 +65,19 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: kiểm thử riêng người ngoài nhóm, không đăng ký lại.** Cho người
-ngoài nhóm hiện có đứng một mình, chính diện, đủ sáng và mặt rõ ở giữa hình;
-`member_001` ra khỏi khung. Chạy từ terminal Ubuntu ở thư mục bất kỳ:
+**Bước tiếp theo: lưu checkpoint Giai đoạn 2 rồi triển khai liveness/PAD ở bước 3.**
+Phép thử outsider riêng đã đạt trong phạm vi hiện tại; không cần đăng ký lại.
+PAD chưa được triển khai, quyền vẫn khóa. Lệnh sau được giữ để chạy lại phép thử
+outsider: chỉ người ngoài nhóm đứng một mình, đủ sáng, `member_001` ngoài khung.
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 20
 ```
 
-Kỳ vọng UNKNOWN/LOCKED và cần có các quan sát đủ chất lượng được chấm cosine score.
-Nếu toàn bộ phiên vẫn LOW_QUALITY hoặc lỗi tracking, kết quả chưa đủ kiểm chứng
-từ chối theo embedding. Lưu log để đối chiếu lý do và score. Chưa triển khai PAD
-Giai đoạn 3 khi phép thử outsider này còn chờ.
+Khi chạy lại, đối chiếu UNKNOWN/LOCKED cùng cosine score trên quan sát đủ chất
+lượng. UNKNOWN chỉ do LOW_QUALITY hoặc tracking không thay phép so embedding.
+Tiếp tục giữ các ca outsider thứ hai, ba người và đo nhiều phiên độc lập trong
+danh sách cần bổ sung.
 
 **Đăng ký để tái lập trên máy mới:** workspace hiện tại đã lưu đủ template, không
 cần chạy lại lệnh này. Khi bắt đầu ở máy chưa có template, chỉ `member_001` đứng
@@ -218,7 +228,8 @@ docs/             Đề gốc, kiến trúc, test, tiến độ và kết quả
 scripts/          Lệnh khởi động và kiểm thử
 ```
 
-Hiện tại: đăng ký `member_001` và kiểm thử `UNKNOWN`. Các bước tiếp theo là
+Hiện tại: bước 2 đã được chấp nhận cho một member và một outsider; chốt checkpoint
+trước khi triển khai liveness/PAD. Các bước tiếp theo là
 liveness → quyền theo track → tay/pose/cử chỉ của đúng người → MockTransport →
 Jetson/SPI → STM32/động cơ. Mỗi bước phải có kiểm thử, log, lỗi đã biết và commit
 trước bước kế; phạm vi hai người hiện tại không thay thế ca ba người còn thiếu.
