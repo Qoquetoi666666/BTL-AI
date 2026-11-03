@@ -63,6 +63,11 @@ này chứng minh khóa an toàn khi hình ảnh không đạt; chưa chứng mi
 từ chối người ngoài có mặt đủ rõ. Không tự gán nhãn người thật cho các track từ
 độ tương đồng. Cần phép thử riêng người ngoài trong điều kiện đủ sáng và rõ mặt.
 
+Người dùng bổ sung xác nhận qua quan sát video: khi cả hai cùng trong hình,
+người còn lại hiển thị UNKNOWN và nhãn `member_001` chỉ đúng người dùng. Đây là
+xác nhận hình ảnh của người dùng, chưa kiểm chứng từ chối bằng embedding: track 2
+vẫn không có score và chưa có log phép thử riêng outsider 20 giây.
+
 Tất cả sự kiện vẫn LOCKED/DENY, 0 lệnh. Đăng ký và nhận diện diễn ra ở các phiên
 liền nhau cùng ngày; chưa phải đánh giá nhiều phiên/ngày độc lập.
 

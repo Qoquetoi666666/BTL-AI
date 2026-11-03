@@ -13,6 +13,10 @@ nhận diện theo từng track; toàn bộ 170 test đạt. Người dùng đã
 xác nhận video nhận member_001; phiên 60 giây đạt 17.579 FPS. Còn cần thử riêng
 người ngoài với mặt đủ rõ để so template; bổ sung ca ba người và outsider thứ hai khi có người.
 
+Người dùng đã xác nhận thêm bằng quan sát video hai người: người còn lại UNKNOWN,
+nhãn `member_001` chỉ đúng người dùng. Đây chưa phải kiểm chứng từ chối bằng
+embedding vì track 2 không có score; chưa có log thử riêng outsider 20 giây.
+
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
 Ban đầu các lần chạy của trợ lý không mở được camera. Người dùng đã chạy thành công từ terminal Ubuntu: baseline **30.062 FPS**, **640×480**, V4L2; đã hiển thị hình, đóng/mở lại camera. Phiên `20261103T003853-4a469802` hoàn thành **60.010386 giây, 1786 frame, 29.762 FPS**, không lỗi và camera đóng sạch. Đã có test, log, lỗi đã biết và checkpoint Giai đoạn 0; đủ điều kiện bắt đầu Giai đoạn 1.

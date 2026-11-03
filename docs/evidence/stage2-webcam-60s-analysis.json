@@ -94,7 +94,8 @@
     }
   },
   "authorization": "Every audited event LOCKED/DENY; summary commands_emitted=0",
-  "user_confirmation": "Collected 30 samples and video recognized member_001",
+  "user_confirmation": "Collected 30 samples and video recognized member_001. User also confirmed the other person displayed UNKNOWN and member_001 was assigned only to the user.",
+  "user_confirmation_scope": "Visual labels in the two-person session; not proof that the unscored other track passed image quality checks or was rejected by embedding similarity.",
   "limitations": [
     "Track IDs are geometric IDs and cannot identify a subject without user labels.",
     "Track 2 had zero scored observations: UNKNOWN due to quality/tracking, not measured embedding rejection of an outsider.",
