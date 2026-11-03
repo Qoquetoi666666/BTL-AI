@@ -5,10 +5,35 @@ import unittest
 
 import yaml
 
-from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, ROOT, load_config
+from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, ROOT, load_config
 
 
 class ConfigTests(unittest.TestCase):
+    def test_auth_config_keeps_models_and_binds_rights_to_liveness_deadline(self):
+        config = load_config(DEFAULT_AUTH_CONFIG)
+        liveness = load_config(DEFAULT_LIVENESS_CONFIG)
+        self.assertEqual(config.stage, 4)
+        self.assertEqual(config.pad, liveness.pad)
+        self.assertEqual(config.challenge, liveness.challenge)
+        self.assertEqual(config.recognition, liveness.recognition)
+        self.assertLessEqual(config.authorization.session_max_ms, config.challenge.valid_for_ms)
+        self.assertIsNone(liveness.authorization)
+
+    def test_auth_config_rejects_invalid_freshness_and_extended_sessions(self):
+        original = yaml.safe_load(DEFAULT_AUTH_CONFIG.read_text())
+        changes = [("max_frame_age_ms", True), ("max_frame_age_ms", 0),
+                   ("max_observation_gap_ms", 501), ("max_observation_gap_ms", 250),
+                   ("session_max_ms", 10001), ("session_max_ms", -1)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "auth.yaml"
+            for key, value in changes:
+                with self.subTest(key=key, value=value):
+                    raw = deepcopy(original)
+                    raw["authorization"][key] = value
+                    path.write_text(yaml.safe_dump(raw))
+                    with self.assertRaises(ConfigError):
+                        load_config(path)
+
     def test_default_config_is_webcam_only_with_project_relative_logs(self):
         config = load_config()
         self.assertEqual(config.camera.device, 0)

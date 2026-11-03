@@ -1,5 +1,9 @@
 # Giai đoạn 3 — PAD và thử thách ngẫu nhiên
 
+> Phạm vi lịch sử: checkpoint Giai đoạn 3 `f3e5be3`, 265 test. Các câu về quyền
+> LOCKED/bước 4 chưa triển khai mô tả chế độ bước 3 tại thời điểm đó. Quyền tạm
+> hiện có trong chế độ `auth`, xem [Giai đoạn 4](stage4.md); command vẫn DENY.
+
 Bước này kết hợp hai lớp: **passive PAD MiniFASNetV2** phân tích dấu hiệu thật/giả
 và **challenge ngẫu nhiên** yêu cầu quay đầu theo chỉ dẫn. Dùng lại 30 template
 `member_001` đã đăng ký ở Giai đoạn 2, không cần đăng ký lại.

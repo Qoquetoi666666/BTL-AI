@@ -1,6 +1,6 @@
 """A camera measurement window; native open/read calls can outlast its duration."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import math
 from pathlib import Path
 import time
@@ -21,6 +21,13 @@ def percentile(values: list[float], quantile: float) -> float | None:
     return ordered[lower] + (ordered[upper] - ordered[lower]) * (position - lower)
 
 
+def _authorization_status(results) -> str:
+    for state in ("ARMED", "VERIFIED", "CHALLENGE"):
+        if any(item.auth_status == state and (state != "ARMED" or item.can_control) for item in results):
+            return state
+    return "LOCKED"
+
+
 def run_capture(
     config: AppConfig, duration_seconds: float, preview: bool, log: EventLog,
     source_factory: Callable = WebcamSource,
@@ -30,6 +37,8 @@ def run_capture(
     test_case: str = "unspecified",
     capture_directory: Path | None = None,
     capture_factory: Callable | None = None,
+    policy_factory: Callable | None = None,
+    authorization_clock_ms: Callable | None = None,
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
@@ -39,7 +48,7 @@ def run_capture(
         raise ValueError("Private capture cần stage 3 và nhãn test_case rõ ràng")
     summary = {
         "stage": config.stage,
-        "mode": ({1: "faces", 2: "members", 3: "liveness"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
+        "mode": ({1: "faces", 2: "members", 3: "liveness", 4: "auth"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
         "status": "failed", "auth_status": "LOCKED", "decision": "DENY",
         "protocol_status": "NOT_CONFIGURED", "commands_emitted": 0,
         "requested_duration_seconds": duration_seconds,
@@ -58,6 +67,9 @@ def run_capture(
     sizes = set()
     pipeline = None
     capture = None
+    policy = None
+    last_policy_now_ms = 0
+    previous_authorizations = {}
     processing_times = []
     track_ids = set()
     if config.stage >= 1:
@@ -66,9 +78,9 @@ def run_capture(
             "max_retained_tracks": 0, "uncertain_detections": 0,
             "track_ids_seen": [], "processing_latency_ms": {"p50": None, "p95": None},
             "identity_status": "TEMPLATE_MATCHING" if config.stage >= 2 else "NOT_IMPLEMENTED",
-            "liveness_status": "PAD_AND_RANDOM_CHALLENGE" if config.stage == 3 else "NOT_IMPLEMENTED", "member_match_observations": 0,
+            "liveness_status": "PAD_AND_RANDOM_CHALLENGE" if config.stage >= 3 else "NOT_IMPLEMENTED", "member_match_observations": 0,
         }
-    if config.stage == 3:
+    if config.stage >= 3:
         summary["test_case"] = test_case
         summary["test_case_source"] = "Operator label; not inferred ground truth"
         summary["vision"]["liveness_observations"] = {"LIVE": 0, "SPOOF": 0, "UNCERTAIN": 0}
@@ -77,10 +89,39 @@ def run_capture(
         }
         summary["vision"]["challenge_observations"] = {}
         summary["vision"]["liveness_reason_counts"] = {}
+    if config.stage == 4:
+        summary["authorization"] = {
+            "observations": {state: 0 for state in ("LOCKED", "CHALLENGE", "VERIFIED", "ARMED", "EXPIRED")},
+            "ever_armed": False, "safe_stop_requests": 0, "transitions": 0,
+            "policy_config": asdict(config.authorization) if config.authorization is not None else None,
+            "scope": "Per-track eligibility only; no gesture command or transport is implemented",
+            "clock_semantics": "Monotonic time after inference, in the same domain as camera arrival timestamps",
+        }
+        if authorization_clock_ms is None:
+            authorization_clock_ms = lambda: time.monotonic_ns() // 1_000_000
     if capture_directory is not None:
         summary["private_capture"] = {"enabled": True, "directory": str(capture_directory),
                                       "frames_saved": 0, "state": "NOT_STARTED"}
     log.write("session_start", mode=summary["mode"], camera_requested=asdict(config.camera))
+
+    def record_authorizations(results, *, frame_id=None, observations=True):
+        stats = summary["authorization"]
+        for item in results:
+            if observations:
+                stats["observations"][item.auth_status] += 1
+            stats["ever_armed"] |= item.auth_status == "ARMED" and item.can_control
+            stats["safe_stop_requests"] += int(item.safe_stop_required)
+            key = (item.track_id, item.continuity_epoch)
+            old_status = previous_authorizations.get(key, "LOCKED")
+            if old_status != item.auth_status or item.safe_stop_required:
+                stats["transitions"] += 1
+                log.write("authorization_transition", frame_id=frame_id,
+                          previous_auth_status=old_status, auth_status=item.auth_status,
+                          authorization=asdict(item), reason=item.reason,
+                          safe_stop_required=item.safe_stop_required,
+                          command_status="NO_GESTURE_COMMAND", commands_emitted=0)
+            previous_authorizations[key] = item.auth_status
+
     try:
         if config.stage >= 1:
             if pipeline_factory is None:
@@ -98,12 +139,19 @@ def run_capture(
                     key: str(value) if isinstance(value, Path) else value
                     for key, value in asdict(config.recognition).items()
                 }, authorization="LOCKED_NO_MOTOR_POLICY")
-            if config.stage == 3:
+            if config.stage >= 3:
                 log.write("liveness_initialized", pad_config={
                     key: str(value) if isinstance(value, Path) else value
                     for key, value in asdict(config.pad).items()
                 }, challenge_config=asdict(config.challenge), test_case=test_case,
                     test_case_source="Operator label; not inferred ground truth")
+        if config.stage == 4:
+            if policy_factory is None:
+                from src.auth.policy import AuthorizationPolicy
+                policy_factory = AuthorizationPolicy
+            policy = policy_factory(config)
+            log.write("authorization_initialized", policy_config=asdict(config.authorization),
+                      command_status="NO_GESTURE_COMMAND", commands_emitted=0)
         if capture_directory is not None:
             if capture_factory is None:
                 from src.private_capture import PrivateFrameCapture
@@ -133,6 +181,18 @@ def run_capture(
                 processing_start = clock()
                 analysis = pipeline.process(frame)
                 processing_times.append((clock() - processing_start) * 1000)
+                auth_fields = {}
+                if policy is not None:
+                    policy_now_ms = authorization_clock_ms()
+                    if type(policy_now_ms) is int and policy_now_ms >= last_policy_now_ms:
+                        last_policy_now_ms = policy_now_ms
+                    authorizations = policy.evaluate(frame.frame_id, frame.timestamp_ms, analysis,
+                                                     now_ms=policy_now_ms)
+                    analysis = replace(analysis, authorizations=authorizations)
+                    record_authorizations(authorizations, frame_id=frame.frame_id)
+                    summary["auth_status"] = _authorization_status(authorizations)
+                    auth_fields = {"authorizations": [asdict(item) for item in authorizations],
+                                   "auth_status": summary["auth_status"], "reason": "NO_GESTURE_COMMAND"}
                 vision = summary["vision"]
                 vision["frames_processed"] += 1
                 vision["max_faces_in_frame"] = max(vision["max_faces_in_frame"], len(analysis.detections))
@@ -141,7 +201,7 @@ def run_capture(
                 track_ids.update(track.track_id for track in analysis.tracks)
                 vision["member_match_observations"] += sum(
                     result.identity != "UNKNOWN" for result in analysis.identities)
-                if config.stage == 3:
+                if config.stage >= 3:
                     for result in analysis.liveness:
                         vision["liveness_observations"][result.status] += 1
                         passive_status = "NOT_SCORED" if result.live_score is None else result.passive_status
@@ -155,7 +215,8 @@ def run_capture(
                           tracks=[asdict(track) for track in analysis.tracks],
                           identities=[asdict(result) for result in analysis.identities],
                           liveness=[asdict(result) for result in analysis.liveness],
-                          identity_status=vision["identity_status"], liveness_status=vision["liveness_status"])
+                          identity_status=vision["identity_status"], liveness_status=vision["liveness_status"],
+                          **auth_fields)
                 if capture is not None and capture.consider(frame, analysis):
                     log.write("private_frame_saved", frame_id=frame.frame_id,
                               timestamp_ms=frame.timestamp_ms,
@@ -180,11 +241,37 @@ def run_capture(
         summary["status"] = "failed"
         summary["errors"].append(f"{type(exc).__name__}: {exc}")
     finally:
+        if policy is not None:
+            try:
+                try:
+                    cleanup_now_ms = authorization_clock_ms()
+                    if type(cleanup_now_ms) is not int or cleanup_now_ms < last_policy_now_ms:
+                        raise ValueError("Authorization clock invalid during cleanup")
+                except Exception as exc:
+                    # Clock failure cannot prevent in-memory revocation. The
+                    # last validated decision time is sufficient to clear rights.
+                    cleanup_now_ms = last_policy_now_ms
+                    summary["status"] = "failed"
+                    summary["errors"].append(f"Authorization clock {type(exc).__name__}: {exc}")
+                revocations = policy.revoke_all("SESSION_END" if summary["status"] in {"completed", "stopped_by_user"}
+                                                else "SESSION_ERROR", now_ms=cleanup_now_ms)
+                record_authorizations(revocations, observations=False)
+                log.write("authorization_revoked", auth_status="LOCKED",
+                          authorizations=[asdict(item) for item in revocations],
+                          reason="SESSION_CLOSED", commands_emitted=0)
+            except Exception as exc:
+                summary["status"] = "failed"
+                summary["errors"].append(f"Authorization cleanup {type(exc).__name__}: {exc}")
+            summary["auth_status"] = "LOCKED"
         if started is not None:
-            elapsed = (finished if finished is not None else clock()) - started
-            summary["measured_seconds"] = round(elapsed, 6)
-            if elapsed > 0 and read_times:
-                summary["measured_fps"] = round(len(read_times) / elapsed, 3)
+            try:
+                elapsed = (finished if finished is not None else clock()) - started
+                summary["measured_seconds"] = round(elapsed, 6)
+                if elapsed > 0 and read_times:
+                    summary["measured_fps"] = round(len(read_times) / elapsed, 3)
+            except Exception as exc:
+                summary["status"] = "failed"
+                summary["errors"].append(f"Measurement clock {type(exc).__name__}: {exc}")
         summary["read_latency_ms"] = {key: percentile(read_times, q) for key, q in (("p50", .5), ("p95", .95))}
         summary["actual_frame_sizes"] = [list(size) for size in sorted(sizes)]
         if "vision" in summary:

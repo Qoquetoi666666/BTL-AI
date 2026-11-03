@@ -10,6 +10,7 @@ DEFAULT_CONFIG = ROOT / "config/laptop.yaml"
 DEFAULT_FACE_CONFIG = ROOT / "config/faces.yaml"
 DEFAULT_MEMBER_CONFIG = ROOT / "config/members.yaml"
 DEFAULT_LIVENESS_CONFIG = ROOT / "config/liveness.yaml"
+DEFAULT_AUTH_CONFIG = ROOT / "config/auth.yaml"
 
 
 class ConfigError(ValueError):
@@ -94,6 +95,13 @@ class ChallengeConfig:
 
 
 @dataclass(frozen=True)
+class AuthorizationConfig:
+    max_frame_age_ms: int = 500
+    max_observation_gap_ms: int = 500
+    session_max_ms: int = 10000
+
+
+@dataclass(frozen=True)
 class AppConfig:
     camera: CameraConfig
     window_title: str
@@ -108,6 +116,7 @@ class AppConfig:
     enrollment: EnrollmentConfig | None = None
     pad: PADConfig | None = None
     challenge: ChallengeConfig | None = None
+    authorization: AuthorizationConfig | None = None
 
 
 def _mapping(value: Any, name: str, keys: set[str]) -> dict:
@@ -144,15 +153,17 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise ConfigError(f"Không đọc được cấu hình {path}: {exc}") from exc
-    if not isinstance(raw, dict) or type(raw.get("stage")) is not int or raw["stage"] not in (0, 1, 2, 3):
-        raise ConfigError("Bản hiện tại chỉ hỗ trợ stage: 0, 1, 2 hoặc 3")
+    if not isinstance(raw, dict) or type(raw.get("stage")) is not int or raw["stage"] not in (0, 1, 2, 3, 4):
+        raise ConfigError("Bản hiện tại chỉ hỗ trợ stage: 0, 1, 2, 3 hoặc 4")
     keys = {"stage", "camera", "preview", "benchmark", "logging"}
     if raw["stage"] >= 1:
         keys |= {"face_detector", "tracker"}
     if raw["stage"] >= 2:
         keys |= {"recognition", "enrollment"}
-    if raw["stage"] == 3:
+    if raw["stage"] >= 3:
         keys |= {"pad", "challenge"}
+    if raw["stage"] == 4:
+        keys.add("authorization")
     root = _mapping(raw, "config", keys)
     camera = _mapping(root["camera"], "camera", {"device", "backend", "width", "height", "fps"})
     backend = camera["backend"]
@@ -257,7 +268,7 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
             raise ConfigError("Tổng mẫu enrollment phải <= max_templates_per_member")
     pad_config = None
     challenge_config = None
-    if root["stage"] == 3:
+    if root["stage"] >= 3:
         pad = _mapping(root["pad"], "pad", {
             "model_path", "model_sha256", "crop_scale", "min_crop_scale",
             "live_threshold", "spoof_threshold", "stable_frames",
@@ -302,6 +313,19 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
             raise ConfigError("challenge.center_threshold phải < turn_threshold")
         if not challenge_config.hold_ms < challenge_config.step_timeout_ms <= challenge_config.session_timeout_ms:
             raise ConfigError("challenge cần hold_ms < step_timeout_ms <= session_timeout_ms")
+    authorization_config = None
+    if root["stage"] == 4:
+        authorization = _mapping(root["authorization"], "authorization", {
+            "max_frame_age_ms", "max_observation_gap_ms", "session_max_ms",
+        })
+        authorization_config = AuthorizationConfig(**{
+            key: _integer(value, f"authorization.{key}", 1)
+            for key, value in authorization.items()
+        })
+        if not authorization_config.max_frame_age_ms <= authorization_config.max_observation_gap_ms <= challenge_config.max_observation_gap_ms:
+            raise ConfigError("authorization cần max_frame_age_ms <= max_observation_gap_ms <= challenge.max_observation_gap_ms")
+        if authorization_config.session_max_ms > challenge_config.valid_for_ms:
+            raise ConfigError("authorization.session_max_ms phải <= challenge.valid_for_ms")
     return AppConfig(
         camera=CameraConfig(
             _integer(camera["device"], "camera.device", 0), backend,
@@ -315,5 +339,5 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         log_directory=log_directory,
         stage=root["stage"], face_detector=face_config, tracker=tracker_config,
         recognition=recognition_config, enrollment=enrollment_config,
-        pad=pad_config, challenge=challenge_config,
+        pad=pad_config, challenge=challenge_config, authorization=authorization_config,
     )

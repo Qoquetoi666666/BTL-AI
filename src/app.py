@@ -1,4 +1,4 @@
-"""CLI for webcam, tracking and open-set identity; motor authorization stays locked."""
+"""Webcam, identity, liveness and per-track eligibility; no motor commands."""
 
 import argparse
 from datetime import datetime, timezone
@@ -7,20 +7,20 @@ from pathlib import Path
 import sys
 from uuid import uuid4
 
-from src.config import DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, ConfigError, load_config
+from src.config import DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, ConfigError, load_config
 from src.diagnostics import environment_report
 from src.event_log import EventLog, write_json
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="BTL AI — webcam và phát hiện nhiều khuôn mặt")
-    parser.add_argument("mode", choices=("preview", "benchmark", "doctor", "faces", "members", "liveness"), nargs="?", default="preview")
+    parser.add_argument("mode", choices=("preview", "benchmark", "doctor", "faces", "members", "liveness", "auth"), nargs="?", default="preview")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
-    parser.add_argument("--headless", action="store_true", help="Chạy faces/members/liveness không mở cửa sổ")
+    parser.add_argument("--headless", action="store_true", help="Chạy faces/members/liveness/auth không mở cửa sổ")
     parser.add_argument("--case", dest="test_case", default="unspecified",
                         choices=("unspecified", "live", "phone_photo", "printed_photo", "screen_photo", "replay_video"),
-                        help="Nhãn do người thử cung cấp cho phiên liveness, không phải kết luận model")
+                        help="Nhãn do người thử cung cấp cho phiên liveness/auth, không phải kết luận model")
     parser.add_argument("--capture-private", action="store_true",
                         help="Chủ động lưu tối đa 60 frame gốc có PAD score vào logs/private để đối chiếu offline")
     args = parser.parse_args(argv)
@@ -31,16 +31,16 @@ def main(argv=None) -> int:
         print(json.dumps(environment_report(), ensure_ascii=False, indent=2))
         return 0
     try:
-        defaults = {"faces": DEFAULT_FACE_CONFIG, "members": DEFAULT_MEMBER_CONFIG, "liveness": DEFAULT_LIVENESS_CONFIG}
+        defaults = {"faces": DEFAULT_FACE_CONFIG, "members": DEFAULT_MEMBER_CONFIG, "liveness": DEFAULT_LIVENESS_CONFIG, "auth": DEFAULT_AUTH_CONFIG}
         config_path = args.config or defaults.get(args.mode, DEFAULT_CONFIG)
         config = load_config(config_path)
-        expected_stage = {"faces": 1, "members": 2, "liveness": 3}.get(args.mode, 0)
+        expected_stage = {"faces": 1, "members": 2, "liveness": 3, "auth": 4}.get(args.mode, 0)
         if config.stage != expected_stage:
             raise ConfigError(f"Chế độ {args.mode} cần config stage: {expected_stage}")
-        if args.headless and args.mode not in ("faces", "members", "liveness"):
-            raise ConfigError("--headless dùng với faces/members/liveness; benchmark đã không mở cửa sổ")
-        if args.test_case != "unspecified" and args.mode != "liveness":
-            raise ConfigError("--case chỉ dùng trong chế độ liveness")
+        if args.headless and args.mode not in ("faces", "members", "liveness", "auth"):
+            raise ConfigError("--headless dùng với faces/members/liveness/auth; benchmark đã không mở cửa sổ")
+        if args.test_case != "unspecified" and args.mode not in ("liveness", "auth"):
+            raise ConfigError("--case chỉ dùng trong chế độ liveness/auth")
         from src.session import run_capture
 
         session_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:8]
@@ -49,7 +49,7 @@ def main(argv=None) -> int:
         capture_directory = config.log_directory / f"{session_id}-frames" if args.capture_private else None
         with EventLog(log_path, stage=config.stage) as log:
             result = run_capture(config, args.seconds if args.seconds is not None else config.duration_seconds,
-                                 args.mode == "preview" or (args.mode in ("faces", "members", "liveness") and not args.headless),
+                                 args.mode == "preview" or (args.mode in ("faces", "members", "liveness", "auth") and not args.headless),
                                  log, test_case=args.test_case, capture_directory=capture_directory)
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"

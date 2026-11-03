@@ -87,6 +87,20 @@ class TrackLiveness:
 
 
 @dataclass(frozen=True)
+class TrackAuthorization:
+    """Temporary control eligibility; no gesture or motor command is implied."""
+
+    track_id: int
+    continuity_epoch: int
+    identity: str = "UNKNOWN"
+    auth_status: str = "LOCKED"
+    reason: str = "NOT_EVALUATED"
+    valid_until_ms: int | None = None
+    can_control: bool = False
+    safe_stop_required: bool = False
+
+
+@dataclass(frozen=True)
 class FaceAnalysis:
     detections: tuple[FaceDetection, ...]
     tracks: tuple[FaceTrack, ...]
@@ -94,3 +108,4 @@ class FaceAnalysis:
     stage: int = 1
     enrollment_message: str = ""
     liveness: tuple[TrackLiveness, ...] = ()
+    authorizations: tuple[TrackAuthorization, ...] = ()

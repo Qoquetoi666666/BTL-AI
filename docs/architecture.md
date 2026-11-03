@@ -116,8 +116,11 @@ Kết quả PASSED có TTL 10 giây, vẫn cần đầu vào hợp lệ; thất 
 lại có cooldown theo cấu hình. Lỗi model/pipeline không giữ kết quả trước đó.
 
 Kết quả LIVE chỉ là đầu ra liveness có thời hạn, không phải trạng thái cấp quyền.
-Mọi phiên hiện tại vẫn LOCKED/DENY và không phát lệnh, kể cả khi vượt cả PAD và
-challenge. Nhãn `--case` được người thử cung cấp để phân loại log, không phải
+Chế độ Giai đoạn 3 vẫn LOCKED/DENY khi vượt PAD/challenge. Giai đoạn 4 đã có
+`AuthorizationPolicy` bên ngoài `FacePipeline`, dùng track/epoch/member và clock
+monotonic mới sau suy luận để tạo VERIFIED rồi ARMED có hạn, thu hồi khi mất điều
+kiện; xem [bước 4](stage4.md). Mọi command hiện tại vẫn DENY, 0 lệnh.
+Nhãn `--case` được người thử cung cấp để phân loại log, không phải
 ground truth do model suy ra. Cần chạy riêng người thật, ảnh điện thoại, giấy in,
 ảnh màn hình và video phát lại; mã hoặc smoke test không chứng minh PAD hiệu quả.
 
@@ -125,7 +128,6 @@ ground truth do model suy ra. Cần chạy riêng người thật, ảnh điện
 
 | Giao diện | Đầu vào/đầu ra nghiệp vụ dự kiến | Giai đoạn triển khai |
 |---|---|---|
-| `AuthorizationPolicy` | Danh tính, liveness, tuổi phiên, độ ổn định track và chủ thể cử chỉ → `ALLOW/DENY`, lý do | 4–6 |
 | `GestureDetector` | Ảnh → nhiều tay/cử chỉ, độ tin cậy, ổn định thời gian | 5 |
 | `HandPersonAssociator` | Tay, người/pose và lịch sử → owner hoặc không xác định | 5 |
 | `CommandMapper` | Cử chỉ hợp lệ + giao thức thầy → `command_key`, byte hoặc `NOT_CONFIGURED` | 6 |
@@ -133,10 +135,10 @@ ground truth do model suy ra. Cần chạy riêng người thật, ảnh điện
 | `RTSPSource` / `SPITransport` | Cùng hợp đồng nguồn ảnh/lệnh, backend thiết bị thật | 7 |
 | Phần nhận lệnh STM32 | Gói SPI hợp lệ → xử lý động cơ và timeout an toàn | 8 |
 
-Máy trạng thái cấp quyền, detector người/pose/tay, cử chỉ và truyền lệnh trong
-bảng này chưa được triển khai. Lớp xác thực về sau phải dùng cặp
-`(track_id, continuity_epoch)` và trạng thái quan sát hiện tại; không chỉ dựa vào
-ID hiển thị hoặc kết quả khớp danh tính.
+Quyền tạm theo track đã triển khai ở bước 4; detector người/pose/tay, cử chỉ,
+command mapper và transport trong bảng vẫn là tương lai. Policy chưa quyết định
+lệnh cử chỉ hoặc phát byte; ARMED chỉ là điều kiện tiếp nhận thao tác đúng người
+ở các bước sau, không tự chạy động cơ.
 
 ## Luồng nghiệp vụ tương lai
 

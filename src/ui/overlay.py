@@ -120,6 +120,28 @@ class OverlayUI:
             return False
         cv2 = self.cv2
         image = cv2.flip(frame.image, 1) if self.mirror else frame.image.copy()
+        authorization_by_key = {}
+        verified_keys = set()
+        overall_auth = "LOCKED"
+        if analysis is not None and analysis.stage == 4:
+            current_tracks = {(track.track_id, track.continuity_epoch): track for track in analysis.tracks}
+            current_identities = {(item.track_id, item.continuity_epoch): item for item in analysis.identities}
+            authorization_by_key = {
+                (item.track_id, item.continuity_epoch): item for item in analysis.authorizations
+                if (item.track_id, item.continuity_epoch) in current_tracks
+            }
+            for key, item in authorization_by_key.items():
+                track, identity = current_tracks[key], current_identities.get(key)
+                if (identity is not None and identity.identity != "UNKNOWN" and item.identity == identity.identity
+                        and track.tracking_status == "ACTIVE" and track.quality_status == "GOOD"
+                        and not track.quality_reasons
+                        and (item.auth_status == "VERIFIED" or (item.auth_status == "ARMED" and item.can_control))):
+                    verified_keys.add(key)
+            for state in ("ARMED", "VERIFIED", "CHALLENGE"):
+                if any(item.auth_status == state and (state == "CHALLENGE" or key in verified_keys)
+                       for key, item in authorization_by_key.items()):
+                    overall_auth = state
+                    break
         if analysis is not None:
             width = image.shape[1]
             identity_by_track = {identity.track_id: identity for identity in analysis.identities}
@@ -136,16 +158,22 @@ class OverlayUI:
                 matched = result is not None and result.identity != "UNKNOWN"
                 if matched:
                     color = (0, 215, 255)  # Face match is still waiting for liveness.
+                authorization = authorization_by_key.get((track.track_id, track.continuity_epoch))
+                auth_status = authorization.auth_status if authorization is not None else "LOCKED"
+                if auth_status in {"VERIFIED", "ARMED"} and (track.track_id, track.continuity_epoch) not in verified_keys:
+                    auth_status = "LOCKED"
+                if (track.track_id, track.continuity_epoch) in verified_keys:
+                    color = (0, 200, 0)
                 cv2.rectangle(image, pt1, pt2, color, 2)
                 name = result.identity if matched else ("UNCERTAIN" if uncertain else "UNKNOWN")
-                label = f"ID {track.track_id} | {name} | LOCKED"
+                label = f"ID {track.track_id} | {name} | {auth_status}"
                 if result is not None and result.score is not None:
                     label += f" {result.score:.2f}"
                 cv2.putText(image, label, (pt1[0], max(16, pt1[1] - 8)),
                             cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1, cv2.LINE_AA)
                 live = liveness_by_key.get((track.track_id, track.continuity_epoch))
                 if live is not None:
-                    live_label = f"PAD {live.passive_status} | Liveness {live.status} | LOCKED"
+                    live_label = f"PAD {live.passive_status} | Liveness {live.status} | {auth_status}"
                     if live.live_score is not None:
                         live_label += f" {live.live_score:.2f}"
                     cv2.putText(image, live_label, (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
@@ -157,18 +185,23 @@ class OverlayUI:
                                 cv2.FONT_HERSHEY_SIMPLEX, .4, color, 1, cv2.LINE_AA)
         lines = [
             {1: "STAGE 1 | MULTI-FACE TRACKING", 2: "STAGE 2 | MEMBER / UNKNOWN",
-             3: "STAGE 3 | PAD + RANDOM CHALLENGE"}.get(analysis.stage, "FACE ANALYSIS") if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
+             3: "STAGE 3 | PAD + RANDOM CHALLENGE",
+             4: "STAGE 4 | PER-TRACK AUTHORIZATION"}.get(analysis.stage, "FACE ANALYSIS") if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
             "LOCKED | DENY | No authorization",
             f"Frame {frame.frame_id} | {image.shape[1]}x{image.shape[0]} | {fps:.1f} FPS",
             "Protocol NOT_CONFIGURED | No motor commands",
             "Q / ESC to quit",
         ]
         if analysis is not None:
-            lines[3] = f"Faces: {len(analysis.detections)} | Tracks: {len(analysis.tracks)} | Verified: 0"
+            verified = len(verified_keys)
+            lines[3] = f"Faces: {len(analysis.detections)} | Tracks: {len(analysis.tracks)} | Verified: {verified}"
+            if analysis.stage == 4:
+                lines[1] = f"{overall_auth} | Commands DENY | Chua co cu chi"
             lines.insert(4, {2: "Face match only | Liveness pending | No motor commands",
-                             3: "PAD + random head turns | No motor commands"}.get(
+                             3: "PAD + random head turns | No motor commands",
+                             4: "Quyen rieng tung nguoi | No motor commands"}.get(
                                  analysis.stage, "No identity/liveness yet | No motor commands"))
-            if analysis.stage == 3:
+            if analysis.stage >= 3:
                 prompts = []
                 for live in analysis.liveness:
                     if live.prompt:
@@ -203,8 +236,13 @@ class OverlayUI:
                 line_width = max(24, (image.shape[1] - 20) // 9)
                 lines[0:0] = wrap(analysis.enrollment_message, width=line_width)
         for index, line in enumerate(lines):
+            line_color = (0, 215, 255)
+            if line.startswith("LOCKED"):
+                line_color = (0, 0, 255)
+            elif analysis is not None and analysis.stage == 4 and line.startswith(("VERIFIED |", "ARMED |")):
+                line_color = (0, 200, 0)
             cv2.putText(image, line, (10, 24 + 26 * index), cv2.FONT_HERSHEY_SIMPLEX,
-                        0.5, (0, 0, 255) if line.startswith("LOCKED") else (0, 215, 255), 1, cv2.LINE_AA)
+                        0.5, line_color, 1, cv2.LINE_AA)
         cv2.imshow(self.title, image)
         key = cv2.waitKey(1) & 0xFF
         if key in (ord("q"), ord("Q"), 27):

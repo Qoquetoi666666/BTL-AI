@@ -1,11 +1,14 @@
 """Real CPU model on a composed assignment fixture, never a live-user claim."""
 
 import unittest
+from dataclasses import replace
+from pathlib import Path
+import tempfile
 
 import cv2
 import numpy as np
 
-from src.config import DEFAULT_FACE_CONFIG, ROOT, load_config
+from src.config import DEFAULT_FACE_CONFIG, DEFAULT_AUTH_CONFIG, ROOT, load_config
 from src.core.types import Frame
 from src.vision.pipeline import FacePipeline
 
@@ -22,6 +25,23 @@ def composed_assignment_faces():
 
 
 class FacePipelineTests(unittest.TestCase):
+    def test_stage_four_models_feed_policy_without_using_private_gallery(self):
+        from src.auth.policy import AuthorizationPolicy
+
+        with tempfile.TemporaryDirectory() as directory:
+            config = load_config(DEFAULT_AUTH_CONFIG)
+            config = replace(config, recognition=replace(config.recognition, database_path=Path(directory) / "missing-gallery.npz"))
+            image = composed_assignment_faces()
+            original = image.copy()
+            analysis = FacePipeline(config).process(Frame(0, 1000, image))
+            self.assertEqual(analysis.stage, 4)
+            self.assertEqual(len(analysis.detections), 2)
+            self.assertTrue(all(item.identity == "UNKNOWN" for item in analysis.identities))
+            decisions = AuthorizationPolicy(config).evaluate(0, 1000, analysis, now_ms=1100)
+            self.assertTrue(decisions)
+            self.assertTrue(all(item.auth_status == "LOCKED" and not item.can_control for item in decisions))
+            np.testing.assert_array_equal(image, original)
+
     def test_real_yunet_returns_both_faces_and_retains_ids_on_repeated_frame(self):
         pipeline = FacePipeline(load_config(DEFAULT_FACE_CONFIG))
         image = composed_assignment_faces()

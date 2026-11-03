@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness, TrackAuthorization
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
@@ -26,6 +26,51 @@ class FakeOpenCVError(Exception):
 
 
 class OverlayUITest(unittest.TestCase):
+    def test_stage_four_green_requires_matching_per_track_policy_and_keeps_outsider_locked(self):
+        ui = OverlayUI("Auth", True)
+        self.addCleanup(ui.close)
+        faces = (FaceDetection((100, 150, 200, 250), .99), FaceDetection((350, 150, 450, 250), .99))
+        tracks = tuple(FaceTrack(index, face.bbox, .99, "GOOD", (), 1000) for index, face in enumerate(faces, 1))
+        identities = (TrackIdentity(1, 0, "member_001", .9, "MATCHED", 5), TrackIdentity(2, 0))
+        authorizations = (TrackAuthorization(1, 0, "member_001", "ARMED", "VALID", 2000, True),
+                          TrackAuthorization(2, 0, reason="UNKNOWN_MEMBER"))
+        analysis = FaceAnalysis(faces, tracks, identities, stage=4, authorizations=authorizations)
+        ui.show(Frame(1, 1000, np.zeros((480, 640, 3), np.uint8)), 20, analysis)
+        rectangles = [call.args for call in self.cv2.rectangle.call_args_list]
+        self.assertEqual(rectangles[0][3], (0, 200, 0))
+        self.assertNotEqual(rectangles[1][3], (0, 200, 0))
+        lines = [call.args[1] for call in self.cv2.putText.call_args_list]
+        self.assertTrue(any(line.startswith("ARMED | Commands DENY") for line in lines))
+        self.assertTrue(any("ID 2 | UNKNOWN | LOCKED" in line for line in lines))
+
+    def test_stage_four_stale_epoch_or_unknown_cannot_show_green(self):
+        for epoch, identity in ((1, "member_001"), (0, "UNKNOWN")):
+            with self.subTest(epoch=epoch, identity=identity):
+                self.cv2.rectangle.reset_mock()
+                self.cv2.putText.reset_mock()
+                ui = OverlayUI("Auth", False)
+                self.addCleanup(ui.close)
+                face = FaceDetection((100, 150, 200, 250), .99)
+                track = FaceTrack(1, face.bbox, .99, "GOOD", (), 1000)
+                analysis = FaceAnalysis((face,), (track,), (TrackIdentity(1, 0, identity, .9, "MATCHED", 5),),
+                                        stage=4, authorizations=(TrackAuthorization(1, epoch, "member_001", "ARMED", "OLD", 2000, True),))
+                ui.show(Frame(1, 1000, np.zeros((480, 640, 3), np.uint8)), 20, analysis)
+                self.assertTrue(all(call.args[3] != (0, 200, 0) for call in self.cv2.rectangle.call_args_list))
+                self.assertTrue(any(call.args[1].startswith("LOCKED | Commands DENY") for call in self.cv2.putText.call_args_list))
+
+    def test_stage_three_ignores_authorization_fields_and_remains_locked(self):
+        ui = OverlayUI("Liveness", False)
+        self.addCleanup(ui.close)
+        face = FaceDetection((100, 150, 200, 250), .99)
+        track = FaceTrack(1, face.bbox, .99, "GOOD", (), 1000)
+        analysis = FaceAnalysis((face,), (track,), (TrackIdentity(1, 0, "member_001", .9, "MATCHED", 5),), stage=3,
+                                authorizations=(TrackAuthorization(1, 0, "member_001", "ARMED", "IGNORED", 2000, True),))
+        raw = np.zeros((480, 640, 3), np.uint8)
+        ui.show(Frame(1, 1000, raw), 20, analysis)
+        self.assertTrue(all(call.args[3] != (0, 200, 0) for call in self.cv2.rectangle.call_args_list))
+        self.assertTrue(any(call.args[1].startswith("LOCKED | DENY") for call in self.cv2.putText.call_args_list))
+        self.assertFalse(raw.any())
+
     def setUp(self):
         self.cv2 = SimpleNamespace(
             WINDOW_NORMAL=0,

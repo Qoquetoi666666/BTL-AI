@@ -4,6 +4,10 @@ Cập nhật ngày **04/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
+**Đã lưu checkpoint Giai đoạn 3 `f3e5be3`; Giai đoạn 4 đã triển khai quyền tạm
+theo track/epoch/member và đạt 307/307 test. Sẵn sàng nghiệm thu webcam;
+chưa có phiên manual bước 4.**
+
 **Giai đoạn 2 được chấp nhận trong phạm vi hai người hiện có: một member và một
 outsider. Checkpoint `e668c21` đã lưu; Giai đoạn 3 đã có hai phiên người thật:
 phiên đầu không LIVE, phiên sau vượt PAD/challenge. Một ca phone_photo đã có PAD
@@ -141,7 +145,7 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
 | 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; checkpoint e668c21 | Tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
 | 3 — Liveness/PAD | Đối chứng thử lại có ba PASSED/269 LIVE; ảnh điện thoại/in và một replay có PAD SPOOF. Ca 104 passive LIVE cũ vẫn mở; mọi phiên LOCKED | Chốt checkpoint phạm vi hiện có; screen_photo màn hình khác hoãn vì chỉ có laptop/điện thoại; đánh giá nhiều phiên còn thiếu |
-| 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
+| 4 — Quyền theo track | AuthorizationPolicy ngoài FacePipeline, 307/307 test đạt; mô phỏng metadata đã chạy | Chưa thử webcam: member → VERIFIED/ARMED → rời khung LOCKED → trở lại challenge mới; kiểm audit |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
 | 6 — Byte mô phỏng | Chưa bắt đầu | Giai đoạn 5 đạt, mapper và MockTransport; mapping chính thức để kiểm chứng byte |
 | 7 — RTSP/Jetson/SPI | Chưa bắt đầu | Toàn bộ luồng laptop có bằng chứng, tài liệu giao thức và phần cứng thật |
@@ -194,24 +198,29 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Replay PLAY liên tục và offline | 1462 frame, 16.236 FPS; 985 member/PAD đều SPOOF, 0 LIVE tổng hợp. Lưu 60 PNG, offline 60/60 SPOOF cùng cấu hình; user xác nhận PLAY/khung chỉ video, PNG đầu có phần mặt dưới ở rìa. Không lỗi, đóng sạch, 1529 sự kiện DENY | [Replay đã xác nhận](evidence/stage3-replay-confirmed.json) |
 | Đối chứng người thật cùng cấu hình | Phiên 898 frame: 701 passive LIVE nhưng mất chất lượng/context nên 0 LIVE tổng hợp. Retry 900 frame: 852 passive LIVE, ba PASSED/269 LIVE tổng hợp; cả hai không lỗi, đóng sạch, DENY | [Hai đối chứng](evidence/stage3-live-control.json) |
 | Hồi quy hướng dẫn và báo cáo PAD | 265 test đạt; UI rõ giữ tư thế/chuyển bước, tách passive PAD và liveness tổng hợp/NOT_SCORED. Không thay model/ngưỡng/timing/policy | [Log guidance](evidence/stage3-guidance-tests.txt) |
-| Quyền, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
+| Test bước 4 | 307/307 PASS, không skip; gồm clock/camera/UI error cleanup và fail closed | [Log test](evidence/stage4-tests.txt), [báo cáo](stage4_report.md) |
+| Mô phỏng policy trên sáu log bước 3 | Log genuine thành công: ba VERIFIED/266 ARMED/ba dừng logic. Năm log khác 0 ARMED, gồm replay có 104 passive LIVE nhưng challenge dang dở; 0 command | [Metadata simulation](evidence/stage4-policy-replay.json) |
+| Manual webcam bước 4 | Chưa chạy; mô phỏng không chạy lại camera/model/challenge, không là nghiệm thu thực | [Hướng dẫn bước 4](stage4.md) |
+| Cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng; mọi command DENY, 0 lệnh | Không có bằng chứng thực nghiệm |
 
 Đã xác nhận `VID20261104010614.mp4` trên Ubuntu là clip người thật gốc, không phải
 webcam quay màn hình. Không gán nhãn SPOOF cho file gốc để đánh giá replay.
 Phiên tạm dừng/lẫn mặt thật trước vẫn giữ làm lịch sử; sau đó đã có phiên PLAY
-liên tục mới cùng capture/offline và hai đối chứng người thật như trên. Đang chốt
-checkpoint Giai đoạn 3 theo phạm vi hiện có; Giai đoạn 4 chưa triển khai. Lệnh
-đối chứng để tái lập, điện thoại ngoài hình và chỉ member làm prompt:
+liên tục mới cùng capture/offline và hai đối chứng người thật như trên. Checkpoint
+Giai đoạn 3 đã chốt `f3e5be3`, bộ test bước 4 đã đạt 307/307. Mô phỏng tái dựng
+detections từ metadata track hiện tại (kiểm đủ số detection), dùng now bằng
+timestamp nguồn nên không thêm latency suy luận; chưa chứng minh runtime webcam.
+Lần thử webcam đầu
+chỉ cần member làm prompt, quan sát xanh VERIFIED/ARMED rồi rời/quay lại khung:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case live --seconds 90 --capture-private
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" auth --case live --seconds 90
 ```
 
-Tùy chọn mặc định tắt; khi bật chỉ lưu frame có PAD score bất kể outcome, tối đa
-60 PNG nguyên khung cách ít nhất 500 ms và index tại `logs/private/SESSION-frames`.
-Ảnh/index chỉ lưu cục bộ, bị Git bỏ qua, không upload; phiên không bật capture không tự lưu ảnh.
-Tool `tools.evaluate_pad_capture` đánh giá passive offline trên thư mục này,
-không cấp quyền hoặc thay số liệu độc lập. Giữ nguyên 30 template/model/ngưỡng.
-Điểm yếu replay còn mở; screen_photo màn hình khác hoãn theo thiết bị hiện có. Mọi chế độ
-vẫn khóa điều khiển. Không báo các ca ba người, hai outsiders, PAD hoặc thống kê
+Chế độ auth không nhận `--capture-private` hoặc lưu ảnh mới. Quyền chỉ tạm thời
+theo policy; mọi command DENY, 0 lệnh, safe stop chỉ là yêu cầu logic. Cuối phiên
+cleanup đưa summary về LOCKED; xem ever_armed/ARMED observations và safe_stop_requests
+để audit. Giai đoạn 3 liveness riêng vẫn vàng/cam LOCKED; giữ nguyên bằng chứng cũ.
+Điểm yếu replay còn mở; screen_photo màn hình khác hoãn theo thiết bị hiện có.
+Không báo các ca ba người, hai outsiders, PAD hoặc thống kê
 nhiều phiên đã đạt khi chưa thử.

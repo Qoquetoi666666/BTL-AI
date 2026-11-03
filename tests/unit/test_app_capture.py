@@ -8,13 +8,14 @@ import unittest
 from unittest.mock import patch
 
 from src.app import main
-from src.config import DEFAULT_LIVENESS_CONFIG, load_config
+from src.config import DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, load_config
 
 
 class AppCaptureTests(unittest.TestCase):
     def test_invalid_capture_requests_do_not_initialize_camera_or_diagnostics(self):
         invalid = (["liveness", "--capture-private"],
                    ["members", "--case", "phone_photo", "--capture-private"],
+                   ["auth", "--case", "live", "--capture-private"],
                    ["doctor", "--case", "live", "--capture-private"])
         for args in invalid:
             with self.subTest(args=args), patch("sys.stderr", new_callable=io.StringIO), \
@@ -45,6 +46,19 @@ class AppCaptureTests(unittest.TestCase):
 
     def test_default_cli_request_does_not_supply_a_capture_directory(self):
         self.run_cli(False)
+
+    def test_auth_mode_uses_stage_four_without_recording_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = replace(load_config(DEFAULT_AUTH_CONFIG), log_directory=Path(directory))
+            with patch("src.app.load_config", return_value=config) as load, \
+                 patch("src.app.environment_report", return_value={}), \
+                 patch("src.session.run_capture", return_value={"status": "completed", "camera": None}) as run, \
+                 patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(main(["auth", "--case", "live", "--seconds", "1", "--headless"]), 0)
+                load.assert_called_once_with(DEFAULT_AUTH_CONFIG)
+                self.assertEqual(run.call_args.args[0].stage, 4)
+                self.assertFalse(run.call_args.args[2])
+                self.assertIsNone(run.call_args.kwargs["capture_directory"])
 
     def test_explicit_cli_request_uses_private_session_directory(self):
         self.run_cli(True)

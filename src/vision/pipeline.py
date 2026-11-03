@@ -8,8 +8,8 @@ from src.vision.tracker import FaceTracker
 
 class FacePipeline:
     def __init__(self, config: AppConfig):
-        if config.stage not in (1, 2, 3) or config.face_detector is None or config.tracker is None:
-            raise ValueError("FacePipeline cần stage 1/2/3 và detector/tracker")
+        if config.stage not in (1, 2, 3, 4) or config.face_detector is None or config.tracker is None:
+            raise ValueError("FacePipeline cần stage 1/2/3/4 và detector/tracker")
         self.config = config
         self.detector = FaceDetector(config.face_detector)
         self.tracker = FaceTracker(config.tracker)
@@ -26,7 +26,7 @@ class FacePipeline:
                 config.recognition.database_path, config.recognition.model_sha256,
                 config.recognition.allowed_member_ids, config.recognition.max_templates_per_member,
             )
-        if config.stage == 3:
+        if config.stage >= 3:
             from src.vision.liveness import LivenessChecker
             self.liveness_checker = LivenessChecker(config)
 

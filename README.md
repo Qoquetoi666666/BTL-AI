@@ -13,11 +13,16 @@ replay trước đó. Đối chứng người thật 90 giây đã thử lại v
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
-Hệ thống vẫn luôn `LOCKED / DENY`, kể cả khi liveness trả LIVE: máy trạng thái cấp
-quyền bước 4 chưa triển khai. Chưa có cử chỉ, SPI hoặc lệnh động cơ; giao thức
-thầy giữ `NOT_CONFIGURED`. Không suy ra đạt chống giả mạo từ việc mã chạy được.
+Giai đoạn 3 đã lưu checkpoint `f3e5be3`. Bước 4 đã triển khai quyền tạm theo từng
+track/epoch/member và **307/307 test đạt**; sẵn sàng kiểm thử webcam, chưa nghiệm thu
+manual. Xem [báo cáo bước 4](docs/stage4_report.md) và
+[log test](docs/evidence/stage4-tests.txt).
+Chế độ `liveness` bước 3 vẫn vàng/cam, LOCKED khi LIVE; chế độ `auth` bước 4 có
+thể chuyển VERIFIED/ARMED theo policy. Mọi command vẫn DENY, 0 lệnh; chưa có cử
+chỉ/SPI và giao thức giữ `NOT_CONFIGURED`.
 
-Hướng dẫn hiện tại: [bước 3](docs/stage3.md), [báo cáo bước 3](docs/stage3_report.md).
+Hướng dẫn hiện tại: [bước 4](docs/stage4.md). Bằng chứng đã chốt:
+[bước 3](docs/stage3.md), [báo cáo bước 3](docs/stage3_report.md).
 Đăng ký và nhận diện đã chạy: [hướng dẫn bước 2](docs/stage2.md),
 [báo cáo bước 2](docs/stage2_report.md).
 Các phép thử webcam/tracking đã chạy nằm trong [báo cáo bước 1](docs/stage1_report.md)
@@ -144,10 +149,26 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Đang chốt bằng chứng Giai đoạn 3:** đối chứng người thật đã thử lại thành công,
-điểm yếu 104 passive LIVE ở replay vẫn giữ trong báo cáo. Screen_photo trên màn
-hình khác được hoãn vì hiện chỉ có laptop và điện thoại, chưa đánh dấu đạt.
-Máy trạng thái cấp quyền Giai đoạn 4 chưa triển khai.
+**Bước tiếp theo: nghiệm thu webcam bước 4; test tự động đã đạt.** Dùng lại
+template, chỉ member đứng trước webcam và làm prompt ngẫu nhiên:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" auth --case live --seconds 90
+```
+
+Quan sát VERIFIED rồi ARMED xanh; ra khỏi khung phải LOCKED, quay lại cần challenge
+mới. Chưa cần outsider cho lần thử đầu. Không thêm `--capture-private`: tùy chọn
+đó chỉ dùng ở chế độ `liveness` bước 3, `auth` không lưu ảnh mới. Chưa có kết quả
+manual bước 4; xem [hướng dẫn và audit](docs/stage4.md). Summary cuối phiên LOCKED
+do cleanup, dùng `authorization.ever_armed`, `authorization.observations.ARMED`
+và `safe_stop_requests` để kiểm tra lịch sử quyền. SAFE_STOP chỉ là yêu cầu logic,
+chưa có byte hoặc tín hiệu phần cứng. Điểm yếu replay/screen_photo hoãn vẫn giữ.
+
+Mô phỏng policy trên sáu log bước 3 có ba VERIFIED/266 ARMED/ba yêu cầu dừng logic
+ở log người thật thành công; năm log còn lại không ARMED. Đây chỉ là
+[kiểm tra logic từ metadata](docs/evidence/stage4-policy-replay.json): không chạy
+lại camera/model/challenge, dùng thời gian giả lập không thêm độ trễ suy luận,
+chưa thay thế test webcam hoặc đo độ chính xác.
 
 **Lệnh đối chứng người thật để tái lập:** đưa điện thoại
 ra khỏi hình, chỉ `member_001` đứng trước webcam và làm các prompt ngẫu nhiên.
@@ -178,7 +199,7 @@ SPOOF/UNCERTAIN, kèm index trạng thái/thời gian tại `logs/private/SESSIO
 Dữ liệu riêng tư, bị Git bỏ qua, chỉ giữ cục bộ và không upload; phiên không bật
 capture không tự lưu ảnh. Giữ nguyên 30 template/model/ngưỡng.
 
-Checkpoint hiện tại: **265 test đạt**;
+Checkpoint Giai đoạn 3: **265 test đạt**;
 [log hướng dẫn và báo cáo PAD](docs/evidence/stage3-guidance-tests.txt).
 Mốc capture trước đó có 259 test trong [log riêng](docs/evidence/stage3-capture-tests.txt).
 Roundtrip dùng pixel fixture/thư mục tạm, tách khỏi các phiên webcam thực.
@@ -309,7 +330,8 @@ Các script dùng đường dẫn dự án nên gọi được từ thư mục k
 Chọn đúng cấu hình của chế độ: [config/laptop.yaml](config/laptop.yaml) cho bước 0,
 [config/faces.yaml](config/faces.yaml) cho `faces`,
 [config/members.yaml](config/members.yaml) cho đăng ký và `members`,
-[config/liveness.yaml](config/liveness.yaml) cho `liveness`.
+[config/liveness.yaml](config/liveness.yaml) cho `liveness`,
+[config/auth.yaml](config/auth.yaml) cho `auth`.
 Camera ID, backend, kích thước, FPS yêu cầu, warm-up và thư mục log nằm trong từng
 file. Có thể tạo bản sao YAML rồi dùng
 `bash scripts/run.sh preview --config /duong/dan/local.yaml`.
@@ -392,16 +414,16 @@ src/core/         Frame, FaceDetection, FaceTrack và kết quả danh tính
 src/vision/       YuNet, tracker, SFace, enrollment, PAD, challenge và FacePipeline
 src/ui/           Overlay khóa điều khiển
 src/session.py    Warm-up, phép đo, dọn tài nguyên
-src/app.py        CLI preview / benchmark / doctor / faces / members / liveness
+src/app.py        CLI preview / benchmark / doctor / faces / members / liveness / auth
 tools/            Đăng ký thành viên, tải model, doctor, benchmark và test runner
 tests/            Unit, integration và smoke test model cục bộ
 docs/             Đề gốc, kiến trúc, test, tiến độ và kết quả
 scripts/          Lệnh khởi động và kiểm thử
 ```
 
-Hiện tại: kiểm chứng PAD/challenge trên người thật và các kiểu giả mạo, giữ bước 2
-đã chấp nhận cho một member và một outsider. Các bước tiếp theo là
-quyền theo track → tay/pose/cử chỉ của đúng người → MockTransport →
+Hiện tại: nghiệm thu webcam quyền tạm Giai đoạn 4 sau 307 test đạt;
+giữ các giới hạn PAD và phạm vi một member/một outsider. Các bước tiếp theo là
+tay/pose/cử chỉ của đúng người → MockTransport →
 Jetson/SPI → STM32/động cơ. Mỗi bước phải có kiểm thử, log, lỗi đã biết và commit
 trước bước kế; phạm vi hai người hiện tại không thay thế ca ba người còn thiếu.
 Chi tiết: [kiến trúc](docs/architecture.md).

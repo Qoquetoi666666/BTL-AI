@@ -1,5 +1,9 @@
 # Kết quả triển khai bước 3 — cập nhật 04/11/2026
 
+> Báo cáo lịch sử checkpoint Giai đoạn 3 `f3e5be3`/265 test; các trạng thái LOCKED
+> và câu bước 4 chưa triển khai thuộc phạm vi bước 3. Hiện chế độ `auth` đã có
+> quyền tạm theo policy, xem [báo cáo bước 4](stage4_report.md); chưa có command.
+
 **Người thật đã hoàn tất một challenge và hiện liveness LIVE; có log và ảnh người
 dùng gửi xác nhận. Phiên người thật trước đó chưa hoàn tất challenge. Mã đã qua
 218 test tại checkpoint đầu. Sau các phiên ảnh điện thoại chưa đủ chất lượng,
