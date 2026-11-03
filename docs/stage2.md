@@ -4,6 +4,40 @@ Theo yêu cầu của người dùng, dự án chuyển sang bước đăng ký/
 
 Giai đoạn này chỉ đăng ký `member_001`, sau đó so khớp khuôn mặt theo từng track với khả năng trả về `UNKNOWN`. **Kết quả khớp thành viên vẫn `LOCKED/DENY`, chưa có quyền điều khiển.** Chưa có PAD/liveness, cử chỉ, SPI hay động cơ.
 
+## Tiến độ thực tế và thao tác tiếp theo
+
+Đã lưu thành công **30 template của `member_001`: 10 LEFT, 10 CENTER, 10 RIGHT**.
+Người dùng đã xác nhận thu đủ mẫu và video hiển thị nhận ra `member_001`.
+[Bằng chứng enrollment](evidence/stage2-enrollment.json) chỉ công bố số lượng và
+metadata; embedding vẫn lưu riêng tư.
+
+Phiên `20261103T124557-53e64c0a` hoàn thành với `1055` frame trong `60.01475` giây,
+`17.579` FPS, không có lỗi ghi nhận, camera đóng sạch và không phát lệnh. Có `699`
+quan sát khớp thành viên. Xem [báo cáo phiên](evidence/stage2-webcam-60s.json) và
+[phân tích từng track](evidence/stage2-webcam-60s-analysis.json). Đây là số đếm
+đầu ra theo frame, không phải 699 phép thử độc lập hoặc một tỷ lệ chính xác.
+Enrollment và phiên quay liền nhau trong cùng ngày; chưa có đánh giá FAR/FRR theo
+các phiên độc lập.
+
+**Chưa kiểm chứng từ chối outsider bằng embedding:** track 2 trong phiên trên có
+toàn bộ kết quả UNKNOWN nhưng không có cosine score. Các lý do là LOW_QUALITY
+hoặc trạng thái tracking; pipeline chưa đưa các quan sát này qua so embedding.
+Không dùng chúng làm bằng chứng model đã phân biệt outsider với member.
+
+Bước tiếp theo là cho **người ngoài nhóm hiện có đứng một mình** ở nơi đủ sáng,
+mặt rõ, gần chính diện và không sát rìa ảnh; `member_001` ra khỏi khung. Không
+đăng ký người này và không chạy lại enrollment. Chạy:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 20
+```
+
+Lưu log của phiên này. Cần kiểm tra UNKNOWN/LOCKED cùng các quan sát có chất lượng
+đủ và cosine score để đánh giá việc từ chối theo ngưỡng. Nếu chỉ có LOW_QUALITY/
+tracking và không có score, phép thử vẫn chưa đủ. Không triển khai PAD Giai đoạn 3
+trước khi ghi nhận kết quả phép thử outsider này. Các lệnh đăng ký ở dưới được giữ
+để tái lập trên máy mới; **workspace hiện tại không cần đăng ký lại**.
+
 ## Model và dữ liệu cục bộ
 
 SFace `face_recognition_sface_2021dec.onnx` đã được tải cục bộ, dung lượng `38696353` bytes, khoảng 38,7 MB. Model được ghim tại commit OpenCV Zoo `48b10fa505aeb51fbd127fc60a5c660040e823b7`, giấy phép Apache 2.0. File ONNX được Git bỏ qua; [manifest](../models/public_models/sface_manifest.json) và [giấy phép](../models/public_models/LICENSE.SFace) được lưu trong dự án để đối chiếu và khôi phục đúng phiên bản.
@@ -19,6 +53,9 @@ Lệnh dùng manifest để kiểm tra dung lượng và SHA256. Nó chỉ tải
 Đăng ký tạo **embedding/template**, không huấn luyện lại model và không có train loss. Dữ liệu thành viên lưu tại `data/processed/members.npz`, thuộc vùng riêng tư bị Git bỏ qua. Luồng mặc định không lưu ảnh hoặc crop khuôn mặt. Embedding vẫn là dữ liệu nhận dạng cá nhân; giữ file này và log trong máy cục bộ, không đưa lên repository công khai.
 
 ## Bước 1: Đăng ký riêng member_001
+
+Đã hoàn tất bước này trong workspace hiện tại. Hướng dẫn sau dùng khi chưa có
+template trên máy mới hoặc khi chủ động chọn đăng ký lại.
 
 Chỉ chính thành viên `member_001` đứng trước webcam; không có người khác trong khung và không đổi người giữa phiên. Không đăng ký người ngoài nhóm bằng ID thành viên. Việc chỉ định đúng người đăng ký do người vận hành bảo đảm; bước này chưa xác minh người thật.
 
@@ -49,7 +86,8 @@ Không dùng `--replace` cho các lần kiểm thử nhận diện thông thư�
 
 ## Bước 2: Chạy nhận diện theo từng track
 
-Sau khi đăng ký thành công:
+Đăng ký đã thành công; có thể chạy lại phiên nhận diện 60 giây bằng lệnh sau. Với
+phép thử outsider đang cần thực hiện, dùng lệnh 20 giây ở phần tiến độ phía trên.
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 60
@@ -81,4 +119,9 @@ Thu đăng ký và quay/chạy kiểm thử ở các phiên tách biệt; tránh
 
 Mỗi phiên lưu lệnh, cấu hình/ngưỡng, điều kiện ánh sáng và khoảng cách xấp xỉ, subject ID, nhãn kỳ vọng, kết quả thực, thời điểm lỗi và đường dẫn log trong `logs/private`. Chưa điền số ca pass hoặc FAR/FRR trước khi có số lượt thử cùng mẫu số. Unit test và smoke test model không thay kết quả thực nghiệm nhận diện người dùng.
 
-**Kết quả đăng ký và các phép thử người thật ở Giai đoạn 2 đang chờ thực hiện/ghi nhận.** Chỉ có một outsider để thử hiện tại; outsider thứ hai và các ca ba người vẫn để lại, không được báo là đã đạt. Tiến độ, kết quả chạy và điều kiện chuyển tiếp được cập nhật riêng trong [progress.md](progress.md) và báo cáo kiểm thử.
+**Đăng ký đã hoàn tất và đã có phiên webcam nhận ra member; phép thử outsider có
+embedding score còn chờ.** Các ca I01–I05 trong bảng là kế hoạch đối chiếu, không
+được tự đánh dấu tất cả đạt từ một phiên quay. Chỉ có một outsider để thử hiện tại;
+outsider thứ hai và các ca ba người vẫn để lại. Tiến độ, kết quả chạy và điều kiện
+chuyển tiếp được cập nhật riêng trong [progress.md](progress.md) và
+[báo cáo bước 2](stage2_report.md).

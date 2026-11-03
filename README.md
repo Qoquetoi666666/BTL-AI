@@ -2,8 +2,8 @@
 
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
-của người dùng. Bước 2 đã có mã đăng ký và nhận diện `member_001 / UNKNOWN`, còn
-chờ đăng ký và kiểm thử người thật.** Kịch bản ba người và outsider thứ hai được
+của người dùng. Bước 2 đã đăng ký đủ 30 mẫu và người dùng xác nhận video nhận ra
+`member_001`; còn chờ kiểm chứng từ chối người ngoài nhóm bằng embedding.** Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
 Nhận diện danh tính vẫn luôn `LOCKED / DENY`. Chưa có PAD/liveness, cử chỉ, SPI hay
@@ -14,6 +14,15 @@ Hướng dẫn hiện tại: [bước 2](docs/stage2.md), [báo cáo bước 2](
 Các phép thử webcam/tracking đã chạy nằm trong [báo cáo bước 1](docs/stage1_report.md)
 và [báo cáo webcam](docs/test_report.md); xem [tiến độ](docs/progress.md) để biết
 phần đã kiểm chứng và phần còn chờ.
+
+Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01475` giây,
+đạt `17.579` FPS và không ghi nhận lỗi. Có `699` quan sát khớp thành viên; đây là
+đầu ra theo frame, chưa phải số lần thử độc lập hoặc tỷ lệ chính xác.
+[Log enrollment](docs/evidence/stage2-enrollment.json),
+[kết quả phiên chạy](docs/evidence/stage2-webcam-60s.json) và
+[phân tích theo track](docs/evidence/stage2-webcam-60s-analysis.json) ghi chi tiết.
+Track 2 không có cosine score: UNKNOWN do chất lượng/tracking, nên chưa chứng minh
+bộ embedding đã phân biệt và từ chối người ngoài nhóm.
 
 ## Cài đặt
 
@@ -47,8 +56,22 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Đang thực hiện bước 2.** Trước hết, chỉ `member_001` đứng một mình trước webcam,
-ở nơi đủ sáng. Chạy từ terminal Ubuntu; lệnh dưới đây dùng được từ thư mục bất kỳ:
+**Bước tiếp theo: kiểm thử riêng người ngoài nhóm, không đăng ký lại.** Cho người
+ngoài nhóm hiện có đứng một mình, chính diện, đủ sáng và mặt rõ ở giữa hình;
+`member_001` ra khỏi khung. Chạy từ terminal Ubuntu ở thư mục bất kỳ:
+
+```bash
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 20
+```
+
+Kỳ vọng UNKNOWN/LOCKED và cần có các quan sát đủ chất lượng được chấm cosine score.
+Nếu toàn bộ phiên vẫn LOW_QUALITY hoặc lỗi tracking, kết quả chưa đủ kiểm chứng
+từ chối theo embedding. Lưu log để đối chiếu lý do và score. Chưa triển khai PAD
+Giai đoạn 3 khi phép thử outsider này còn chờ.
+
+**Đăng ký để tái lập trên máy mới:** workspace hiện tại đã lưu đủ template, không
+cần chạy lại lệnh này. Khi bắt đầu ở máy chưa có template, chỉ `member_001` đứng
+một mình trước webcam, đủ sáng:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/enroll.sh"
@@ -59,7 +82,7 @@ nhẹ, thay đổi nhỏ biểu cảm/khoảng cách để tránh mẫu trùng. 
 thu đủ; Q/ESC hoặc hết thời gian trước khi hoàn tất sẽ hủy phiên mà không lưu mẫu.
 Nếu đã có template, chỉ dùng `--replace` khi chủ động muốn đăng ký lại.
 
-Sau khi ứng dụng thông báo đăng ký thành công, chạy nhận diện:
+Lệnh nhận diện 60 giây để tái lập phiên dài sau khi có template:
 
 ```bash
 bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" members --seconds 60
@@ -69,7 +92,8 @@ Chỉ đăng ký một thành viên; người còn lại dùng để kiểm tra 
 đưa vào danh sách cho phép. Mặt khớp member có màu vàng/cam và vẫn `LOCKED`, không
 chuyển xanh. Thử riêng từng người rồi đứng chung, dùng phiên tách khỏi đăng ký và
 ghi kết quả I01–I05 trong [hướng dẫn bước 2](docs/stage2.md). Chưa có số liệu độ
-chính xác nhận diện người dùng từ các phép thử này.
+chính xác trên tập phiên độc lập hoặc FAR/FRR; phiên nhận ra member đã chạy không
+thay thế phép thử người ngoài nhóm có score.
 
 YuNet và SFace đã có cục bộ trong `models/public_models/`. SFace được Git bỏ qua;
 manifest và giấy phép được lưu để khôi phục đúng phiên bản. Nếu thiếu model khi

@@ -9,8 +9,9 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 Ngày 03/11/2026 người dùng chỉ có hai người để thử và yêu cầu chuyển bước tiếp.
 Bước 1 đã có 118 test đạt, log 60 giây, xác nhận ID ổn định với hai người và
 checkpoint chạy lại được. Bước 2 đã có SFace, lệnh đăng ký, gallery private và
-nhận diện theo từng track; toàn bộ 170 test đạt. Chờ người dùng đăng ký rồi thử
-member/người ngoài hiện có; bổ sung ca ba người và outsider thứ hai khi có người.
+nhận diện theo từng track; toàn bộ 170 test đạt. Người dùng đã thu đủ 30 mẫu và
+xác nhận video nhận member_001; phiên 60 giây đạt 17.579 FPS. Còn cần thử riêng
+người ngoài với mặt đủ rõ để so template; bổ sung ca ba người và outsider thứ hai khi có người.
 
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
@@ -20,7 +21,7 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
-| 2 — Member/UNKNOWN | Mã đã kiểm thử; chờ nghiệm thu thực tế | Đăng ký member_001, thử người ngoài hiện có, đo recognition FPS và hiệu chỉnh ngưỡng; bổ sung outsider thứ hai khi có người |
+| 2 — Member/UNKNOWN | Đã đăng ký 30 mẫu và nhận member trên webcam | Thử người ngoài hiện có với mặt đủ rõ, thử nhiều phiên và hiệu chỉnh ngưỡng; bổ sung outsider thứ hai khi có người |
 | 3 — Liveness/PAD | Chưa bắt đầu | Giai đoạn 2 đạt, challenge và dữ liệu người thật/giả mạo thực tế |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
@@ -51,6 +52,8 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Chạy trực tiếp sau sửa, hai người | Completed, 1347 frame, 22.446 FPS; ID 1/2 ổn định, hai recovery của ID 2 không đổi ID; người dùng xác nhận bám đúng người | [Log](evidence/stage1-recovery-live-retest.json), [phân tích](evidence/stage1-recovery-live-analysis.json) |
 | Test hồi quy Giai đoạn 0–2 | 170/170 đạt; SFace thật trên fixture, gallery tạm, enrollment và các đường từ chối; không thay thế nghiệm thu người thật | [Test bước 2](evidence/stage2-tests.txt), [báo cáo](stage2_report.md) |
 | Webcam bước 2, chưa có gallery | Completed, 90 frame, 29.847 FPS; toàn bộ NOT_ENROLLED, LOCKED/DENY; chưa encode mỗi frame nên chưa đo recognition throughput | [Log gallery rỗng](evidence/stage2-webcam-empty-gallery.json) |
+| Đăng ký member_001 thực tế | Đủ 30 template, 10 mỗi nhóm tư thế; phiên Ctrl+C trước đó không lưu | [Log đăng ký](evidence/stage2-enrollment.json) |
+| Nhận diện webcam sau đăng ký | Completed, 1055 frame, 17.579 FPS; 699 quan sát member, người dùng xác nhận nhãn member_001. Track thứ hai chỉ UNKNOWN do chất lượng/tracking, chưa có score | [Log](evidence/stage2-webcam-60s.json), [phân tích](evidence/stage2-webcam-60s-analysis.json) |
 | Webcam bước 1 headless | Đạt smoke 3 giây, 88 frame, 29.286 FPS; tối đa 1 mặt, ID 1 | [Log webcam](evidence/stage1-webcam-headless.json) |
 | Webcam bước 1 preview | Đạt smoke 5 giây, 106 frame, 21.134 FPS; tối đa 1 mặt, ID 1 | [Log preview](evidence/stage1-webcam-preview.json) |
 | Webcam bước 1 preview 60 giây | Completed, 1406 frame, 23.429 FPS; người dùng xác nhận 2 người và ID của 1 người đổi nhiều | [Log 60 giây](evidence/stage1-webcam-60s.json), [phân tích](evidence/stage1-webcam-60s-analysis.json) |
@@ -58,8 +61,9 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Webcam thật và baseline | Đạt W03 từ terminal Ubuntu; 30.062 FPS, 640×480 | [Báo cáo baseline](evidence/stage0-webcam-baseline.json) |
 | Preview và thoát/mở lại | Đạt: hiển thị hình, đóng/mở lại và phiên đủ 60 giây | [Log 60 giây](evidence/stage0-preview-60s.json) |
 | Camera ID không tồn tại | ID 999: exit 1 có kiểm soát, DENY, 0 frame và 0 lệnh | Cùng log preview/negative |
-| Nhận diện người thật sau đăng ký | Chờ người dùng thu template và chạy member/outsider | [Hướng dẫn](stage2.md) |
+| Từ chối outsider với mặt đủ rõ | Chờ phép thử riêng người ngoài; UNKNOWN do LOW_QUALITY chưa chứng minh embedding từ chối đúng người | [Hướng dẫn](stage2.md) |
 | PAD, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
-Bước tiếp theo theo yêu cầu mới là đăng ký member_001 rồi thử member và người
-ngoài đang có. Không báo các ca ba người hoặc hai outsiders đã đạt khi chưa thử.
+Bước tiếp theo là thử riêng người ngoài đang có trong 20 giây, đủ sáng, không có
+member trong hình. Giữ nguyên template đã đăng ký; chưa chuyển triển khai PAD
+khi thiếu phép thử này. Không báo các ca ba người hoặc hai outsiders đã đạt khi chưa thử.
