@@ -2,8 +2,9 @@
 
 **Người thật đã hoàn tất một challenge và hiện liveness LIVE; có log và ảnh người
 dùng gửi xác nhận. Phiên người thật trước đó chưa hoàn tất challenge. Mã đã qua
-218 test. Chưa nghiệm thu chống giả mạo: còn chờ ảnh điện thoại, giấy in, ảnh màn
-hình và video phát lại.**
+218 test. Đã thử ảnh điện thoại lần đầu nhưng ảnh không đủ chất lượng, chưa chạy
+so danh tính/PAD. Chưa nghiệm thu chống giả mạo: cần thử lại ảnh điện thoại, rồi
+giấy in, ảnh màn hình và video phát lại.**
 Bước 2 được chấp nhận với một member và một outsider, checkpoint `e668c21`;
 outsider thứ hai và ca ba người vẫn hoãn theo điều kiện hiện có.
 
@@ -48,6 +49,7 @@ vẫn LOCKED/DENY, không màu xanh, 0 lệnh động cơ, giao thức NOT_CONFI
 | Webcam preview 5 giây, không gán nhãn ca | 99 frame / 5.061786 giây, 19.558 FPS; 42 member observations, bảy lần PAD có score, bốn quan sát challenge ACTIVE; không hoàn tất challenge, không lỗi và đóng camera sạch | Cùng bằng chứng smoke webcam |
 | Người thật, phiên 60 giây đầu | 981 frame / 60.063846 giây, 16.333 FPS; chưa hoàn tất challenge, không có LIVE; không lỗi và camera đóng sạch | [Hai phiên người thật](evidence/stage3-live-trials.json) |
 | Người thật, phiên 60 giây sau | 966 frame / 60.050867 giây, 16.086 FPS; hoàn tất 7/7 bước, 157 frame liveness LIVE tại frame 619–775; hết TTL chuyển EXPIRED. Ảnh người dùng gửi tại frame 716 cho thấy LIVE và vẫn LOCKED | Cùng bằng chứng hai phiên người thật |
+| Ảnh điện thoại, phiên đầu | 1440 frame / 60.044586 giây, 23.982 FPS; 300 detections đều UNCERTAIN, chưa có score danh tính hoặc PAD; 0 LIVE, 0 SPOOF, không lỗi và camera đóng sạch. Chưa đủ kiểm chứng PAD | [Phiên ảnh điện thoại đầu](evidence/stage3-phone-photo-initial.json) |
 | Tách PAD/challenge và hủy bằng chứng | Không chấp nhận chỉ một lớp; UNKNOWN, epoch mới, mất chất lượng, lỗi model và hết hạn không giữ LIVE cũ; cooldown không bị bỏ qua bởi frame nghi ngờ | [Coordinator tests](../tests/integration/test_liveness_pipeline.py) |
 | LIVE trong session và nhãn tấn công do người thử nhập | Vẫn log LOCKED/DENY, 0 lệnh; nhãn case không ép kết quả model thành đáp án mong muốn | [Session tests](../tests/integration/test_faces_session.py) |
 
@@ -81,6 +83,27 @@ Cả hai phiên đều không lỗi, camera đóng sạch và mọi sự kiện 
 Đây là hai phiên cùng ngày với một người; số frame hoặc một lần hoàn tất không
 phải mẫu số cho tỷ lệ nhận đúng, BPCER hoặc bảo đảm chống ảnh/video.
 
+## Ảnh điện thoại — phép thử đầu chưa đủ chất lượng
+
+Phiên `20261103T133924-4f4a55f5`, case phone_photo, có 1140 frame không phát hiện
+mặt và 300 frame có một mặt. Trong 300 detections, 295 bị LOW_CONFIDENCE, 14 BLUR,
+chín bị cả hai. Confidence nằm trong khoảng 0.800008–0.917172; ngưỡng chất lượng
+đang là 0.9. Không có detection đủ chất lượng để tính score danh tính hoặc PAD.
+Người dùng xác nhận đã dùng ảnh chính mình nhưng mặt trong ảnh còn nhỏ/chưa rõ.
+Không có cờ SMALL_FACE trong log; vấn đề được ghi nhận chủ yếu là confidence thấp
+và một phần ảnh mờ, không tự kết luận chỉ cần đổi kích thước là đủ.
+
+578 quan sát liveness đều UNCERTAIN, gồm 281 ACTIVE bị LOW_QUALITY, 19 REACQUIRED
+và 278 bản ghi mất dấu. 21 track ID phát sinh trong phiên không có nghĩa có 21
+người; chúng là các ID hình học khi mất và phát hiện lại ảnh mặt. Không dùng số
+track giữ tạm thay cho số mặt thật được phát hiện.
+
+Phiên hoàn tất, không lỗi, mọi sự kiện LOCKED/DENY và 0 lệnh. Đây là từ chối ở
+lớp chất lượng; **SPOOF=0 không phải ảnh giả được chấp nhận và cũng không phải
+bằng chứng PAD đã phát hiện ảnh giả**. Cảnh báo GNOME/Wayland lúc mở cửa sổ không
+làm phiên thất bại. Giữ nguyên ngưỡng và dữ liệu đăng ký; thử lại bằng ảnh rõ,
+chính diện, phóng khuôn mặt lớn hơn, giữ điện thoại ổn định và giảm phản sáng.
+
 ## Giới hạn và phép thử tiếp theo
 
 Ngưỡng nhận diện, PAD, ngữ cảnh crop và tư thế là tham số ban đầu. Mặt quá gần
@@ -95,8 +118,9 @@ không đủ đo chớp mắt. Challenge quay đầu và PAD RGB phụ thuộc �
 vật trình chiếu và có thể bị vượt qua; số hướng ngẫu nhiên hữu hạn không bảo đảm
 loại bỏ replay. Chưa đo APCER/BPCER, FAR/FRR hoặc tuyên bố đạt mốc 9 điểm.
 
-Tiếp theo chạy `liveness --case phone_photo --seconds 60` theo [hướng dẫn bước 3](stage3.md),
-chỉ đưa ảnh member trên điện thoại vào hình, không để mặt thật lọt vào. Sau đó
+Tiếp theo chạy lại nhanh `liveness --case phone_photo --seconds 20` theo [hướng dẫn bước 3](stage3.md),
+chỉ đưa ảnh rõ của member trên điện thoại vào hình, không để mặt thật lọt vào.
+Cần có quan sát GOOD và score để đánh giá phần nhận diện/PAD. Sau đó
 thử giấy in, ảnh màn hình và video phát lại ở phiên riêng; ghi cả trường hợp lọt
 qua thành LIVE. Nhãn `--case` chỉ do người vận hành cung cấp, không làm thay đổi
 kết quả model. Chưa chuyển sang cấp quyền/cử chỉ trước khi có các phép thử này.

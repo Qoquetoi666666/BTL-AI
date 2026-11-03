@@ -5,8 +5,9 @@ và **challenge ngẫu nhiên** yêu cầu quay đầu theo chỉ dẫn. Dùng l
 `member_001` đã đăng ký ở Giai đoạn 2, không cần đăng ký lại.
 
 Đã có hai phiên người thật: phiên đầu không đạt LIVE, phiên sau vượt cả PAD và
-challenge. Chưa thử các ca ảnh/video giả mạo, chưa có kết luận chống giả mạo đã
-đạt. Ngay cả khi kết quả liveness là LIVE,
+challenge. Đã có phiên ảnh điện thoại đầu nhưng mặt nhỏ/chưa rõ, chưa có PAD score;
+các ca ảnh/video khác chưa thử. Chưa có kết luận chống giả mạo đã đạt.
+Ngay cả khi kết quả liveness là LIVE,
 giao diện vẫn vàng/cam, **LOCKED/DENY, 0 lệnh**. Máy trạng thái cấp quyền Giai đoạn
 4 chưa triển khai; chưa có cử chỉ, SPI hoặc động cơ.
 
@@ -18,14 +19,26 @@ lỗi, camera đóng sạch và luôn DENY. Ảnh người dùng gửi ở frame
 [hai phiên live](evidence/stage3-live-trials.json). Các frame LIVE không phải các
 phép thử độc lập hoặc một tỷ lệ chính xác.
 
-**Thao tác tiếp theo là thử phone_photo:** đưa mặt thật member hoàn toàn ra khỏi
-khung, chỉ đưa ảnh member trên điện thoại vào trước webcam:
+Phiên phone_photo đầu `20261103T133924-4f4a55f5` hoàn thành 1440 frame /
+60.044586 giây, 23.982 FPS. Có 300 detections đều chất lượng UNCERTAIN, 1140
+frame không phát hiện mặt, **không có identity/PAD score**; không có member match,
+LIVE hoặc SPOOF. 578 quan sát track được giữ lại không phải số mặt phát hiện;
+phiên có 21 track ID. Người dùng xác nhận ảnh là mặt mình nhưng nhỏ/chưa rõ.
+Mọi sự kiện LOCKED/DENY, nhưng không có LIVE không chứng minh PAD đã chặn giả mạo.
+Xem [phiên phone_photo đầu](evidence/stage3-phone-photo-initial.json).
+
+**Thao tác tiếp theo là thử lại phone_photo 20 giây:** phóng lớn ảnh chính diện
+rõ đầu/vai, giữ đủ vùng quanh mặt; ánh sáng sạch, tránh phản chiếu, điện thoại yên
+ở giữa khung. Đưa mặt thật member hoàn toàn ra khỏi hình, chỉ ảnh trên điện thoại
+trước webcam. Giữ nguyên model, ngưỡng và template:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 60
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 20
 ```
 
-Kỳ vọng liveness SPOOF/UNCERTAIN và không LIVE. Nếu ảnh tạo được liveness LIVE,
+Kỳ vọng liveness SPOOF/UNCERTAIN và không LIVE, đồng thời cần quan sát có PAD score
+để đánh giá passive PAD. Nếu chỉ bị chặn bởi chất lượng/danh tính thì kết quả vẫn
+chưa đủ. Nếu ảnh tạo được liveness LIVE,
 ghi là tấn công lọt qua dù điều khiển vẫn khóa. Các lệnh người thật bên dưới được
 giữ để tái lập và tiếp tục đánh giá, không phải yêu cầu đăng ký lại.
 

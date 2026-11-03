@@ -4,7 +4,8 @@ Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,
 nhận ra `member_001` và từ chối một outsider có mặt đủ rõ. Bước 3 đã thử người thật:
-phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge; chưa thử ảnh/video giả mạo.**
+phiên đầu chưa đạt LIVE, phiên sau vượt PAD/challenge. Phiên ảnh điện thoại đầu
+chưa đủ đánh giá PAD vì mặt quá nhỏ/chưa rõ; các ca giả mạo khác chưa thử.**
 Kịch bản ba người và outsider thứ hai được
 để lại cho lần thử sau; chưa coi là đã đạt đầy đủ yêu cầu nhiều người của đề bài.
 
@@ -25,6 +26,12 @@ frame LIVE rồi EXPIRED theo TTL 10 giây. Ảnh người dùng gửi ở frame
 `member_001`, `PAD_AND_CHALLENGE_PASSED`, `Liveness LIVE` và vẫn LOCKED. Đây là
 bằng chứng một lần vượt luồng người thật, chưa chứng minh chống ảnh/video;
 xem [hai phiên live](docs/evidence/stage3-live-trials.json).
+
+Phiên phone_photo `20261103T133924-4f4a55f5` có `1440` frame / `60.044586` giây,
+`23.982` FPS: 300 detections đều kém chất lượng, 1140 frame không phát hiện mặt;
+không có identity hoặc PAD score. Người dùng xác nhận ảnh của mình nhưng mặt nhỏ/
+chưa rõ. Không có LIVE **chưa chứng minh PAD đã chặn ảnh giả**; xem
+[phiên ảnh điện thoại đầu](docs/evidence/stage3-phone-photo-initial.json).
 
 Phiên nhận diện `20261103T124557-53e64c0a` đọc `1055` frame trong `60.01475` giây,
 đạt `17.579` FPS và không ghi nhận lỗi. Có `699` quan sát khớp thành viên; đây là
@@ -75,19 +82,21 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 ## Chạy từng bước
 
-**Bước tiếp theo: thử ảnh member trên điện thoại, dùng lại template hiện có.**
-Không đăng ký lại. Đưa mặt thật của `member_001` hoàn toàn ra khỏi khung; chỉ đưa
-ảnh trên màn hình điện thoại vào trước webcam, đủ rõ và không sát rìa hình.
+**Bước tiếp theo: thử lại phone_photo nhanh trong 20 giây với ảnh rõ hơn.**
+Giữ nguyên model, ngưỡng và template, không đăng ký lại. Phóng lớn ảnh chính diện
+rõ đầu/vai, còn vùng quanh mặt; tránh phản chiếu, đủ sáng và giữ điện thoại yên
+giữa khung. Mặt thật `member_001` hoàn toàn ngoài hình, chỉ ảnh trên điện thoại
+trước webcam.
 Chạy từ terminal Ubuntu ở thư mục bất kỳ:
 
 ```bash
-bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 60
+bash "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/scripts/run.sh" liveness --case phone_photo --seconds 20
 ```
 
 Kỳ vọng liveness SPOOF hoặc UNCERTAIN, không LIVE. Nếu ảnh tạo được LIVE, ghi nhận
 là tấn công lọt qua dù quyền vẫn khóa. Nhãn `--case` do người thử cung cấp, không
-ép kết quả model. Các ca phone_photo, ảnh giấy, ảnh màn hình và video phát lại
-chưa có kết quả thực nghiệm.
+ép kết quả model. Cần có PAD score để đánh giá passive PAD; UNKNOWN chỉ do chất
+lượng ảnh chưa đủ. Ảnh giấy, ảnh màn hình và video phát lại vẫn chưa thử.
 
 **Lệnh người thật để tái lập:** chỉ `member_001` đứng trước webcam, đủ sáng và mặt rõ:
 

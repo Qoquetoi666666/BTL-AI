@@ -6,7 +6,8 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 **Giai đoạn 2 được chấp nhận trong phạm vi hai người hiện có: một member và một
 outsider. Checkpoint `e668c21` đã lưu; Giai đoạn 3 đã có hai phiên người thật:
-phiên đầu không LIVE, phiên sau vượt PAD/challenge. Chưa thử giả mạo. Ca ba người và
+phiên đầu không LIVE, phiên sau vượt PAD/challenge. Phiên phone_photo đầu chưa đủ
+đánh giá PAD do mặt nhỏ/chưa rõ; các ca giả mạo khác chưa thử. Ca ba người và
 outsider thứ hai vẫn hoãn, không coi là đã đạt.**
 
 Ngày 03/11/2026 người dùng chỉ có hai người để thử và yêu cầu chuyển bước tiếp.
@@ -27,6 +28,14 @@ thật đều hoàn thành: `20261103T133001-234291bd` không có LIVE; phiên
 vẫn LOCKED. Đây chưa phải kết quả chống giả mạo. Xem
 [hai phiên live](evidence/stage3-live-trials.json) và [báo cáo bước 3](stage3_report.md).
 
+Phiên phone_photo `20261103T133924-4f4a55f5` hoàn thành nhưng chưa đủ đánh giá:
+1440 frame / 60.044586 giây, 23.982 FPS; 300 detections đều chất lượng UNCERTAIN,
+1140 frame không phát hiện mặt, không có identity/PAD score hoặc member match,
+LIVE/SPOOF. 578 bản ghi là quan sát track được giữ lại, **không phải 578 mặt phát
+hiện**; có 21 track ID. Người dùng xác nhận ảnh là mặt mình nhưng nhỏ/chưa rõ.
+Mọi sự kiện vẫn LOCKED/DENY; chưa chứng minh PAD đã phân biệt ảnh thật/giả.
+Xem [phiên ảnh điện thoại đầu](evidence/stage3-phone-photo-initial.json).
+
 Người dùng đã xác nhận thêm bằng quan sát video hai người: người còn lại UNKNOWN,
 nhãn `member_001` chỉ đúng người dùng. Riêng phiên hai người này chưa chứng minh
 embedding từ chối outsider vì track 2 không có score; phiên outsider riêng sau đó
@@ -41,7 +50,7 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
 | 1 — Nhiều mặt/tracking | Chấp nhận phạm vi hai người theo yêu cầu người dùng | Hoãn ca ba người M02–M06; chưa có minh chứng mốc 10 điểm |
 | 2 — Member/UNKNOWN | Chấp nhận phạm vi một member và một outsider; checkpoint e668c21 | Tiếp tục thử phiên độc lập, hiệu chỉnh ngưỡng và bổ sung outsider thứ hai khi có người |
-| 3 — Liveness/PAD | Đã có phiên người thật vượt PAD/challenge sau một phiên không LIVE; vẫn LOCKED | Thử phone_photo tiếp theo, rồi ảnh giấy, ảnh màn hình, video phát lại; hiệu chỉnh và đánh giá theo phiên |
+| 3 — Liveness/PAD | Đã có phiên người thật vượt PAD/challenge; phone_photo đầu chưa có score, vẫn LOCKED | Thử lại phone_photo 20 giây với ảnh lớn/rõ, rồi ảnh giấy, ảnh màn hình, video phát lại; đánh giá theo phiên |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
 | 5 — Cử chỉ/chủ thể | Chưa bắt đầu | Giai đoạn 4 đạt, bộ cử chỉ chính thức hoặc demo ghi nhãn rõ, test nhiều người/tay |
 | 6 — Byte mô phỏng | Chưa bắt đầu | Giai đoạn 5 đạt, mapper và MockTransport; mapping chính thức để kiểm chứng byte |
@@ -84,11 +93,14 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Test hồi quy Giai đoạn 0–3 | 218/218 đạt, gồm model PAD thật và các ca hủy/chặn/cooldown; chưa chứng minh chống giả mạo thực tế | [Log test](evidence/stage3-tests.txt), [báo cáo](stage3_report.md) |
 | Webcam PAD/challenge smoke | Headless 3 giây và preview 5 giây completed, không lỗi; có suy luận PAD/challenge ACTIVE, chưa hoàn tất challenge | [Smoke webcam](evidence/stage3-webcam-smoke.json) |
 | Người thật, hai phiên 60 giây | Phiên đầu: 981 frame / 60.063846 giây, 16.333 FPS, không LIVE. Phiên sau: 966 frame / 60.050867 giây, 16.086 FPS, 157 frame LIVE rồi EXPIRED. Cả hai không lỗi, camera đóng sạch, LOCKED/DENY, 0 lệnh | [Hai phiên live](evidence/stage3-live-trials.json) |
-| Ảnh/video giả mạo thực tế | Chưa thử; phiên người thật vượt challenge chưa chứng minh chống giả mạo | [Hướng dẫn](stage3.md) |
+| Phone_photo lần đầu | 1440 frame, 23.982 FPS; 300 detections UNCERTAIN, 1140 frame không có mặt; 0 identity/PAD score, 0 member match/LIVE/SPOOF. Mặt trong ảnh nhỏ/chưa rõ nên chưa đủ đánh giá PAD; LOCKED/DENY | [Log phân tích ban đầu](evidence/stage3-phone-photo-initial.json) |
+| Các ảnh/video giả mạo còn lại | Chưa thử; phiên người thật vượt challenge và phone_photo chưa có score không chứng minh chống giả mạo | [Hướng dẫn](stage3.md) |
 | Quyền, cử chỉ, SPI, động cơ | Chưa triển khai/kiểm chứng | Không có bằng chứng thực nghiệm |
 
-Bước tiếp theo là thử `phone_photo` 60 giây: mặt thật member ngoài khung, chỉ ảnh
-trên điện thoại trước webcam; kỳ vọng SPOOF/UNCERTAIN và không LIVE. Sau đó thử
+Bước tiếp theo là thử lại `phone_photo` 20 giây: phóng lớn ảnh chính diện rõ đầu/
+vai, đủ sáng, tránh phản chiếu, giữ điện thoại yên ở giữa khung; mặt thật member
+ngoài hình. Giữ nguyên model/ngưỡng/template; cần PAD score để đánh giá, kỳ vọng
+SPOOF/UNCERTAIN và không LIVE. Sau đó thử
 riêng các loại ảnh/video còn lại và lưu kết quả. Giữ nguyên template đã đăng ký; mọi chế độ
 vẫn khóa điều khiển. Không báo các ca ba người, hai outsiders, PAD hoặc thống kê
 nhiều phiên đã đạt khi chưa thử.
