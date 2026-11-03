@@ -43,7 +43,9 @@ Phát hiện mặt không có nghĩa phát hiện chắc chắn mọi người. 
 Tracker dùng độ chồng lấn bbox (**IoU**) giữa các frame, theo hướng bảo thủ; chưa dùng embedding hoặc đặc trưng ngoại hình. `track_id` chỉ là ID của chuỗi quan sát hình học, không phải ID thành viên.
 
 - Khi có một cặp khớp hình học rõ ràng và liên tục, tracker có thể giữ ID.
-- Khi một mặt không khớp ở một frame, việc xuất hiện trở lại dùng ID mới; không tự tái sử dụng quyền hay danh tính từ ID cũ. Việc giữ bản ghi mất dấu trong thời gian ngắn không có nghĩa mặt đó đang được quan sát.
+- Khi mất detection ngắn, có thể phục hồi **ID hiển thị** trong tối đa 300 ms từ lần thấy cuối, IoU ít nhất 0.5 và khớp duy nhất hai chiều. Lần phục hồi có `REACQUIRED/UNCERTAIN`. Quá hạn, vị trí không khớp hoặc mơ hồ thì cấp ID mới.
+- `continuity_epoch` tăng ngay lần đầu mất dấu, không tăng lặp mỗi frame trống. Phục hồi giữ epoch mới. Mọi xác thực về sau phải dùng `(track_id, continuity_epoch)` và kiểm tra lại sau mất dấu; không kế thừa danh tính/quyền vì ID hiển thị giống nhau.
+- Track đã tham gia ghép mơ hồ không được phục hồi sau mất dấu. Track mất giữ tối đa 500 ms để hiển thị; bbox cũ không chứng minh người vẫn đang được quan sát.
 - Khi có nhiều cách khớp cạnh tranh/mơ hồ, tạo ID mới và đánh dấu `UNCERTAIN` thay vì khẳng định đã giữ đúng người.
 - Quyền luôn khóa, kể cả mặt nét, bbox ổn định hoặc ID được giữ qua nhiều frame.
 
@@ -58,7 +60,7 @@ Các ca dưới đây là kế hoạch nghiệm thu, chưa phải kết quả đ
 | M01 | Một người, mặt rõ, đứng trong khung rồi di chuyển chậm | Có bbox và ID tạm; chất lượng phản ánh ảnh; luôn `UNKNOWN/LOCKED` |
 | M02 | Ba người cùng nhìn camera, mặt đủ rõ và tách nhau | Phát hiện nhiều mặt độc lập; mỗi mặt có ID, không chỉ xử lý một người |
 | M03 | Một người ở hậu cảnh, hai người gần camera; thử đổi người ở hậu cảnh | Cố gắng phát hiện cả mặt nhỏ quan sát được; không chỉ chọn mặt lớn nhất; ảnh không đủ thì báo chất lượng hoặc ghi rõ bỏ sót |
-| M04 | Từng người ra/vào khung, sau đó đổi thứ tự đứng | Không gán danh tính; ghi ID trước/sau; mất detection rồi trở lại nhận ID mới; mọi track vẫn khóa |
+| M04 | Từng người ra/vào khung, sau đó đổi thứ tự đứng | Không gán danh tính; gap ngắn chỉ phục hồi ID khi khớp rõ và tăng epoch; quá hạn/mơ hồ nhận ID mới; mọi track vẫn khóa |
 | M05 | Thử mặt ở rìa hình, rung/mờ, che một phần và che hoàn toàn | Detection chất lượng kém có cờ phù hợp; khi không phát hiện thì không suy đoán mặt/danh tính; quyền luôn khóa |
 | M06 | Hai người đi chéo nhau, che nhau và hoán đổi vị trí; người thứ ba đứng yên | Cặp khớp mơ hồ được xử lý bảo thủ bằng ID mới/`UNCERTAIN`; ghi mọi mất dấu hoặc đổi ID còn xảy ra, gồm giới hạn hoán đổi giữa hai frame |
 

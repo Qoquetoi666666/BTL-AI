@@ -10,7 +10,7 @@ và checkpoint `5d998bf`. Chưa chuyển sang đăng ký thành viên/bước 2.
 - Model công khai MIT được ghim revision, kích thước 232589 bytes và SHA256;
   [manifest](../models/public_models/manifest.json), [license](../models/public_models/LICENSE.YuNet).
 - Cờ `UNCERTAIN`: mặt nhỏ, mờ, confidence thấp hoặc nằm ở mép ảnh.
-- `FaceTracker`: ghép IoU một-một, xử lý mơ hồ bảo thủ, mất dấu không tái dùng ID khi trở lại.
+- `FaceTracker`: ghép IoU một-một, xử lý mơ hồ bảo thủ; phục hồi ID hiển thị ngắn hạn với epoch mới, không kế thừa xác thực.
 - Overlay số mặt/bbox/ID, mirror đúng hình học và giữ ảnh gốc; mọi mặt luôn khóa.
 - CLI `faces`, tùy chọn `--headless`, log `face_frame` từng frame và summary vision.
 - Baseline `preview`/`benchmark` Giai đoạn 0 vẫn dùng cấu hình cũ.
@@ -20,7 +20,7 @@ và checkpoint `5d998bf`. Chưa chuyển sang đăng ký thành viên/bước 2.
 | Phép thử | Kết quả thực | Bằng chứng |
 |---|---|---|
 | Toàn bộ regression + unit/integration | 98 test, OK; camera và GUI giả, có các test chạy model CPU thật trên fixture | [stage1-tests.txt](evidence/stage1-tests.txt) |
-| Model thật với ảnh ghép từ ảnh đề bài | 2 detection, ID 1/2; frame lặp giữ 1/2; blank trả 0; trở lại dùng ID 3/4 | [stage1-model-smoke.json](evidence/stage1-model-smoke.json) |
+| Model thật với ảnh ghép từ ảnh đề bài, bản đầu | 2 detection, ID 1/2; frame lặp giữ 1/2; blank trả 0; bản đầu cấp lại ID 3/4 | [stage1-model-smoke.json](evidence/stage1-model-smoke.json); hành vi gap ngắn đã được sửa bên dưới |
 | Kiểm SHA256 tải model | Khớp `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` | Manifest và kiểm tra khi khởi tạo detector |
 | Nguồn tải lỗi/model hỏng/license sai | Từ chối ghi model sai; giữ file đã có, dọn `.part` nếu replace lỗi | Unit tests downloader dùng mạng giả |
 | Lỗi inference hoặc khởi tạo model | DENY, không phát lệnh; lỗi init model xảy ra trước mở camera | Integration tests session |
@@ -47,17 +47,40 @@ gồm cả bản ghi mất dấu, không phải 4 mặt được phát hiện ho
 Không suy ra số người thực, recall hay độ chính xác ID từ các số này.
 [Phân tích có cấu trúc](evidence/stage1-webcam-60s-analysis.json).
 
-Người dùng chưa xác nhận số người thực tế cùng khung và mức ổn định của bbox/ID.
-Hiện đủ bằng chứng một phiên xử lý AI dài 60 giây, **chưa đủ nghiệm thu ba người**.
-Không thay ngưỡng chỉ để giảm số cảnh báo trước khi đối chiếu điều kiện thực tế.
+Người dùng xác nhận có **2 người** và **1 người bị đổi ID liên tục**. Chưa có nhãn
+ai đang hiện diện ở từng frame, nên không tính recall. **Chưa nghiệm thu bước 1**
+vì lỗi ổn định ID đã được báo và chưa có phép thử ba người.
+
+## Sửa ID đổi liên tục sau mất detection ngắn
+
+Đối chiếu log cho thấy các ID mới tại frame 102, 310, 324, 328, 590 và 1284 theo
+sau gap 1–5 frame, khoảng 79–260 ms từ lần thấy cuối. Bbox trở lại gần bbox cũ.
+Nguyên nhân: bản đầu cấm ghép lại track ngay sau một frame thiếu detection.
+
+Đã thêm phục hồi ID hiển thị trong 300 ms, IoU >=0.5, phải khớp rõ ràng hai chiều.
+Xét chung tracks đang thấy và tracks mất ngắn để không che tranh chấp. Khi mơ hồ,
+những ID liên quan không được phục hồi lại sau khi tách người.
+
+Mất dấu vẫn tăng `continuity_epoch` ngay lần đầu; phục hồi có `REACQUIRED/UNCERTAIN`,
+không phục hồi quyền. Xác thực tương lai phải kiểm `(track_id, continuity_epoch)`.
+Không thêm model, không đổi ngưỡng detector hoặc ngưỡng kiểm tra mờ.
+
+| Kiểm chứng bản sửa | Kết quả | Bằng chứng |
+|---|---|---|
+| Regression + các ca recovery | 118/118 test đạt, gồm gap, biên thời gian/IoU, cạnh tranh active/ghost, giao nhau và log DENY với epoch mới | [Test bản sửa](evidence/stage1-recovery-tests.txt) |
+| Replay cùng 1406 frame, 2712 detections | Bản cũ tạo 8 ID, bản sửa dùng 2 ID; phục hồi 6 lần | [Replay](evidence/stage1-tracking-replay.json) |
+
+Replay dùng lại detections cũ, không chạy lại detector hoặc quay video mới. Kết
+quả giảm phân mảnh ID trên log này, chưa chứng minh gán đúng danh tính trong mọi
+tình huống. Còn chờ thử trực tiếp hai người sau sửa, rồi các ca ba người.
 
 ## Giới hạn còn phải kiểm tra
 
 1. IoU chưa dùng appearance: chuyển động nhanh, giao nhau, che khuất có thể đổi ID.
    Hai người đổi chỗ hoàn toàn giữa hai frame có thể không phân biệt từ bbox.
    Không được dùng ID hình học như bằng chứng danh tính khi bổ sung xác thực.
-2. Mất detection dù một frame sẽ đổi ID khi trở lại. Đây là hành vi bảo thủ;
-   track mất giữ tối đa 500 ms để hiển thị `OCCLUDED`, không phải người vẫn quan sát được.
+2. Chỉ gap tối đa 300 ms có ghép hình học rõ ràng mới phục hồi ID; gap dài, di
+   chuyển xa hoặc mơ hồ vẫn đổi ID. `OCCLUDED` là bản ghi cũ, không phải mặt đang quan sát.
 3. Mặt rất nhỏ/che hoàn toàn có thể không có detection. Cờ chất lượng không phải PAD
    và không chứng minh `LIVE`; chưa có bộ phát hiện che khuất chuyên biệt.
 4. Ngưỡng trong `config/faces.yaml` là điểm khởi đầu, chưa hiệu chỉnh bằng dữ liệu nhóm.

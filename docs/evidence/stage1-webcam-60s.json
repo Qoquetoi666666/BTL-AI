@@ -118,6 +118,8 @@
   "session_id": "20261103T024217-bce3f50b",
   "config_path": "config/faces.yaml",
   "event_log_path": "logs/private/20261103T024217-bce3f50b.jsonl",
-  "ground_truth_people_count": "AWAITING_USER_CONFIRMATION",
-  "acceptance_status": "LONG_RUN_COMPLETED; THREE_PERSON_ACCEPTANCE_PENDING"
+  "ground_truth_people_count": 2,
+  "acceptance_status": "TRACK_ID_INSTABILITY_REPORTED; REPLAY_FIX_COMPLETE; LIVE_RETEST_PENDING",
+  "ground_truth_source": "User confirmed two people simultaneously; per-frame visibility not annotated.",
+  "user_reported_issue": "One person had repeated track ID changes."
 }

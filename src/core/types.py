@@ -42,6 +42,9 @@ class FaceTrack:
     last_seen_ms: int
     tracking_status: str = "ACTIVE"
     hits: int = 1
+    # Display IDs may bridge brief detection gaps. Authentication must bind to
+    # this epoch as well as track_id; a missing observation invalidates continuity.
+    continuity_epoch: int = 0
 
 
 @dataclass(frozen=True)

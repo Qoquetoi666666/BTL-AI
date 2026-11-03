@@ -42,6 +42,9 @@ Baseline webcam chỉ phản ánh đọc khung hình/hiển thị ở cấu hìn
 bộ người/cơ thể). Các mô-đun danh tính/PAD/cử chỉ/truyền lệnh là thiết kế tương lai.
 Luồng bước 1: `Frame → FaceDetector → FaceTracker → FaceAnalysis → Overlay + audit`.
 Không có đường cấp quyền từ chất lượng ảnh hoặc track ID.
+ID hiển thị có thể được phục hồi sau gap ngắn nhưng `continuity_epoch` tăng khi mất
+dấu. Lớp xác thực về sau phải kiểm tra cặp `(track_id, continuity_epoch)` và trạng
+thái quan sát hiện tại; không kế thừa quyền từ ID hiển thị sau khi theo dõi bị gián đoạn.
 
 ## Luồng nghiệp vụ tương lai
 

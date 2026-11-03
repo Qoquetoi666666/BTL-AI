@@ -14,7 +14,7 @@ Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progr
 ## Cài đặt
 
 Đã kiểm thử bằng Python **3.12.15**, OpenCV 4.13.0.92, NumPy 2.4.2,
-PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **98/98 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
+PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **118/118 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
 chưa dùng Python đó để xác nhận toàn bộ chương trình. Phụ thuộc được khóa trong
 `requirements-laptop.txt`; kiểm thử dùng `unittest` có sẵn trong Python.
 
@@ -116,6 +116,13 @@ Chế độ `faces` dùng riêng [config/faces.yaml](config/faces.yaml): ngưỡ
 đầu chưa hiệu chỉnh bằng dữ liệu thực tế của nhóm. Mỗi frame có audit `face_frame`
 với hình học/ID, không lưu ảnh hoặc embedding. Báo cáo `vision` có số detection
 lớn nhất, số frame xử lý và p50/p95 xử lý; đây không phải chỉ số độ chính xác.
+
+Tracker có cửa sổ phục hồi ID hiển thị **300 ms**, yêu cầu IoU ít nhất **0.5** và
+khớp rõ ràng. Mỗi lần mất detection vẫn tăng `continuity_epoch`; phục hồi ID không
+giữ quyền xác thực. Nếu bổ sung xác thực, phải gắn trạng thái vào cặp
+`(track_id, continuity_epoch)`, không chỉ track ID. Tranh chấp/giao nhau vẫn bị từ
+chối phục hồi. Phát lại log cũ bằng
+`.venv/bin/python -m tools.replay_tracks logs/private/SESSION.jsonl --config config/faces.yaml`.
 
 `camera.reported` là thông số driver; `actual_frame_sizes` lấy từ ảnh đã đọc;
 `measured_fps = frames_read / measured_seconds` dùng đồng hồ monotonic và loại

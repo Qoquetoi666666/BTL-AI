@@ -57,6 +57,23 @@ class FacesSessionTests(unittest.TestCase):
         self.assertTrue(self.source.closed)
         self.assertEqual(report["auth_status"], "LOCKED")
 
+    def test_recovered_display_id_has_new_epoch_but_no_authorization(self):
+        class RecoveredPipeline:
+            def process(self, frame):
+                detection = FaceDetection((1, 1, 12, 15), .95)
+                track = FaceTrack(7, detection.bbox, .95, "UNCERTAIN", ("TRACK_RECOVERED",),
+                                  frame.timestamp_ms, tracking_status="REACQUIRED", continuity_epoch=1)
+                return FaceAnalysis((detection,), (track,))
+
+        report = self.run_faces(RecoveredPipeline())
+        events = [json.loads(line) for line in self.path.read_text().splitlines()]
+        frame_events = [event for event in events if event["event"] == "face_frame"]
+        self.assertTrue(frame_events)
+        self.assertTrue(all(event["tracks"][0]["continuity_epoch"] == 1 for event in frame_events))
+        self.assertTrue(all(event["decision"] == "DENY" and event["auth_status"] == "LOCKED"
+                            for event in frame_events))
+        self.assertEqual(report["commands_emitted"], 0)
+
     def test_model_initialization_error_occurs_before_camera_acquisition(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "init-failure.jsonl"

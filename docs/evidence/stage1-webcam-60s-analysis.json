@@ -1,6 +1,6 @@
 {
   "session_id": "20261103T024217-bce3f50b",
-  "ground_truth_people_count": "AWAITING_USER_CONFIRMATION",
+  "ground_truth_people_count": 2,
   "frames_logged": 1406,
   "detected_faces_per_frame": {
     "1": 100,
@@ -21,5 +21,7 @@
   "frames_with_occluded_tracks": 59,
   "max_retained_tracks": 4,
   "track_ids_created": 8,
-  "interpretation": "Track count includes missing tracks; track IDs are temporary and do not count unique people. No detection recall or tracking accuracy is known without ground truth."
+  "interpretation": "Track count includes missing tracks; track IDs are temporary and do not count unique people. No detection recall or tracking accuracy is known without ground truth.",
+  "ground_truth_source": "User confirmed two people simultaneously; per-frame visibility not annotated.",
+  "user_reported_issue": "One person had repeated track ID changes."
 }

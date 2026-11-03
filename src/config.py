@@ -40,6 +40,8 @@ class TrackerConfig:
     min_iou: float
     ambiguity_margin: float
     max_missing_ms: int
+    reacquire_max_ms: int = 0
+    reacquire_min_iou: float = .5
 
 
 @dataclass(frozen=True)
@@ -138,12 +140,22 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
             _positive(face["min_blur_variance"], "face_detector.min_blur_variance"),
             quality_score,
         )
-        tracker = _mapping(root["tracker"], "tracker", {"min_iou", "ambiguity_margin", "max_missing_ms"})
+        tracker = root["tracker"]
+        required = {"min_iou", "ambiguity_margin", "max_missing_ms"}
+        optional = {"reacquire_max_ms", "reacquire_min_iou"}
+        if not isinstance(tracker, dict) or not required <= set(tracker) or set(tracker) - required - optional:
+            raise ConfigError("tracker cần min_iou, ambiguity_margin, max_missing_ms; tùy chọn reacquire_max_ms/reacquire_min_iou")
         tracker_config = TrackerConfig(
             _ratio(tracker["min_iou"], "tracker.min_iou"),
             _ratio(tracker["ambiguity_margin"], "tracker.ambiguity_margin", allow_zero=True),
             _integer(tracker["max_missing_ms"], "tracker.max_missing_ms", 0),
+            _integer(tracker.get("reacquire_max_ms", 0), "tracker.reacquire_max_ms", 0),
+            _ratio(tracker.get("reacquire_min_iou", .5), "tracker.reacquire_min_iou"),
         )
+        if tracker_config.reacquire_max_ms > tracker_config.max_missing_ms:
+            raise ConfigError("tracker.reacquire_max_ms phải <= max_missing_ms")
+        if tracker_config.reacquire_max_ms and tracker_config.reacquire_min_iou < tracker_config.min_iou:
+            raise ConfigError("reacquire_min_iou phải >= min_iou khi bật phục hồi")
     return AppConfig(
         camera=CameraConfig(
             _integer(camera["device"], "camera.device", 0), backend,

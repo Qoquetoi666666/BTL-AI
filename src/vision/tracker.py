@@ -1,9 +1,9 @@
 """Conservative geometric tracking for the laptop multi-face preview.
 
-Only detections observed in two consecutive updates may share an ID. A missing
-track is retained briefly for the overlay, never reacquired. Overlapping boxes
-and competing IoU assignments create fresh, uncertain tracks instead of choosing
-an owner by detection order or face size.
+Consecutive detections share an ID only with unambiguous geometry. An optional
+short recovery window bridges intermittent missing detections for display only.
+Missing a face increments its continuity epoch immediately; recovery cannot
+inherit identity or authorization. Crossings never recover older ambiguous IDs.
 
 IoU carries no appearance or biometric evidence. Abrupt motion can create new
 IDs, and a complete exchange of people between frames can be unobservable from
@@ -69,13 +69,20 @@ def _reason(reasons: tuple[str, ...], extra: str) -> tuple[str, ...]:
     return reasons if extra in reasons else (*reasons, extra)
 
 
-class FaceTracker:
-    """Associate unambiguous consecutive observations by mutual best IoU.
+def _at_least_iou(value: float, threshold: float) -> bool:
+    # Scaled area arithmetic can represent exact 0.5 as 0.49999999999999994.
+    return value >= threshold or math.isclose(value, threshold, rel_tol=0.0, abs_tol=1e-12)
 
-    ``max_missing_ms`` controls how long missing boxes remain visible. Those
-    boxes are not candidates for any future match, including at equal timestamps.
-    A zero value disables missing-box retention. Equal millisecond timestamps
-    are allowed; backwards timestamps and invalid observations leave state intact.
+
+class FaceTracker:
+    """Associate observations by mutual best IoU, including bounded recovery.
+
+    ``max_missing_ms`` controls retention. ``reacquire_max_ms=0`` disables recovery;
+    otherwise missing tracks may match once within that age using stricter IoU.
+    ``continuity_epoch`` increases on the first missing update, even if display ID
+    is later recovered. Future authentication must use (track_id, continuity_epoch),
+    and invalidate missing/ambiguous tracks. Geometry is not identity evidence.
+    Equal timestamps are allowed; invalid inputs leave state intact.
     """
 
     def __init__(self, config: TrackerConfig):
@@ -92,8 +99,19 @@ class FaceTracker:
                 or config.max_missing_ms < 0):
             raise ValueError("max_missing_ms must be a nonnegative integer")
         self.max_missing_ms = int(config.max_missing_ms)
+        if (isinstance(config.reacquire_max_ms, bool)
+                or not isinstance(config.reacquire_max_ms, Integral)
+                or not 0 <= config.reacquire_max_ms <= self.max_missing_ms):
+            raise ValueError("reacquire_max_ms must be an integer in [0, max_missing_ms]")
+        self.reacquire_max_ms = int(config.reacquire_max_ms)
+        self.reacquire_min_iou = _finite_number(config.reacquire_min_iou, "reacquire_min_iou")
+        if not 0 < self.reacquire_min_iou <= 1:
+            raise ValueError("reacquire_min_iou must be in (0, 1]")
+        if self.reacquire_max_ms and self.reacquire_min_iou < self.min_iou:
+            raise ValueError("reacquire_min_iou must be >= min_iou when recovery is enabled")
         self._tracks: dict[int, FaceTrack] = {}
         self._previously_visible: set[int] = set()
+        self._blocked_recovery: set[int] = set()
         self._next_track_id = 1
         self._last_timestamp_ms: int | None = None
 
@@ -108,8 +126,20 @@ class FaceTracker:
             raise ValueError("detections must be a list")
         observations = [_observation(detection) for detection in detections]
 
-        # Missing tracks are display-only, even when their IoU would be perfect.
-        previous = [self._tracks[track_id] for track_id in sorted(self._previously_visible)]
+        previous = []
+        for track_id, track in sorted(self._tracks.items()):
+            age = timestamp_ms - track.last_seen_ms
+            if self.max_missing_ms > 0 and age > self.max_missing_ms:
+                continue
+            if track_id in self._previously_visible or (
+                self.reacquire_max_ms > 0 and age <= self.reacquire_max_ms
+                and track_id not in self._blocked_recovery
+            ):
+                previous.append(track)
+
+        def required_iou(track_id: int) -> float:
+            return self.min_iou if track_id in self._previously_visible else self.reacquire_min_iou
+
         scores = {
             (index, track.track_id): _iou(detection.bbox, track.bbox)
             for index, detection in enumerate(observations) for track in previous
@@ -117,7 +147,7 @@ class FaceTracker:
         detection_candidates = {
             index: sorted(
                 ((scores[index, track.track_id], track.track_id) for track in previous
-                 if scores[index, track.track_id] >= self.min_iou),
+                 if _at_least_iou(scores[index, track.track_id], required_iou(track.track_id))),
                 key=lambda item: (-item[0], item[1]),
             )
             for index in range(len(observations))
@@ -125,7 +155,7 @@ class FaceTracker:
         track_candidates = {
             track.track_id: sorted(
                 ((scores[index, track.track_id], index) for index in range(len(observations))
-                 if scores[index, track.track_id] >= self.min_iou),
+                 if _at_least_iou(scores[index, track.track_id], required_iou(track.track_id))),
                 key=lambda item: (-item[0], item[1]),
             )
             for track in previous
@@ -136,7 +166,7 @@ class FaceTracker:
         overlapping = set()
         for left in range(len(observations)):
             for right in range(left + 1, len(observations)):
-                if _iou(observations[left].bbox, observations[right].bbox) >= self.min_iou:
+                if _at_least_iou(_iou(observations[left].bbox, observations[right].bbox), self.min_iou):
                     overlapping.update((left, right))
 
         def clear_best(candidates: list[tuple[float, int]]) -> bool:
@@ -157,24 +187,45 @@ class FaceTracker:
         # Allocate new IDs in geometric order, so detector ordering does not pick
         # which of several faces receives the lowest fresh ID.
         visible = {}
+        blocked_recovery = set(self._blocked_recovery)
+        ambiguous_indices = {
+            index for index in range(len(observations))
+            if index in overlapping or (detection_candidates[index] and index not in matches)
+        }
+        if ambiguous_indices:
+            # Crossing faces may have moved too far to pass the IoU gate. Do not
+            # resurrect any unmatched historical ID after an ambiguous frame.
+            # Independent, clearly matched tracks continue normally.
+            blocked_recovery.update(track.track_id for track in previous
+                                    if track.track_id not in matches.values())
         for index in sorted(range(len(observations)), key=lambda i: (*observations[i].bbox, i)):
             detection = observations[index]
-            ambiguous = index in overlapping or bool(detection_candidates[index]) and index not in matches
+            ambiguous = index in ambiguous_indices
             old_id = matches.get(index)
+            recovered = old_id is not None and old_id not in self._previously_visible
             if old_id is None:
                 track_id = self._next_track_id
                 self._next_track_id += 1
                 hits = 1
+                epoch = 0
             else:
                 track_id = old_id
                 hits = self._tracks[old_id].hits + 1
+                epoch = self._tracks[old_id].continuity_epoch
+            if ambiguous:
+                blocked_recovery.add(track_id)
+            reasons = detection.quality_reasons
+            if ambiguous:
+                reasons = _reason(reasons, "AMBIGUOUS_ASSOCIATION")
+            elif recovered:
+                reasons = _reason(reasons, "TRACK_RECOVERED")
             visible[track_id] = FaceTrack(
                 track_id=track_id, bbox=detection.bbox, confidence=detection.confidence,
-                quality_status="UNCERTAIN" if ambiguous else detection.quality_status,
-                quality_reasons=_reason(detection.quality_reasons, "AMBIGUOUS_ASSOCIATION")
-                if ambiguous else detection.quality_reasons,
+                quality_status="UNCERTAIN" if ambiguous or recovered else detection.quality_status,
+                quality_reasons=reasons,
                 last_seen_ms=timestamp_ms,
-                tracking_status="AMBIGUOUS" if ambiguous else "ACTIVE", hits=hits,
+                tracking_status="AMBIGUOUS" if ambiguous else ("REACQUIRED" if recovered else "ACTIVE"),
+                hits=hits, continuity_epoch=epoch,
             )
 
         tracks = dict(visible)
@@ -184,8 +235,10 @@ class FaceTracker:
                 tracks[track_id] = replace(
                     track, tracking_status="OCCLUDED", quality_status="UNCERTAIN",
                     quality_reasons=_reason(track.quality_reasons, "TRACK_MISSING"),
+                    continuity_epoch=track.continuity_epoch + (track_id in self._previously_visible),
                 )
         self._tracks = tracks
         self._previously_visible = set(visible)
+        self._blocked_recovery = blocked_recovery & set(tracks)
         self._last_timestamp_ms = timestamp_ms
         return [tracks[track_id] for track_id in sorted(tracks)]

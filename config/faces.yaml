@@ -27,3 +27,7 @@ tracker:
   min_iou: 0.25
   ambiguity_margin: 0.15
   max_missing_ms: 500
+  # Chỉ phục hồi ID hiển thị khi mất detection ngắn và ghép hình học rõ ràng.
+  # continuity_epoch vẫn tăng khi mất dấu; không kế thừa xác thực theo ID.
+  reacquire_max_ms: 300
+  reacquire_min_iou: 0.5

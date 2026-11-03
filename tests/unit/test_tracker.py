@@ -176,5 +176,108 @@ class TrackerTests(unittest.TestCase):
                 FaceTracker(replace(self.config, **change))
 
 
+class RecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.config = TrackerConfig(.25, .15, 500, reacquire_max_ms=300, reacquire_min_iou=.5)
+        self.tracker = FaceTracker(self.config)
+
+    def test_brief_dropout_preserves_display_id_but_resets_continuity(self):
+        first = self.tracker.update([face(10)], 0)[0]
+        for timestamp in (40, 80, 120, 160, 200):
+            missing = self.tracker.update([], timestamp)[0]
+            self.assertEqual(missing.continuity_epoch, 1)
+            self.assertEqual(missing.tracking_status, "OCCLUDED")
+        recovered = visible(self.tracker.update([face(11)], 240))[0]
+        self.assertEqual(recovered.track_id, first.track_id)
+        self.assertEqual(recovered.continuity_epoch, 1)
+        self.assertEqual(recovered.tracking_status, "REACQUIRED")
+        self.assertEqual(recovered.quality_status, "UNCERTAIN")
+        self.assertEqual(recovered.quality_reasons, ("TRACK_RECOVERED",))
+        continuous = self.tracker.update([face(12)], 260)[0]
+        self.assertEqual(continuous.track_id, first.track_id)
+        self.assertEqual(continuous.continuity_epoch, 1)
+        self.assertEqual(continuous.tracking_status, "ACTIVE")
+        self.assertEqual(continuous.quality_reasons, ())
+        self.assertEqual(self.tracker.update([], 280)[0].continuity_epoch, 2)
+        self.assertEqual(visible(self.tracker.update([face(12)], 300))[0].continuity_epoch, 2)
+
+    def test_recovery_age_and_iou_boundaries(self):
+        for timestamp, position, recover in ((300, 20, True), (301, 20, False), (300, 20.01, False)):
+            with self.subTest(timestamp=timestamp, position=position):
+                tracker = FaceTracker(self.config)
+                original = tracker.update([face(10)], 0)[0]
+                tracker.update([], 10)
+                returned = visible(tracker.update([face(position)], timestamp))[0]
+                self.assertEqual(returned.track_id == original.track_id, recover)
+
+    def test_two_missing_tracks_competing_for_one_detection_cannot_recover(self):
+        original = self.tracker.update([face(0, width=40), face(40, width=40)], 0)
+        original_ids = {t.track_id for t in original}
+        self.tracker.update([], 20)
+        recovered = visible(self.tracker.update([face(0, width=80)], 40))
+        self.assertEqual(len(recovered), 1)
+        self.assertNotIn(recovered[0].track_id, original_ids)
+        self.assertEqual(recovered[0].tracking_status, "AMBIGUOUS")
+
+    def test_active_and_missing_track_compete_together(self):
+        original = self.tracker.update([face(0, width=60), face(60, width=60)], 0)
+        old_ids = {t.track_id for t in original}
+        self.tracker.update([face(60, width=60)], 20)
+        result = visible(self.tracker.update([face(0, width=120)], 40))
+        self.assertNotIn(result[0].track_id, old_ids)
+        self.assertEqual(result[0].tracking_status, "AMBIGUOUS")
+
+    def test_one_missing_track_cannot_be_reused_for_two_detections(self):
+        original_id = self.tracker.update([face(0, width=100)], 0)[0].track_id
+        self.tracker.update([], 10)
+        result = visible(self.tracker.update([face(0, width=50), face(50, width=50)], 20))
+        self.assertEqual(len(result), 2)
+        self.assertNotIn(original_id, {t.track_id for t in result})
+        self.assertTrue(all(t.tracking_status == "AMBIGUOUS" for t in result))
+        # The old contested ID cannot return even if its original box returns.
+        result = visible(self.tracker.update([face(0, width=100)], 30))
+        self.assertNotIn(original_id, {t.track_id for t in result})
+
+    def test_crossing_does_not_resurrect_original_ids_after_separation(self):
+        original = self.tracker.update([face(10, width=40), face(65, width=40)], 0)
+        old_ids = {t.track_id for t in original}
+        self.tracker.update([face(35, width=40), face(40, width=40)], 20)
+        separated = visible(self.tracker.update([face(10, width=40), face(65, width=40)], 40))
+        self.assertTrue(old_ids.isdisjoint(t.track_id for t in separated))
+
+    def test_ids_born_ambiguous_are_not_recovered_after_a_gap(self):
+        initial = self.tracker.update([face(0, width=40), face(15, width=40)], 0)
+        ambiguous_ids = {t.track_id for t in initial}
+        self.assertTrue(all(t.tracking_status == "AMBIGUOUS" for t in initial))
+        self.tracker.update([], 20)
+        returned = visible(self.tracker.update([face(0, width=40)], 40))
+        self.assertTrue(ambiguous_ids.isdisjoint(t.track_id for t in returned))
+
+    def test_recovery_does_not_restore_stale_quality_or_identity(self):
+        self.tracker.update([face(10, quality_status="UNCERTAIN", quality_reasons=("BLUR",))], 0)
+        self.tracker.update([], 20)
+        with self.assertRaises(ValueError):
+            self.tracker.update([face(11)], 19)
+        recovered = visible(self.tracker.update([face(11)], 40))[0]
+        self.assertEqual(recovered.continuity_epoch, 1)
+        self.assertEqual(recovered.quality_reasons, ("TRACK_RECOVERED",))
+        self.assertFalse(hasattr(recovered, "identity"))
+        self.assertFalse(hasattr(recovered, "auth_status"))
+
+    def test_stalled_update_and_expired_missing_track_receive_new_ids(self):
+        original_id = self.tracker.update([face(10)], 0)[0].track_id
+        late = visible(self.tracker.update([face(10)], 501))[0]
+        self.assertNotEqual(late.track_id, original_id)
+        self.tracker.update([], 520)
+        self.assertNotEqual(visible(self.tracker.update([face(10)], 1020))[0].track_id, late.track_id)
+
+    def test_invalid_recovery_parameters(self):
+        for changes in ({"reacquire_max_ms": -1}, {"reacquire_max_ms": 501},
+                        {"reacquire_max_ms": True}, {"reacquire_min_iou": .1},
+                        {"reacquire_min_iou": float("nan")}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                FaceTracker(replace(self.config, **changes))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@ Cập nhật ngày **03/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
-**Giai đoạn 0 đã nghiệm thu. Giai đoạn 1 có 98 test đạt và phiên webcam 60 giây thành công; log phát hiện tối đa 2 mặt, còn chờ xác nhận/thử ba người.**
+**Giai đoạn 0 đã nghiệm thu. Giai đoạn 1: người dùng xác nhận hai người, báo một người đổi ID nhiều. Đã sửa và đạt 118 test, replay giảm 8 ID xuống 2; chờ chạy lại trực tiếp và thử ba người.**
 
 Đã đọc AGENTS.md, đối chiếu `image.png` và lập [bản chép đề bài](de_bai_goc/de_bai.md), [kiến trúc](architecture.md), [kế hoạch kiểm thử](test_plan.md). Đã tạo khung mã, môi trường `.venv`, cấu hình, script chạy, bộ test và log lỗi mở camera. Xem [báo cáo thực tế](test_report.md).
 
@@ -13,7 +13,7 @@ Ban đầu các lần chạy của trợ lý không mở được camera. Ngư�
 | Giai đoạn | Trạng thái | Điều kiện còn thiếu để đóng giai đoạn |
 |---|---|---|
 | 0 — Môi trường/webcam | Đã nghiệm thu | Không còn chặn bước 1; tiếp tục theo dõi lỗi GUI theo môi trường |
-| 1 — Nhiều mặt/tracking | Đã chạy 60 giây, 23.429 FPS, tối đa 2 detections | Đối chiếu số người thực và các ca ba người M02–M06, ghi log/video và lỗi |
+| 1 — Nhiều mặt/tracking | Đã sửa lỗi phân mảnh ID; replay dùng 2 ID thay vì 8 | Kiểm tra lại hai người sau sửa, sau đó các ca ba người M02–M06 |
 | 2 — Member/UNKNOWN | Chưa bắt đầu | Giai đoạn 1 đạt, dữ liệu/template `member_001`, test hai outsiders ở phiên độc lập |
 | 3 — Liveness/PAD | Chưa bắt đầu | Giai đoạn 2 đạt, challenge và dữ liệu người thật/giả mạo thực tế |
 | 4 — Quyền theo track | Chưa bắt đầu | Giai đoạn 3 đạt, kiểm thử phiên, mất track, đổi người và timeout |
@@ -41,9 +41,10 @@ Baseline và lệnh tái lập nằm trong [test_report.md](test_report.md); k�
 | Kiểm tra môi trường | Đã xác nhận Python/dependencies và thông tin thiết bị | [Báo cáo](test_report.md) |
 | Test tự động Giai đoạn 0 | 49/49 đạt; camera/GUI giả, không bật webcam | [Log test](evidence/stage0-tests.txt) |
 | Test hồi quy Giai đoạn 0 + 1 | 98/98 đạt, gồm model CPU thật trên fixture ghép; không phải nghiệm thu nhiều người thật | [Log bước 1](evidence/stage1-tests.txt) |
+| Test sau sửa tracking | 118/118 đạt; replay log cũ dùng 2 ID thay vì 8, 6 recovery | [Test](evidence/stage1-recovery-tests.txt), [replay](evidence/stage1-tracking-replay.json) |
 | Webcam bước 1 headless | Đạt smoke 3 giây, 88 frame, 29.286 FPS; tối đa 1 mặt, ID 1 | [Log webcam](evidence/stage1-webcam-headless.json) |
 | Webcam bước 1 preview | Đạt smoke 5 giây, 106 frame, 21.134 FPS; tối đa 1 mặt, ID 1 | [Log preview](evidence/stage1-webcam-preview.json) |
-| Webcam bước 1 preview 60 giây | Completed, 1406 frame, 23.429 FPS; 1306 frame có 2 mặt, 100 frame có 1; số người thực chưa xác nhận | [Log 60 giây](evidence/stage1-webcam-60s.json), [phân tích](evidence/stage1-webcam-60s-analysis.json) |
+| Webcam bước 1 preview 60 giây | Completed, 1406 frame, 23.429 FPS; người dùng xác nhận 2 người và ID của 1 người đổi nhiều | [Log 60 giây](evidence/stage1-webcam-60s.json), [phân tích](evidence/stage1-webcam-60s-analysis.json) |
 | Kiểm thử lỗi không mở được camera | Đã chạy: dừng có kiểm soát, LOCKED/DENY, FPS null | [Log các lần thử](evidence/stage0-camera-attempts.json) |
 | Webcam thật và baseline | Đạt W03 từ terminal Ubuntu; 30.062 FPS, 640×480 | [Báo cáo baseline](evidence/stage0-webcam-baseline.json) |
 | Preview và thoát/mở lại | Đạt: hiển thị hình, đóng/mở lại và phiên đủ 60 giây | [Log 60 giây](evidence/stage0-preview-60s.json) |

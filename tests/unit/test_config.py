@@ -68,6 +68,9 @@ class ConfigTests(unittest.TestCase):
             ("tracker", "min_iou", 0),
             ("tracker", "ambiguity_margin", 1.1),
             ("tracker", "max_missing_ms", -1),
+            ("tracker", "reacquire_max_ms", 501),
+            ("tracker", "reacquire_max_ms", -1),
+            ("tracker", "reacquire_min_iou", .1),
         ]
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "faces.yaml"
@@ -78,6 +81,15 @@ class ConfigTests(unittest.TestCase):
                     path.write_text(yaml.safe_dump(raw))
                     with self.assertRaises(ConfigError):
                         load_config(path)
+
+    def test_old_face_config_without_recovery_keys_remains_supported(self):
+        raw = yaml.safe_load(DEFAULT_FACE_CONFIG.read_text())
+        raw["tracker"].pop("reacquire_max_ms")
+        raw["tracker"].pop("reacquire_min_iou")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "legacy.yaml"
+            path.write_text(yaml.safe_dump(raw))
+            self.assertEqual(load_config(path).tracker.reacquire_max_ms, 0)
 
 
 if __name__ == "__main__":

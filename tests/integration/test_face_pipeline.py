@@ -33,7 +33,7 @@ class FacePipelineTests(unittest.TestCase):
         self.assertEqual([t.track_id for t in first.tracks], [t.track_id for t in second.tracks])
         np.testing.assert_array_equal(image, original)
 
-    def test_blank_frame_has_no_detections_and_returning_faces_get_new_ids(self):
+    def test_short_dropout_recovers_display_ids_with_new_continuity_epoch(self):
         pipeline = FacePipeline(load_config(DEFAULT_FACE_CONFIG))
         image = composed_assignment_faces()
         first = pipeline.process(Frame(0, 1000, image))
@@ -43,7 +43,10 @@ class FacePipelineTests(unittest.TestCase):
         self.assertTrue(all(t.tracking_status == "OCCLUDED" for t in blank.tracks))
         original_ids = {t.track_id for t in first.tracks}
         active_ids = {t.track_id for t in returned.tracks if t.tracking_status != "OCCLUDED"}
-        self.assertFalse(original_ids & active_ids)
+        self.assertEqual(original_ids, active_ids)
+        self.assertTrue(all(t.continuity_epoch == 1 for t in blank.tracks))
+        self.assertTrue(all(t.continuity_epoch == 1 and t.tracking_status == "REACQUIRED"
+                            and t.quality_status == "UNCERTAIN" for t in returned.tracks))
 
     def test_pipeline_refuses_baseline_config(self):
         with self.assertRaises(ValueError):
