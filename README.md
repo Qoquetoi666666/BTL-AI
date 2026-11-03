@@ -6,14 +6,14 @@ liveness, cử chỉ hay SPI. Giao diện luôn `LOCKED / DENY`; giao thức th�
 `NOT_CONFIGURED`. Không có lệnh động cơ.
 
 Phần mềm đã có kiểm thử tự động; benchmark từ terminal Ubuntu đã đọc được webcam
-**640×480, 30.062 FPS**. Còn kiểm tra preview ổn định 60 giây, thoát/mở lại và
+**640×480, 30.062 FPS**. Preview đã hiện hình và đóng/mở lại được; còn kiểm tra chạy đủ 60 giây và
 nghiệm thu theo [kế hoạch kiểm thử](docs/test_plan.md) trước khi chuyển bước 1.
 Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progress.md).
 
 ## Cài đặt
 
 Đã kiểm thử bằng Python **3.12.15**, OpenCV 4.13.0.92, NumPy 2.4.2,
-PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **41/41 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
+PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **49/49 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
 chưa dùng Python đó để xác nhận toàn bộ chương trình. Phụ thuộc được khóa trong
 `requirements-laptop.txt`; kiểm thử dùng `unittest` có sẵn trong Python.
 
@@ -118,6 +118,13 @@ không đổi sang video1 chỉ vì nó tồn tại. Nếu cần, thử `backend
 config. Không dùng `sudo` hoặc đổi quyền thiết bị để che lỗi. Trong sandbox có thể
 không thấy thiết bị dù laptop có webcam; cần chạy tại phiên desktop có quyền truy
 cập camera. Với máy headless, dùng `benchmark`; `preview` cần GUI.
+
+Preview tự chọn font hệ thống nếu wheel OpenCV trỏ tới thư mục `cv2/qt/fonts`
+không tồn tại, áp dụng sau khi import cv2 ở cả chương trình và tiến trình kiểm tra
+GUI. Trên Ubuntu có plugin xcb và DISPLAY, chương trình dùng xcb qua XWayland
+nếu người dùng chưa chọn `QT_QPA_PLATFORM`. Không sửa thư viện hay cấu hình hệ thống.
+Nếu không có font phù hợp, chương trình báo rõ thay vì lặp cảnh báo Qt; có thể
+chọn thư mục font riêng bằng `QT_QPA_FONTDIR` trước khi chạy.
 
 Nếu camera/driver bị treo ngay trong `VideoCapture.read()`, bản bước 0 chưa có
 watchdog cưỡng bức; xem lỗi đã biết trong báo cáo. Khi lỗi đọc được trả về, chương

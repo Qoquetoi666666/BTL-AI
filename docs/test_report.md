@@ -1,6 +1,6 @@
 # Kết quả bước 0 — 03/11/2026
 
-**41/41 kiểm thử tự động đạt; baseline webcam thật đã đo, còn chờ nghiệm thu preview.** Không có số
+**49/49 kiểm thử tự động đạt; baseline và hình webcam đã kiểm chứng, còn chờ phiên đủ 60 giây.** Không có số
 liệu nhận diện mặt, PAD, cử chỉ, SPI hoặc bằng chứng đạt mốc điểm. Chưa sang bước 1
 theo điều kiện chặn tại mục 13 của [AGENTS.md](../AGENTS.md).
 
@@ -41,7 +41,7 @@ không kết luận chất lượng nhận diện AI, độ trễ sensor hoặc 
 
 | Phép thử | Lệnh/kết quả | Bằng chứng |
 |---|---|---|
-| Tự động, dùng camera và đồng hồ giả | `bash scripts/test.sh`: 41 test, OK | [stage0-tests.txt](evidence/stage0-tests.txt) |
+| Tự động, dùng camera và đồng hồ giả | `bash scripts/test.sh`: 49 test, OK | [stage0-tests.txt](evidence/stage0-tests.txt) |
 | CLI và launcher | Doctor chạy từ gốc và từ `/tmp` qua đường dẫn script; `benchmark --seconds nan` trả exit 2; Bash syntax hợp lệ | Đầu ra tiến trình, không bật webcam |
 | Benchmark trong sandbox | `python -m tools.benchmark --seconds 5`: exit 1, không mở được device0; 0 frame, FPS/latency null | [Báo cáo các lần mở camera](evidence/stage0-camera-attempts.json) |
 | Benchmark có quyền thấy thiết bị | `python -m tools.benchmark --seconds 10`: exit 1, `Cannot open webcam device 0 (auto)`; 0 frame | Cùng báo cáo; context `expanded_device_access` |
@@ -49,6 +49,9 @@ không kết luận chất lượng nhận diện AI, độ trễ sensor hoặc 
 | Thử V4L2 tường minh | `WebcamSource(backend='v4l2')`: `Cannot open webcam device 0 (v4l2)` | Đầu ra tiến trình chẩn đoán, không có frame |
 | Chẩn đoán V4L2 | `v4l2-ctl --list-devices`, `--device /dev/video0 --all`, `--device /dev/video1 --all`: đọc được thông tin driver | Mô tả môi trường phía trên; không tính là webcam pass |
 | Giữ nguyên ảnh đề | SHA-256 của ảnh gốc và bản sao giống nhau | `9789260e7191901f0c7ab579671a52862fac0109a27d9b1749e5e33083b63389` |
+| Preview thứ nhất | 1434 frame / 47.747 giây, 30.033 FPS; Ctrl+C, camera đóng sạch | [Log preview/negative](evidence/stage0-preview-and-negative.json) |
+| Preview mở lại | 956 frame / 33.296 giây, 28.713 FPS; dừng từ UI, không lỗi, camera đóng sạch | Cùng log và ảnh người dùng gửi trong chat; không lưu ảnh khuôn mặt vào Git |
+| Camera ID không tồn tại | ID 999: exit 1, 0 frame, 0 lệnh, LOCKED/DENY, FPS null | Cùng log |
 
 Các phép thử tự động xác nhận lifecycle camera, Frame/ID/timestamp, không tái dùng
 ảnh lỗi, validate cấu hình, tách warm-up, mẫu số FPS, thời gian đọc p50/p95, audit
@@ -68,11 +71,11 @@ nằm ở `status`, `errors`, `frames_read` của chính phiên đo.
 | Ca webcam thật | Trạng thái |
 |---|---|
 | W00 — doctor/kiểm tra môi trường | Đã chạy kiểm tra môi trường và chẩn đoán thiết bị |
-| W01 — mở preview và thấy hình | Chờ người dùng kiểm tra GUI thực; benchmark đã mở được camera |
-| W02 — hình cập nhật liên tục 60 giây | Chưa chạy |
+| W01 — mở preview và thấy hình | Đạt: ảnh màn hình người dùng gửi có hình, 640×480, khoảng 29 FPS |
+| W02 — hình cập nhật liên tục 60 giây | Chưa đủ: các phiên đã dừng ở 47.747 và 33.296 giây |
 | W03 — baseline FPS/độ phân giải từ frame | Đạt trong phiên terminal Ubuntu: 30.062 FPS, 640×480, 301 frame |
-| W04 — thoát rồi mở lại camera thật | Chưa chạy; mới xác nhận bằng unit test |
-| W05 — camera ID không tồn tại | Chưa chạy thủ công; đường từ chối đã có unit/integration test |
+| W04 — thoát rồi mở lại camera thật | Đã đóng/mở lại thành công và dừng từ UI; log không phân biệt Q/ESC với nút đóng |
+| W05 — camera ID không tồn tại | Đạt: thực chạy CLI với ID 999, exit 1 có kiểm soát |
 | W06 — ngắt camera lúc đang đọc | Chưa chạy thủ công |
 | W07 — headless | Đường benchmark đã chạy, dừng có kiểm soát khi thiếu camera |
 
@@ -88,6 +91,20 @@ nằm ở `status`, `errors`, `frames_read` của chính phiên đo.
    xác nhận thao tác thoát trên desktop. Benchmark không cần cửa sổ.
 4. p50/p95 là thời gian gọi đọc, không đo độ trễ sensor, xử lý AI hoặc tới động cơ.
    Không có target FPS hay kết quả phần cứng tự giả định.
+
+## Sửa cảnh báo font Qt
+
+Người dùng thấy `QFontDatabase: Cannot find font directory .../cv2/qt/fonts` trong
+terminal, nhưng vẫn có cửa sổ hình webcam. Đã xác nhận `cv2/config-3.py` của wheel
+đang cài gán `QT_QPA_FONTDIR` tới thư mục không tồn tại. Đây cũng là lỗi đã được
+ghi nhận trong [OpenCV Python #1205](https://github.com/opencv/opencv-python/issues/1205).
+
+Đã sửa để chọn thư mục DejaVu có thật sau khi cv2 áp dụng cấu hình, cả ở parent và
+child GUI probe. Giữ lựa chọn font/platform hợp lệ của người dùng; chỉ chọn xcb
+mặc định khi có DISPLAY và plugin tương ứng. Smoke test không mở webcam xác nhận
+font chuyển sang `/usr/share/fonts/truetype/dejavu`, platform `xcb`. Unit test gồm
+font thiếu/rỗng, font tùy chọn, thứ tự import, child probe, không ép platform khi
+plugin thiếu. Còn chờ chạy GUI thực sau sửa để xác nhận cảnh báo đã hết.
 
 ## Việc cần làm để mở cổng bước 1
 

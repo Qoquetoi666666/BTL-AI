@@ -1,8 +1,55 @@
 """Webcam baseline overlay. No recognition/authentication is implemented yet."""
 
 import os
+from pathlib import Path
 import subprocess
 import sys
+
+
+# session imports the UI before WebcamSource.open() first imports cv2, whose
+# wheel configuration overwrites this variable even if the user supplied it.
+_REQUESTED_FONT_DIR = os.environ.get("QT_QPA_FONTDIR")
+_SYSTEM_FONT_DIRS = (
+    Path("/usr/share/fonts/truetype/dejavu"),
+    Path("/usr/share/fonts/truetype/liberation2"),
+    Path("/usr/share/fonts/truetype/liberation"),
+)
+
+
+def _configure_qt_environment(cv2, requested_font_dir: str | None = None) -> None:
+    """Use installed fonts after the Linux wheel has applied its import config.
+
+    OpenCV 4.13 sets QT_QPA_FONTDIR to a missing cv2/qt/fonts directory. Apply
+    this in each process after importing cv2 and before creating a Qt window.
+    No wheel files or system settings are modified.
+    """
+    module_path = getattr(cv2, "__file__", None)
+    if not sys.platform.startswith("linux") or not module_path:
+        return
+    qt_directory = Path(module_path).parent / "qt"
+    if not qt_directory.is_dir():
+        return
+    candidates = [
+        Path(value) for value in (requested_font_dir, os.environ.get("QT_QPA_FONTDIR")) if value
+    ] + list(_SYSTEM_FONT_DIRS)
+    for directory in candidates:
+        if directory.is_dir() and any(
+            path.is_file() for pattern in ("*.ttf", "*.otf") for path in directory.glob(pattern)
+        ):
+            os.environ["QT_QPA_FONTDIR"] = str(directory)
+            break
+    else:
+        raise RuntimeError(
+            "Không tìm thấy font cho cửa sổ Qt. Cài fonts-dejavu-core trên Ubuntu "
+            "hoặc đặt QT_QPA_FONTDIR tới thư mục chứa font .ttf/.otf."
+        )
+    if (
+        os.environ.get("DISPLAY")
+        and not os.environ.get("QT_QPA_PLATFORM")
+        and (qt_directory / "plugins/platforms/libqxcb.so").is_file()
+    ):
+        # The wheel ships xcb; GNOME can supply it through XWayland.
+        os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 
 _GUI_PROBE = """
@@ -10,7 +57,10 @@ import os
 if os.name == 'posix':
     import resource
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+requested_font_dir = os.environ.get('QT_QPA_FONTDIR')
 import cv2
+from src.ui.overlay import _configure_qt_environment
+_configure_qt_environment(cv2, requested_font_dir)
 cv2.namedWindow('BTL_AI_GUI_PREFLIGHT', cv2.WINDOW_NORMAL)
 cv2.waitKey(1)
 cv2.destroyAllWindows()
@@ -26,6 +76,9 @@ def _check_gui() -> None:
     """
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         raise RuntimeError("Preview cần phiên desktop DISPLAY; dùng benchmark ở môi trường headless")
+    requested_font_dir = _REQUESTED_FONT_DIR or os.environ.get("QT_QPA_FONTDIR")
+    import cv2
+    _configure_qt_environment(cv2, requested_font_dir)
     try:
         result = subprocess.run(
             [sys.executable, "-c", _GUI_PROBE],
@@ -33,6 +86,7 @@ def _check_gui() -> None:
             text=True,
             timeout=5,
             check=False,
+            cwd=Path(__file__).resolve().parents[2],
         )
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(

@@ -11,6 +11,7 @@ test_rejects_unsafe_or_mistyped_config (tests.unit.test_config.ConfigTests.test_
 test_child_failure_uses_stdout_when_stderr_is_empty (tests.unit.test_overlay.OverlayUITest.test_child_failure_uses_stdout_when_stderr_is_empty) ... ok
 test_child_launch_failure_is_a_readable_runtime_error (tests.unit.test_overlay.OverlayUITest.test_child_launch_failure_is_a_readable_runtime_error) ... ok
 test_child_timeout_is_a_readable_runtime_error (tests.unit.test_overlay.OverlayUITest.test_child_timeout_is_a_readable_runtime_error) ... ok
+test_font_override_saved_before_camera_import_reaches_gui_setup (tests.unit.test_overlay.OverlayUITest.test_font_override_saved_before_camera_import_reaches_gui_setup) ... ok
 test_mirrored_overlay_preserves_original_image (tests.unit.test_overlay.OverlayUITest.test_mirrored_overlay_preserves_original_image) ... ok
 test_missing_display_fails_without_starting_a_child_or_parent_window (tests.unit.test_overlay.OverlayUITest.test_missing_display_fails_without_starting_a_child_or_parent_window) ... ok
 test_native_child_failure_raises_readable_error_before_parent_gui (tests.unit.test_overlay.OverlayUITest.test_native_child_failure_raises_readable_error_before_parent_gui) ... ok
@@ -18,6 +19,13 @@ test_non_mirrored_overlay_draws_only_on_an_image_copy (tests.unit.test_overlay.O
 test_quit_keys_request_exit_and_close_is_idempotent (tests.unit.test_overlay.OverlayUITest.test_quit_keys_request_exit_and_close_is_idempotent) ... ok
 test_successful_child_probe_precedes_parent_window (tests.unit.test_overlay.OverlayUITest.test_successful_child_probe_precedes_parent_window) ... ok
 test_window_close_requests_exit (tests.unit.test_overlay.OverlayUITest.test_window_close_requests_exit) ... ok
+test_empty_directory_is_not_mistaken_for_installed_fonts (tests.unit.test_overlay.QtEnvironmentTests.test_empty_directory_is_not_mistaken_for_installed_fonts) ... ok
+test_existing_valid_font_and_user_platform_are_preserved (tests.unit.test_overlay.QtEnvironmentTests.test_existing_valid_font_and_user_platform_are_preserved) ... ok
+test_missing_fonts_have_actionable_error_instead_of_warning_flood (tests.unit.test_overlay.QtEnvironmentTests.test_missing_fonts_have_actionable_error_instead_of_warning_flood) ... ok
+test_missing_wheel_fonts_use_existing_system_fonts_and_xcb (tests.unit.test_overlay.QtEnvironmentTests.test_missing_wheel_fonts_use_existing_system_fonts_and_xcb) ... ok
+test_no_xcb_plugin_does_not_force_platform (tests.unit.test_overlay.QtEnvironmentTests.test_no_xcb_plugin_does_not_force_platform) ... ok
+test_non_linux_does_not_alter_environment (tests.unit.test_overlay.QtEnvironmentTests.test_non_linux_does_not_alter_environment) ... ok
+test_valid_explicit_font_is_restored_after_cv2_import_overwrites_it (tests.unit.test_overlay.QtEnvironmentTests.test_valid_explicit_font_is_restored_after_cv2_import_overwrites_it) ... ok
 test_backend_and_requested_properties_are_passed_to_capture (tests.unit.test_webcam.WebcamSourceTest.test_backend_and_requested_properties_are_passed_to_capture) ... ok
 test_clock_exception_releases (tests.unit.test_webcam.WebcamSourceTest.test_clock_exception_releases) ... ok
 test_constructor_is_lazy_and_validates_arguments (tests.unit.test_webcam.WebcamSourceTest.test_constructor_is_lazy_and_validates_arguments) ... ok
@@ -41,6 +49,6 @@ test_release_exception_still_forgets_handle (tests.unit.test_webcam.WebcamSource
 test_timestamp_cannot_move_backwards (tests.unit.test_webcam.WebcamSourceTest.test_timestamp_cannot_move_backwards) ... ok
 
 ----------------------------------------------------------------------
-Ran 41 tests in 0.087s
+Ran 49 tests in 0.195s
 
 OK

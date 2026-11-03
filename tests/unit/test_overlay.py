@@ -2,6 +2,8 @@
 
 import subprocess
 import sys
+from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -9,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
-from src.ui.overlay import OverlayUI
+from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
 class OverlayUITest(unittest.TestCase):
@@ -60,9 +62,19 @@ class OverlayUITest(unittest.TestCase):
         self.assertLess(probe.index("resource.setrlimit"), probe.index("import cv2"))
         self.assertIn("cv2.namedWindow", probe)
         self.assertIn("cv2.destroyAllWindows", probe)
+        self.assertLess(probe.index("import cv2"), probe.index("_configure_qt_environment(cv2,"))
+        self.assertLess(probe.index("_configure_qt_environment(cv2,"), probe.index("cv2.namedWindow"))
         self.assertNotIn("VideoCapture", probe)
-        self.assertEqual(kwargs, {"capture_output": True, "text": True, "timeout": 5, "check": False})
+        self.assertEqual(kwargs, {"capture_output": True, "text": True, "timeout": 5,
+                                  "check": False, "cwd": Path(__file__).resolve().parents[2]})
         self.cv2.namedWindow.assert_called_once_with("Preview", self.cv2.WINDOW_NORMAL)
+
+    def test_font_override_saved_before_camera_import_reaches_gui_setup(self):
+        with patch("src.ui.overlay._REQUESTED_FONT_DIR", "/custom/fonts"):
+            with patch("src.ui.overlay._configure_qt_environment") as configure:
+                ui = OverlayUI("Preview", False)
+                self.addCleanup(ui.close)
+                configure.assert_called_once_with(self.cv2, "/custom/fonts")
 
     def test_native_child_failure_raises_readable_error_before_parent_gui(self):
         self.run_probe.return_value = subprocess.CompletedProcess([], -6, "", "qt.qpa: could not connect to display :123")
@@ -138,6 +150,75 @@ class OverlayUITest(unittest.TestCase):
         ui = OverlayUI("Preview", False)
         self.addCleanup(ui.close)
         self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
+
+
+class QtEnvironmentTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.cv2 = SimpleNamespace(__file__=str(self.root / "cv2/__init__.py"))
+        self.qt = self.root / "cv2/qt"
+        plugin = self.qt / "plugins/platforms/libqxcb.so"
+        plugin.parent.mkdir(parents=True)
+        plugin.touch()
+        self.fonts = self.root / "system-fonts"
+        self.fonts.mkdir()
+        (self.fonts / "DejaVuSans.ttf").touch()
+        for current_patch in (
+            patch.dict("os.environ", {"DISPLAY": ":123", "QT_QPA_FONTDIR": str(self.qt / "fonts")}, clear=True),
+            patch("src.ui.overlay.sys.platform", "linux"),
+            patch("src.ui.overlay._SYSTEM_FONT_DIRS", (self.fonts,)),
+        ):
+            current_patch.start()
+            self.addCleanup(current_patch.stop)
+
+    def test_missing_wheel_fonts_use_existing_system_fonts_and_xcb(self):
+        import os
+        _configure_qt_environment(self.cv2)
+        self.assertEqual(os.environ["QT_QPA_FONTDIR"], str(self.fonts))
+        self.assertEqual(os.environ["QT_QPA_PLATFORM"], "xcb")
+
+    def test_valid_explicit_font_is_restored_after_cv2_import_overwrites_it(self):
+        import os
+        custom = self.root / "custom-fonts"
+        custom.mkdir()
+        (custom / "custom.otf").touch()
+        _configure_qt_environment(self.cv2, str(custom))
+        self.assertEqual(os.environ["QT_QPA_FONTDIR"], str(custom))
+
+    def test_existing_valid_font_and_user_platform_are_preserved(self):
+        import os
+        os.environ["QT_QPA_FONTDIR"] = str(self.fonts)
+        os.environ["QT_QPA_PLATFORM"] = "wayland"
+        _configure_qt_environment(self.cv2)
+        self.assertEqual(os.environ["QT_QPA_FONTDIR"], str(self.fonts))
+        self.assertEqual(os.environ["QT_QPA_PLATFORM"], "wayland")
+
+    def test_missing_fonts_have_actionable_error_instead_of_warning_flood(self):
+        with patch("src.ui.overlay._SYSTEM_FONT_DIRS", ()):
+            with self.assertRaisesRegex(RuntimeError, "fonts-dejavu-core"):
+                _configure_qt_environment(self.cv2)
+
+    def test_empty_directory_is_not_mistaken_for_installed_fonts(self):
+        empty = self.root / "empty"
+        empty.mkdir()
+        with patch("src.ui.overlay._SYSTEM_FONT_DIRS", (empty,)):
+            with self.assertRaisesRegex(RuntimeError, "Không tìm thấy font"):
+                _configure_qt_environment(self.cv2)
+
+    def test_no_xcb_plugin_does_not_force_platform(self):
+        import os
+        (self.qt / "plugins/platforms/libqxcb.so").unlink()
+        _configure_qt_environment(self.cv2)
+        self.assertNotIn("QT_QPA_PLATFORM", os.environ)
+
+    def test_non_linux_does_not_alter_environment(self):
+        import os
+        previous = dict(os.environ)
+        with patch("src.ui.overlay.sys.platform", "darwin"):
+            _configure_qt_environment(self.cv2)
+        self.assertEqual(dict(os.environ), previous)
 
 
 if __name__ == "__main__":
