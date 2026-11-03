@@ -114,16 +114,37 @@ class OverlayUI:
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         self.opened = True
 
-    def show(self, frame, fps: float) -> bool:
+    def show(self, frame, fps: float, analysis=None) -> bool:
         cv2 = self.cv2
         image = cv2.flip(frame.image, 1) if self.mirror else frame.image.copy()
+        if analysis is not None:
+            width = image.shape[1]
+            for track in analysis.tracks:
+                x1, y1, x2, y2 = track.bbox
+                if self.mirror:
+                    x1, x2 = width - x2, width - x1
+                pt1 = (max(0, int(x1)), max(0, int(y1)))
+                pt2 = (min(width - 1, int(x2)), min(image.shape[0] - 1, int(y2)))
+                uncertain = track.quality_status != "GOOD" or track.tracking_status != "ACTIVE"
+                color = (0, 165, 255) if uncertain else (0, 0, 255)
+                cv2.rectangle(image, pt1, pt2, color, 2)
+                label = f"ID {track.track_id} | {'UNCERTAIN' if uncertain else 'UNKNOWN'} | LOCKED"
+                cv2.putText(image, label, (pt1[0], max(16, pt1[1] - 8)),
+                            cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1, cv2.LINE_AA)
+                if track.quality_reasons:
+                    cv2.putText(image, "/".join(track.quality_reasons),
+                                (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
+                                cv2.FONT_HERSHEY_SIMPLEX, .4, color, 1, cv2.LINE_AA)
         lines = [
-            "STAGE 0 | WEBCAM BASELINE",
+            "STAGE 1 | MULTI-FACE TRACKING" if analysis is not None else "STAGE 0 | WEBCAM BASELINE",
             "LOCKED | DENY | No authorization",
             f"Frame {frame.frame_id} | {image.shape[1]}x{image.shape[0]} | {fps:.1f} FPS",
             "Protocol NOT_CONFIGURED | No motor commands",
             "Q / ESC to quit",
         ]
+        if analysis is not None:
+            lines[3] = f"Faces: {len(analysis.detections)} | Tracks: {len(analysis.tracks)} | Verified: 0"
+            lines.insert(4, "No identity/liveness yet | No motor commands")
         for index, line in enumerate(lines):
             cv2.putText(image, line, (10, 24 + 26 * index), cv2.FONT_HERSHEY_SIMPLEX,
                         0.5, (0, 0, 255) if index == 1 else (0, 215, 255), 1, cv2.LINE_AA)

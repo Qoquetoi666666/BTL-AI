@@ -1,6 +1,8 @@
 # Kiến trúc và thứ tự triển khai
 
-Tài liệu thiết kế theo [AGENTS.md](../AGENTS.md) và [đề bài gốc](de_bai_goc/de_bai.md). Trong lần triển khai hiện tại chỉ dựng nền tảng **Giai đoạn 0**: cấu hình, kiểm tra môi trường, nguồn webcam, hiển thị và đo baseline không có mô hình AI. Tình trạng kiểm chứng được ghi ở [progress.md](progress.md).
+Tài liệu thiết kế theo [AGENTS.md](../AGENTS.md) và [đề bài gốc](de_bai_goc/de_bai.md).
+Đã nghiệm thu nền tảng Giai đoạn 0; phần mềm Giai đoạn 1 đã có YuNet, FaceTracker,
+giao diện và audit, còn chờ thử nhiều người thật. Tình trạng kiểm chứng ở [progress.md](progress.md).
 
 ## Phạm vi Giai đoạn 0
 
@@ -36,7 +38,10 @@ Baseline webcam chỉ phản ánh đọc khung hình/hiển thị ở cấu hìn
 | `RTSPSource` / `SPITransport` | Cùng hợp đồng nguồn ảnh/lệnh, backend thiết bị thật | 7 |
 | Phần nhận lệnh STM32 | Gói SPI hợp lệ → xử lý động cơ và timeout an toàn | 8 |
 
-Ngoài phần webcam Giai đoạn 0, các hàng trên là thiết kế tương lai, chưa phải khẳng định đã có mã hoạt động. Chỉ thêm adapter khi đến giai đoạn tương ứng và có kiểm thử.
+Đã có `VideoSource`, `FaceDetector`, `FaceTracker` (theo dõi mặt, chưa phải toàn
+bộ người/cơ thể). Các mô-đun danh tính/PAD/cử chỉ/truyền lệnh là thiết kế tương lai.
+Luồng bước 1: `Frame → FaceDetector → FaceTracker → FaceAnalysis → Overlay + audit`.
+Không có đường cấp quyền từ chất lượng ảnh hoặc track ID.
 
 ## Luồng nghiệp vụ tương lai
 
@@ -73,4 +78,6 @@ Không chuyển sang giai đoạn tiếp theo chỉ vì giao diện hiển thị
 
 Chỉ `member_001` được đăng ký; `outsider_001` và `outsider_002` chỉ dùng để kiểm thử khi đồng ý tham gia. Ảnh mặt, embedding và video lưu ở vùng dữ liệu riêng bị Git bỏ qua. Dữ liệu thu thập về sau cần metadata phiên, ánh sáng, vị trí và nhãn thật/giả; tách đăng ký/hiệu chỉnh/test theo phiên quay để tránh dùng các frame gần nhau cho nhiều tập.
 
-Chưa chọn hoặc tải mô hình AI ở Giai đoạn 0. Việc chọn model về sau phải kiểm tra giấy phép, định dạng, môi trường laptop/Jetson, độ chính xác và FPS bằng dữ liệu thật; không suy ra hiệu quả từ tên mô hình.
+Giai đoạn 1 dùng YuNet 2023mar từ OpenCV Zoo, ghim SHA256 và MIT license trong
+`models/public_models`. Kiểm thử model trên fixture không thay thế phép đo webcam.
+Các model về sau vẫn phải kiểm giấy phép, môi trường và đánh giá bằng dữ liệu thật.

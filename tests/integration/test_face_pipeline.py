@@ -1,0 +1,50 @@
+"""Real CPU model on a composed assignment fixture, never a live-user claim."""
+
+import unittest
+
+import cv2
+import numpy as np
+
+from src.config import DEFAULT_FACE_CONFIG, ROOT, load_config
+from src.core.types import Frame
+from src.vision.pipeline import FacePipeline
+
+
+def composed_assignment_faces():
+    original = cv2.imread(str(ROOT / "image.png"))
+    if original is None:
+        raise RuntimeError("Thiếu ảnh đề bài gốc cho fixture inference")
+    face = cv2.resize(original[453:519, 78:143], (190, 190))
+    image = np.full((480, 640, 3), 210, np.uint8)
+    image[160:350, 45:235] = face
+    image[160:350, 405:595] = face
+    return image
+
+
+class FacePipelineTests(unittest.TestCase):
+    def test_real_yunet_returns_both_faces_and_retains_ids_on_repeated_frame(self):
+        pipeline = FacePipeline(load_config(DEFAULT_FACE_CONFIG))
+        image = composed_assignment_faces()
+        original = image.copy()
+        first = pipeline.process(Frame(0, 1000, image))
+        second = pipeline.process(Frame(1, 1033, image))
+        self.assertEqual(len(first.detections), 2)
+        self.assertEqual(len(second.detections), 2)
+        self.assertEqual([t.track_id for t in first.tracks], [t.track_id for t in second.tracks])
+        np.testing.assert_array_equal(image, original)
+
+    def test_blank_frame_has_no_detections_and_returning_faces_get_new_ids(self):
+        pipeline = FacePipeline(load_config(DEFAULT_FACE_CONFIG))
+        image = composed_assignment_faces()
+        first = pipeline.process(Frame(0, 1000, image))
+        blank = pipeline.process(Frame(1, 1033, np.zeros_like(image)))
+        returned = pipeline.process(Frame(2, 1066, image))
+        self.assertEqual(len(blank.detections), 0)
+        self.assertTrue(all(t.tracking_status == "OCCLUDED" for t in blank.tracks))
+        original_ids = {t.track_id for t in first.tracks}
+        active_ids = {t.track_id for t in returned.tracks if t.tracking_status != "OCCLUDED"}
+        self.assertFalse(original_ids & active_ids)
+
+    def test_pipeline_refuses_baseline_config(self):
+        with self.assertRaises(ValueError):
+            FacePipeline(load_config())

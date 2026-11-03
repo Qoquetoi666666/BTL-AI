@@ -16,3 +16,35 @@ class Frame:
     frame_id: int
     timestamp_ms: int
     image: Any
+
+
+@dataclass(frozen=True)
+class FaceDetection:
+    """Geometry and image quality only; not identity or proof of liveness."""
+
+    bbox: tuple[float, float, float, float]
+    confidence: float
+    landmarks: tuple[tuple[float, float], ...] = ()
+    quality_status: str = "GOOD"
+    quality_reasons: tuple[str, ...] = ()
+    blur_score: float | None = None
+
+
+@dataclass(frozen=True)
+class FaceTrack:
+    """A temporary face track; its ID is not a member ID or authorization."""
+
+    track_id: int
+    bbox: tuple[float, float, float, float]
+    confidence: float
+    quality_status: str
+    quality_reasons: tuple[str, ...]
+    last_seen_ms: int
+    tracking_status: str = "ACTIVE"
+    hits: int = 1
+
+
+@dataclass(frozen=True)
+class FaceAnalysis:
+    detections: tuple[FaceDetection, ...]
+    tracks: tuple[FaceTrack, ...]

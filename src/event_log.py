@@ -6,15 +6,16 @@ from pathlib import Path
 
 
 class EventLog:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, stage: int = 0):
         path.parent.mkdir(parents=True, exist_ok=True)
         self._file = path.open("x", encoding="utf-8")
+        self.stage = stage
 
     def write(self, event: str, **fields) -> None:
         record = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "event": event, "stage": 0, "auth_status": "LOCKED",
-            "decision": "DENY", "reason": "STAGE_0_NO_AUTHORIZATION",
+            "event": event, "stage": self.stage, "auth_status": "LOCKED",
+            "decision": "DENY", "reason": f"STAGE_{self.stage}_NO_AUTHORIZATION",
             **fields,
         }
         self._file.write(json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n")

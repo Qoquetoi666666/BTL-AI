@@ -25,11 +25,13 @@ def run_capture(
     source_factory: Callable = WebcamSource,
     ui_factory: Callable = OverlayUI,
     clock: Callable = time.perf_counter,
+    pipeline_factory: Callable | None = None,
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
     summary = {
-        "stage": 0, "mode": "preview" if preview else "benchmark",
+        "stage": config.stage,
+        "mode": ("faces_preview" if preview else "faces_headless") if config.stage == 1 else ("preview" if preview else "benchmark"),
         "status": "failed", "auth_status": "LOCKED", "decision": "DENY",
         "protocol_status": "NOT_CONFIGURED", "commands_emitted": 0,
         "requested_duration_seconds": duration_seconds,
@@ -46,8 +48,29 @@ def run_capture(
     finished = None
     read_times = []
     sizes = set()
+    pipeline = None
+    processing_times = []
+    track_ids = set()
+    if config.stage == 1:
+        summary["vision"] = {
+            "frames_processed": 0, "max_faces_in_frame": 0,
+            "max_retained_tracks": 0, "uncertain_detections": 0,
+            "track_ids_seen": [], "processing_latency_ms": {"p50": None, "p95": None},
+            "identity_status": "NOT_IMPLEMENTED", "liveness_status": "NOT_IMPLEMENTED",
+        }
     log.write("session_start", mode=summary["mode"], camera_requested=asdict(config.camera))
     try:
+        if config.stage == 1:
+            if pipeline_factory is None:
+                from src.vision.pipeline import FacePipeline
+                pipeline_factory = FacePipeline
+            pipeline = pipeline_factory(config)
+            log.write("vision_initialized", detector=type(pipeline).__name__,
+                      model=str(config.face_detector.model_path),
+                      model_sha256=config.face_detector.model_sha256,
+                      detector_config={key: str(value) if key == "model_path" else value
+                                       for key, value in asdict(config.face_detector).items()},
+                      tracker_config=asdict(config.tracker))
         source = source_factory(**asdict(config.camera))
         source.open()
         summary["camera"] = source.info()
@@ -65,9 +88,27 @@ def run_capture(
             read_times.append((after - before) * 1000)
             summary["frames_read"] += 1
             sizes.add((frame.image.shape[1], frame.image.shape[0]))
-            elapsed = after - started
+            analysis = None
+            if pipeline is not None:
+                processing_start = clock()
+                analysis = pipeline.process(frame)
+                processing_times.append((clock() - processing_start) * 1000)
+                vision = summary["vision"]
+                vision["frames_processed"] += 1
+                vision["max_faces_in_frame"] = max(vision["max_faces_in_frame"], len(analysis.detections))
+                vision["max_retained_tracks"] = max(vision["max_retained_tracks"], len(analysis.tracks))
+                vision["uncertain_detections"] += sum(d.quality_status != "GOOD" for d in analysis.detections)
+                track_ids.update(track.track_id for track in analysis.tracks)
+                log.write("face_frame", frame_id=frame.frame_id, timestamp_ms=frame.timestamp_ms,
+                          detected_faces=len(analysis.detections),
+                          tracks=[asdict(track) for track in analysis.tracks],
+                          identity_status="NOT_IMPLEMENTED", liveness_status="NOT_IMPLEMENTED")
+            elapsed = clock() - started
             fps = summary["frames_read"] / elapsed if elapsed > 0 else 0
-            if ui is not None and not ui.show(frame, fps):
+            keep_running = True
+            if ui is not None:
+                keep_running = ui.show(frame, fps, analysis) if analysis is not None else ui.show(frame, fps)
+            if not keep_running:
                 summary["status"] = "stopped_by_user"
                 break
         else:
@@ -89,6 +130,11 @@ def run_capture(
                 summary["measured_fps"] = round(len(read_times) / elapsed, 3)
         summary["read_latency_ms"] = {key: percentile(read_times, q) for key, q in (("p50", .5), ("p95", .95))}
         summary["actual_frame_sizes"] = [list(size) for size in sorted(sizes)]
+        if "vision" in summary:
+            summary["vision"]["track_ids_seen"] = sorted(track_ids)
+            summary["vision"]["processing_latency_ms"] = {
+                key: percentile(processing_times, q) for key, q in (("p50", .5), ("p95", .95))
+            }
         for resource in (ui, source):
             if resource is not None:
                 try:

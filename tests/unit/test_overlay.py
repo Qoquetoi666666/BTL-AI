@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
@@ -22,6 +23,7 @@ class OverlayUITest(unittest.TestCase):
             LINE_AA=16,
             WND_PROP_VISIBLE=4,
             namedWindow=Mock(),
+            rectangle=Mock(),
             destroyWindow=Mock(),
             flip=Mock(side_effect=lambda image, axis: np.flip(image, axis).copy()),
             putText=Mock(side_effect=self.draw_on_image),
@@ -150,6 +152,22 @@ class OverlayUITest(unittest.TestCase):
         ui = OverlayUI("Preview", False)
         self.addCleanup(ui.close)
         self.assertFalse(ui.show(Frame(0, 0, np.zeros((8, 10, 3), np.uint8)), 30))
+
+    def test_face_overlay_mirrors_geometry_and_never_shows_verified(self):
+        detection = FaceDetection((10, 20, 40, 70), .95)
+        track = FaceTrack(3, detection.bbox, .95, "GOOD", (), 1000)
+        analysis = FaceAnalysis((detection,), (track,))
+        image = np.zeros((100, 200, 3), np.uint8)
+        ui = OverlayUI("Faces", True)
+        self.addCleanup(ui.close)
+        self.assertTrue(ui.show(Frame(0, 1000, image), 30, analysis))
+        args = self.cv2.rectangle.call_args.args
+        self.assertEqual(args[1:3], ((160, 20), (190, 70)))
+        self.assertEqual(args[3], (0, 0, 255))
+        labels = [call.args[1] for call in self.cv2.putText.call_args_list]
+        self.assertTrue(any("ID 3 | UNKNOWN | LOCKED" in label for label in labels))
+        self.assertTrue(any("Verified: 0" in label for label in labels))
+        self.assertTrue(np.all(image == 0))
 
 
 class QtEnvironmentTests(unittest.TestCase):

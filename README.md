@@ -1,19 +1,20 @@
 # BTL AI — nhận diện thành viên và điều khiển động cơ bằng cử chỉ
 
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
-**Bước 0 — khung chương trình và webcam đã nghiệm thu.** Chưa có nhận diện mặt,
-liveness, cử chỉ hay SPI. Giao diện luôn `LOCKED / DENY`; giao thức thầy để
+**Bước 0 đã nghiệm thu; bước 1 đã có mã phát hiện nhiều mặt và theo dõi ID.**
+Bước 1 còn chờ thử webcam ba người. Chưa có nhận dạng danh tính, liveness, cử chỉ hay SPI.
+Giao diện luôn `LOCKED / DENY`; giao thức thầy để
 `NOT_CONFIGURED`. Không có lệnh động cơ.
 
 Phần mềm đã có kiểm thử tự động; benchmark từ terminal Ubuntu đã đọc được webcam
 **640×480, 30.062 FPS**. Preview đã hoàn thành 60 giây, **29.762 FPS**, camera đóng sạch.
-Đã đủ điều kiện triển khai bước 1 theo [kế hoạch kiểm thử](docs/test_plan.md).
+Kết quả bước 1 nằm trong [báo cáo riêng](docs/stage1_report.md), hướng dẫn thử tại [stage1.md](docs/stage1.md).
 Xem [kết quả đã chạy](docs/test_report.md) và [tiến độ](docs/progress.md).
 
 ## Cài đặt
 
 Đã kiểm thử bằng Python **3.12.15**, OpenCV 4.13.0.92, NumPy 2.4.2,
-PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **49/49 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
+PyYAML 6.0.3 trên Ubuntu 26.04 LTS x86_64, CPU. **98/98 test tự động đạt.** Python hệ thống ban đầu là 3.14.4;
 chưa dùng Python đó để xác nhận toàn bộ chương trình. Phụ thuộc được khóa trong
 `requirements-laptop.txt`; kiểm thử dùng `unittest` có sẵn trong Python.
 
@@ -40,6 +41,26 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 [cách chọn gói OpenCV](https://pypi.org/project/opencv-python/).
 
 ## Chạy từng bước
+
+**Đang thực hiện bước 1**, chạy trực tiếp từ terminal Ubuntu:
+
+```bash
+bash scripts/run.sh faces --seconds 60
+```
+
+Model YuNet và giấy phép đã có trong `models/public_models/`; không cần tải lại
+trong workspace này. Nếu thiếu model khi sao chép dự án, chạy
+`.venv/bin/python -m tools.download_models`. Tool tải từ nguồn OpenCV Zoo cố định
+và kiểm SHA256; model hỏng bị từ chối khi khởi động.
+
+Nhờ ba người đã đồng ý tham gia đứng trong hình; thử ra/vào và di chuyển chậm.
+Quan sát số mặt, bbox, ID và cờ `UNCERTAIN`. Mọi mặt vẫn `UNKNOWN/LOCKED` vì chưa
+đăng ký danh tính. ID chỉ là tracking hình học, không phải thành viên nhóm.
+Không có giới hạn một mặt; `Faces` là số detection và `Tracks` gồm cả track mất
+dấu giữ ngắn hạn. Đo đường xử lý có AI không mở cửa sổ bằng
+`bash scripts/run.sh faces --seconds 60 --headless`.
+
+**Các lệnh bước 0 vẫn dùng được** để kiểm tra hồi quy hoặc đo baseline:
 
 1. Kiểm tra môi trường và thiết bị:
 
@@ -77,7 +98,7 @@ Chỉ cài `opencv-python` trong môi trường này. Không cài chồng
 
 5. Đối chiếu W01–W05 trong `docs/test_plan.md`, ghi kết quả và log vào
    `docs/test_report.md`. Khi webcam đạt, lưu checkpoint Git và tiếp tục
-   **bước 1: phát hiện mọi khuôn mặt và theo dõi ID**.
+   **bước 1: phát hiện mọi khuôn mặt và theo dõi ID**. Bước 0 đã đạt trong workspace này.
 
 Các script dùng đường dẫn dự án nên gọi được từ thư mục khác. Khi chạy module
 `python -m ...` trực tiếp, đứng tại thư mục gốc dự án.
@@ -89,6 +110,12 @@ kích thước, FPS yêu cầu, warm-up và thư mục log. Có thể tạo bả
 `bash scripts/run.sh preview --config /duong/dan/local.yaml`.
 Cấu hình thiếu/sai khóa hoặc số âm/NaN bị từ chối thay vì âm thầm dùng mặc định.
 Đường dẫn log tương đối được tính từ thư mục gốc dự án.
+
+Chế độ `faces` dùng riêng [config/faces.yaml](config/faces.yaml): ngưỡng model,
+độ nét, mặt nhỏ, IoU và thời gian giữ track mất dấu tập trung tại đây. Ngưỡng khởi
+đầu chưa hiệu chỉnh bằng dữ liệu thực tế của nhóm. Mỗi frame có audit `face_frame`
+với hình học/ID, không lưu ảnh hoặc embedding. Báo cáo `vision` có số detection
+lớn nhất, số frame xử lý và p50/p95 xử lý; đây không phải chỉ số độ chính xác.
 
 `camera.reported` là thông số driver; `actual_frame_sizes` lấy từ ảnh đã đọc;
 `measured_fps = frames_read / measured_seconds` dùng đồng hồ monotonic và loại
@@ -136,6 +163,7 @@ trình đóng nguồn và kết thúc; không tái dùng frame cũ, không tự 
 config/           Cấu hình laptop và giao thức thầy chưa cung cấp
 src/camera/       VideoSource, WebcamSource
 src/core/         Hợp đồng Frame
+src/vision/       YuNet detector, FaceTracker và FacePipeline
 src/ui/           Overlay khóa điều khiển
 src/session.py    Warm-up, phép đo, dọn tài nguyên
 src/app.py        CLI preview / benchmark / doctor

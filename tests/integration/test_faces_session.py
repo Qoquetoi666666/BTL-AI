@@ -1,0 +1,74 @@
+"""Session audit and failure paths with face analysis; no live camera required."""
+
+from dataclasses import replace
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from src.config import DEFAULT_FACE_CONFIG, load_config
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack
+from src.event_log import EventLog
+from src.session import run_capture
+from src.vision import VisionError
+from tests.integration.test_session import FakeClock, FakeSource
+
+
+class FacesSessionTests(unittest.TestCase):
+    def run_faces(self, pipeline):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.path = Path(temporary.name) / "audit.jsonl"
+        self.clock = FakeClock()
+        self.source = FakeSource(self.clock)
+        config = replace(load_config(DEFAULT_FACE_CONFIG), warmup_frames=0)
+        with EventLog(self.path, stage=1) as log:
+            return run_capture(config, 1, False, log,
+                               source_factory=lambda **_: self.source, clock=self.clock,
+                               pipeline_factory=lambda _: pipeline)
+
+    def test_multiface_analysis_is_audited_without_ever_granting_authorization(self):
+        class Pipeline:
+            def process(self, frame):
+                detection = FaceDetection((1, 1, 12, 15), .95)
+                track = FaceTrack(7, detection.bbox, .95, "GOOD", (), frame.timestamp_ms)
+                return FaceAnalysis((detection,), (track,))
+
+        report = self.run_faces(Pipeline())
+        self.assertEqual(report["status"], "completed")
+        self.assertEqual(report["vision"]["frames_processed"], 8)
+        self.assertEqual(report["vision"]["max_faces_in_frame"], 1)
+        self.assertEqual(report["vision"]["track_ids_seen"], [7])
+        self.assertEqual(report["commands_emitted"], 0)
+        self.assertTrue(self.source.closed)
+        records = [json.loads(line) for line in self.path.read_text().splitlines()]
+        self.assertTrue(all(r["stage"] == 1 and r["decision"] == "DENY" for r in records))
+        self.assertEqual(sum(r["event"] == "face_frame" for r in records), 8)
+
+    def test_inference_error_stops_and_releases_camera(self):
+        class BrokenPipeline:
+            def process(self, frame):
+                raise VisionError("inference failed")
+
+        report = self.run_faces(BrokenPipeline())
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["vision"]["frames_processed"], 0)
+        self.assertEqual(self.source.reads, 1)
+        self.assertTrue(self.source.closed)
+        self.assertEqual(report["auth_status"], "LOCKED")
+
+    def test_model_initialization_error_occurs_before_camera_acquisition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "init-failure.jsonl"
+            acquired = []
+
+            def broken_factory(config):
+                raise VisionError("model unavailable")
+
+            with EventLog(path, stage=1) as log:
+                report = run_capture(load_config(DEFAULT_FACE_CONFIG), 1, False, log,
+                                     source_factory=lambda **_: acquired.append(True),
+                                     pipeline_factory=broken_factory)
+            self.assertEqual(report["status"], "failed")
+            self.assertEqual(acquired, [])
+            self.assertEqual(report["commands_emitted"], 0)

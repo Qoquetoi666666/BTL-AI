@@ -5,7 +5,7 @@ import unittest
 
 import yaml
 
-from src.config import ConfigError, DEFAULT_CONFIG, ROOT, load_config
+from src.config import ConfigError, DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, ROOT, load_config
 
 
 class ConfigTests(unittest.TestCase):
@@ -46,6 +46,38 @@ class ConfigTests(unittest.TestCase):
     def test_missing_file_has_readable_error(self):
         with self.assertRaisesRegex(ConfigError, "Không đọc được"):
             load_config(Path("/nonexistent/btl-config.yaml"))
+
+    def test_faces_config_resolves_model_and_keeps_baseline_stage_zero(self):
+        config = load_config(DEFAULT_FACE_CONFIG)
+        self.assertEqual(config.stage, 1)
+        self.assertTrue(config.face_detector.model_path.is_absolute())
+        self.assertEqual(len(config.face_detector.model_sha256), 64)
+        self.assertGreater(config.face_detector.top_k, 1)
+        self.assertEqual(load_config().stage, 0)
+
+    def test_rejects_invalid_face_and_tracker_parameters(self):
+        original = yaml.safe_load(DEFAULT_FACE_CONFIG.read_text())
+        changes = [
+            ("face_detector", "score_threshold", 1.1),
+            ("face_detector", "nms_threshold", 0),
+            ("face_detector", "top_k", 0),
+            ("face_detector", "min_face_size", -1),
+            ("face_detector", "min_blur_variance", float("nan")),
+            ("face_detector", "min_quality_score", .5),
+            ("face_detector", "model_sha256", "wrong"),
+            ("tracker", "min_iou", 0),
+            ("tracker", "ambiguity_margin", 1.1),
+            ("tracker", "max_missing_ms", -1),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "faces.yaml"
+            for section, key, value in changes:
+                with self.subTest(section=section, key=key):
+                    raw = deepcopy(original)
+                    raw[section][key] = value
+                    path.write_text(yaml.safe_dump(raw))
+                    with self.assertRaises(ConfigError):
+                        load_config(path)
 
 
 if __name__ == "__main__":
