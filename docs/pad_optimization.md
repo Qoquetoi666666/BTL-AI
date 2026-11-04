@@ -1,5 +1,11 @@
 # Tối ưu Face Anti-Spoofing: chất lượng và quyết định theo thời gian
 
+Giai đoạn chẩn đoán tiếp theo: [PAD Score & Crop Audit](pad-score-crop-audit-report.md).
+Đã xuất đủ 143 score và correlation geometry/blur; không sửa crop/gate từ
+tương quan. Có exact-input capture theo opt-in mỗi lượt và kế hoạch khoảng
+cách 60/80/100 cm riêng (0/36), không là test accuracy chính thức. Model,
+YAML và policy giữ nguyên; [lệnh thử mới](pad_score_crop_audit.md).
+
 Cập nhật sau trial143 frame: [báo cáo chẩn đoán và confirmation offline](pad-veto-report.md).
 Firstveto do một frame, negative latch không bật; bỏ chặn pending negative
 tạo37 prefix LIVE trước khi negative muộn được xác nhận nên bị loại. Không

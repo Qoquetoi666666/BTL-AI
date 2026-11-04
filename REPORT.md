@@ -1,5 +1,14 @@
 # Báo cáo pilot Face Anti-Spoofing
 
+**PAD Score & Crop Audit:** đã phân tích đủ 143 score với đồ thị frame 21/71/139.
+Tương quan score–diện tích bbox Pearson 0.9085 ở level còn 0.0530 ở sai phân;
+chưa chứng minh crop gây đổi nhãn. Giữ nguyên model/YAML/quality/Temporal và
+UNKNOWN gốc. Có capture đúng tensor 80×80 theo consent riêng lượt, chức năng
+xóa và dataset `pad_score_crop_distance_v1` chẩn đoán 36 lượt, hiện 0/36.
+[Báo cáo, 580/580 regression và các giới hạn](docs/pad-score-crop-audit-report.md),
+[hướng dẫn Ubuntu](docs/pad_score_crop_audit.md). Không gộp audit này vào pilot
+22 attempt hoặc test chính thức 0/80 bên dưới, không công bố accuracy từ audit.
+
 **Chẩn đoán mới cho T01_P01_001 của run051328:** đủ143 score,40 LIVE/27 SPOOF/
 76 gray UNKNOWN; veto đầu ở frame21 đơn lẻ, negative_latch chưa từng bật.
 Cuối lượt có negative đủ thời gian; probe trì hoãn veto tạo37 prefix LIVE khi

@@ -68,7 +68,8 @@ def fingerprint(config_path):
     except (OSError, subprocess.CalledProcessError):
         commit = "UNVERSIONED"
     sources = [*sorted((ROOT / "src").rglob("*.py")),
-               *sorted((ROOT / "evaluation").glob("*.py")), ROOT / "scripts/eval_pad.sh"]
+               *sorted((ROOT / "evaluation").glob("*.py")), ROOT / "scripts/eval_pad.sh",
+               ROOT / "scripts/pad_audit.sh"]
     models = {}
     for name, model in (("face_detector", config.face_detector), ("pad", config.pad)):
         actual = file_hash(model.model_path)

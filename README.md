@@ -1,5 +1,14 @@
 # BTL AI — Face Anti-Spoofing
 
+**PAD Score & Crop Audit:** đã xuất đồ thị 143 score, đánh dấu frame 21/71/139
+và kiểm tra tương quan bbox/crop/blur. Tương quan level không đủ chứng minh
+nguyên nhân; giữ nguyên model, cấu hình và policy từ chối. Có input capture
+80×80 theo consent riêng từng lượt, chức năng xóa và kế hoạch khoảng cách
+60/80/100 cm version riêng (36 lượt, chưa thu).
+[Báo cáo và 580/580 regression](docs/pad-score-crop-audit-report.md),
+[lệnh Ubuntu](docs/pad_score_crop_audit.md). Mặc định không lưu ảnh; audit không
+được dùng công bố accuracy chính thức.
+
 Đã phân tích đủ143 frame của ca LIVE→UNKNOWN và thử confirmation offline:
 veto bắt đầu từ một frame nhưng cuối lượt có negative ổn định. Phương án tạo
 LIVE khi nghi ngờ chưa giải quyết bị loại, giữ nguyên policy vận hành/model.

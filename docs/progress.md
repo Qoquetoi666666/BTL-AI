@@ -4,6 +4,14 @@ Cập nhật ngày **04/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
+PAD Score & Crop Audit đã xuất đồ thị đủ 143 frame, đánh dấu 21/71/139 và
+phân tích 22 feature/sai phân. Chưa đủ bằng chứng sửa crop hoặc ngưỡng. Input
+capture đúng tensor chỉ bật theo consent mỗi lượt, có xóa cục bộ; kế hoạch
+60/80/100 cm version riêng có 36 lượt, chưa thu lượt mới. Giữ model, YAML,
+policy và CSV gốc; không dùng audit làm accuracy official.
+[Báo cáo và 580/580 regression](pad-score-crop-audit-report.md),
+[lệnh Ubuntu](pad_score_crop_audit.md). Các số test bên dưới là checkpoint lịch sử.
+
 Đã chẩn đoán trial143 frame `T01_P01_001` của run051328:143 score hợp lệ,
 40 LIVE/27 SPOOF/76 gray; firstveto21 đơn lẻ, negative_latch không bật,
 stable counters bị xóa khi conflict. Negative muộn đủ250 ms; probe confirmation
