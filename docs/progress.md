@@ -4,6 +4,16 @@ Cập nhật ngày **04/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
+Đã chẩn đoán trial143 frame `T01_P01_001` của run051328:143 score hợp lệ,
+40 LIVE/27 SPOOF/76 gray; firstveto21 đơn lẻ, negative_latch không bật,
+stable counters bị xóa khi conflict. Negative muộn đủ250 ms; probe confirmation
+cho37 prefix LIVE trước đó nên bị loại khỏi triển khai. Guarded giữ UNKNOWN,
+chưa giảm BPNRR. Đã đối chiếu pilot22 và exploratory104 raw LIVE riêng;
+**516/516 test PASS**, không thay model/gate hoặc kết quả gốc. Xem
+[báo cáo chẩn đoán và regression](pad-veto-report.md). Checkpoint phân tích
+`fece88f`, offline ablation `ef8c113`. Run143 giữ như lịch sử; đổi code cần
+validation run mới nếu thu tiếp, không cập nhật fingerprint cũ.
+
 Yêu cầu mới: tối ưu Adaptive Quality + Temporal Decision. Đã lưu checkpoint
 baseline `73b64cc` (380 test), adapter quality `4729ed6` (22 test chuyên biệt),
 Temporal/ablation `d202a5d` (40 test chuyên biệt). Model, preprocessing và

@@ -30,14 +30,14 @@ của model-score vì không có pixel gốc; không quy kết do kính/ánh sá
 
 ![143 raw scores và hai cờ khác nhau](evidence/pad-veto-step1-timeline.png)
 
-`frame_idx` đánh số từ 0. Tại **frame21** (frame thứ22), timestamp arrival
-11894369 ms, decision11894401 ms, khoảng1.225 giây từ frame đầu:
-score0.110371 ≤0.2, mặt GOOD/current/ACTIVE, track1/epoch0, không invalidation.
+`frame_idx` đánh số từ 0. Tại **frame 21** (frame thứ 22), timestamp arrival
+11894369 ms, decision 11894401 ms, khoảng1.225 giây từ frame đầu:
+score 0.110371 ≤0.2, mặt GOOD/current/ACTIVE, track1/epoch0, không invalidation.
 Code cũ đặt `_spoof_veto=True` ngay cho **một** frame. Frame22/23 trở lại
 gray UNKNOWN. Ngưỡng3 frame/250 ms **chưa được kiểm tra** ở nhánh đặt veto.
 
-Trước raw LIVE đầu tiên ở **frame71**, có8 burst SPOOF: bảy burst đơn frame
-và burst34–37 có4 frame nhưng chỉ161 ms, không đủ250 ms. Như vậy veto ban
+Trước raw LIVE đầu tiên ở **frame 71**, có 8 burst SPOOF: bảy burst đơn frame
+và burst34–37 có 4 frame nhưng chỉ 161 ms, không đủ 250 ms. Như vậy veto ban
 đầu không được xác nhận bằng một chuỗi negative đạt tiêu chí Temporal.
 Điều đó không chứng minh mọi SPOOF trong cả trial chỉ là nhiễu vô hại.
 
@@ -47,7 +47,7 @@ và burst34–37 có4 frame nhưng chỉ161 ms, không đủ250 ms. Như vậy v
 | 34–37 | 4 | 161 | Không |
 | 123–127 | 5 | 232 | Không |
 | 129–131 | 3 | 114 | Không |
-| **134–140** | **7** | **336** | **Có, lần đầu tại frame139** |
+| **134–140** | **7** | **336** | **Có, lần đầu tại frame 139** |
 | 142 | 1 | 0 | Không |
 
 Chuỗi134–140 xuất hiện sau đoạn LIVE kéo dài. Do đó bỏ hoàn toàn bằng chứng
@@ -55,41 +55,41 @@ negative đầu lượt và nhận LIVE giữa lượt có thể che một tín 
 tin cậy xuất hiện muộn. Phải kiểm tra cả `ever_accepted_live` của phương án
 offline, không chỉ final UNKNOWN.
 
-## 2. Vì sao hai bộ đếm bằng0, negative_latch có bật không?
+## 2. Vì sao hai bộ đếm bằng 0, negative_latch có bật không?
 
-Frame71 làm `_raw_live_seen=True` trong khi veto từ frame21 vẫn true. Nhánh
+Frame71 làm `_raw_live_seen=True` trong khi veto từ frame 21 vẫn true. Nhánh
 `CONFLICTING_PAD_EVIDENCE` gọi `_clear_stability()` rồi return: xóa live deque,
 spoof deque, dấu negative gần nhất và negative latch **trước** khi tích lũy
 score hiện tại. Mọi frame sau tiếp tục vào nhánh này, nên final
 `stable_live_frames=0`, `stable_spoof_frames=0`.
 
 Hai số0 là độ dài deque **sau reset**, không phải tổng frame LIVE/SPOOF của
-trial. Trước conflict, spoof deque từng đạt4 nhưng span161 ms; live deque
+trial. Trước conflict, spoof deque từng đạt 4 nhưng span161 ms; live deque
 chưa tích lũy được frame nào vì raw LIVE đầu tiên đã conflict.
 
-**Negative latch không bật ở bất kỳ prefix nào trong143 frame.** Nó chỉ bật
-sau negative ổn định; không bị kích hoạt bởi frame21. Chuỗi134–140 đủ điều
+**Negative latch không bật ở bất kỳ prefix nào trong 143 frame.** Nó chỉ bật
+sau negative ổn định; không bị kích hoạt bởi frame 21. Chuỗi134–140 đủ điều
 kiện theo raw timeline, nhưng code đã return vì conflict nên không bật latch.
 Nguyên nhân khóa ban đầu là single-frame `spoof_veto`, không phải latch.
 
 ## 3. Quality và crop
 
-143/143 mặt GOOD, context AVAILABLE, track1/epoch0 ACTIVE; tuổi frame21–39 ms.
-Confidence0.928595–0.938572 (>0.9), blur variance113.944–148.950 (>40), kích
-thước mặt146.53–171.35 ×201.41–232.45 px (>48). Không có score bị loại, không
+143/143 mặt GOOD, context AVAILABLE, track1/epoch0 ACTIVE; tuổi frame 21–39 ms.
+Confidence 0.928595–0.938572 (>0.9), blur variance 113.944–148.950 (>40), kích
+thước mặt 146.53–171.35 ×201.41–232.45 px (>48). Không có score bị loại, không
 có retry detector hoặc mất continuity. Hạ quality threshold không giải quyết
 nguyên nhân được ghi trong lượt này.
 
-Ảnh640×480; requested crop2.7 nhưng crop thực khoảng2.065–2.388 do giới hạn
-chiều cao, vẫn đạt minimum2.0. Không phải INSUFFICIENT_CONTEXT. Hợp đồng
-MiniFASNetV2 vẫn80×80 BGR float32 NCHW raw0–255; không normalize/RGB/padding
+Ảnh640×480; requested crop 2.7 nhưng crop thực khoảng2.065–2.388 do giới hạn
+chiều cao, vẫn đạt minimum 2.0. Không phải INSUFFICIENT_CONTEXT. Hợp đồng
+MiniFASNetV2 vẫn 80×80 BGR float32 NCHW raw0–255; không normalize/RGB/padding
 hoặc thu nhỏ bbox để lách context. Không còn ảnh nên không thể xem lại chính
-xác80×80, độ chói hoặc phản xạ; kích thước/tensor contract dựa trên mã nguồn
+xác 80×80, độ chói hoặc phản xạ; kích thước/tensor contract dựa trên mã nguồn
 và regression, không thay cho kiểm tra pixel của lượt này.
 
 Đề xuất quality/crop: giữ các gate, log đủ trước/sau; khi có dữ liệu pixel
 được người thử cho phép, đối chiếu ảnh gốc và crop. Có thể validation riêng
-việc lùi camera để có đủ crop2.7, giữ góc/ánh sáng còn lại; chưa có dữ liệu để
+việc lùi camera để có đủ crop 2.7, giữ góc/ánh sáng còn lại; chưa có dữ liệu để
 khẳng định crop là nguyên nhân hay thay crop/preprocessing.
 
 ## 4. Regression và bước tiếp theo

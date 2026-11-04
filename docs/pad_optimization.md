@@ -1,5 +1,10 @@
 # Tối ưu Face Anti-Spoofing: chất lượng và quyết định theo thời gian
 
+Cập nhật sau trial143 frame: [báo cáo chẩn đoán và confirmation offline](pad-veto-report.md).
+Firstveto do một frame, negative latch không bật; bỏ chặn pending negative
+tạo37 prefix LIVE trước khi negative muộn được xác nhận nên bị loại. Không
+thay policy vận hành hoặc sửa kết quả gốc;516/516 regression PASS.
+
 Bản triển khai hiện tại gồm các checkpoint riêng, có số liệu và regression:
 [0 — phân tích baseline](pad-optimization-stage0.md),
 [1 — Adaptive Quality](pad-optimization-stage1.md),

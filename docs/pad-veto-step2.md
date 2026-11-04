@@ -1,10 +1,10 @@
 # Offline: xác nhận negative qua nhiều frame và kiểm tra rủi ro LIVE sớm
 
-Tiếp theo [phân tích đủ143 frame](pad-veto-step1.md), thử các phương án trên
+Tiếp theo [phân tích đủ 143 frame](pad-veto-step1.md), thử các phương án trên
 **cùng score, cùng timestamp, cùng bbox/quality/track input**. Không gọi model,
 không mở camera, không sửa nhãn hoặc bất kỳ trial/frame CSV gốc nào. Giữ
-MiniFASNetV2, LIVE≥0.9/SPOOF≤0.2, positive3 frame/250 ms, window1 giây, gap500 ms.
-Tập143 frame là một trial; pilot cũ22 attempt và exploratory replay được báo
+MiniFASNetV2, LIVE≥0.9/SPOOF≤0.2, positive 3 frame/250 ms, window1 giây, gap500 ms.
+Tập143 frame là một trial; pilot cũ 22 attempt và exploratory replay được báo
 cáo riêng, không gộp mẫu số hoặc biến frame thành trial độc lập.
 
 ## 1. Phương án và nguyên tắc an toàn
@@ -44,11 +44,11 @@ nhận lịch sử cũ không đổi. Probe không được đưa vào YAML ho�
 
 Tắt latch không thay đổi143 prefix của trial này: nguyên nhân đầu tiên là
 veto đơn lẻ, không phải latch. Với probe, current raw LIVE ổn định cho phép
-LIVE ở frame76, khoảng4.258 giây từ valid face đầu, chỉ289 ms từ raw LIVE
-đầu. Negative ở frame21 vẫn chưa được giải quyết. Sau đó chuỗi SPOOF134–140
-đủ thời gian tại frame139; final lại UNKNOWN vì có cả hai loại bằng chứng.
+LIVE ở frame 76, khoảng4.258 giây từ valid face đầu, chỉ289 ms từ raw LIVE
+đầu. Negative ở frame 21 vẫn chưa được giải quyết. Sau đó chuỗi SPOOF134–140
+đủ thời gian tại frame 139; final lại UNKNOWN vì có cả hai loại bằng chứng.
 
-**Loại probe khỏi triển khai.** Nhìn riêng final sẽ bỏ sót37 lần LIVE trong
+**Loại probe khỏi triển khai.** Nhìn riêng final sẽ bỏ sót 37 lần LIVE trong
 khi nghi ngờ còn tồn tại. Trial thật được xác nhận LIVE nên không gọi nó là
 attack bị lọt; đây là vi phạm quy tắc không tự chấp nhận khi negative chưa
 giải quyết. Một sequence tấn công tổng hợp EXAMPLE_ONLY có isolated SPOOF rồi
@@ -62,7 +62,7 @@ trial là ước lượng tổng quát.
 
 ## 3. So sánh pilot cũ và video phát lại
 
-Pilot cũ22 attempt, bao gồm hai ERROR và hai retry; same-input replay với
+Pilot cũ 22 attempt, bao gồm hai ERROR và hai retry; same-input replay với
 historical acquisition clock/finish proxy, không có bbox/epoch của CSV cũ:
 
 | Phương án | LIVE/SPOOF/UNKNOWN/ERROR | Non-response | APNRR | BPNRR | Genuine denial | Attack accept |
@@ -74,26 +74,26 @@ historical acquisition clock/finish proxy, không có bbox/epoch của CSV cũ:
 
 APCER PRINT/PHONE/REPLAY của temporal_v2/probe/guarded:0/2,0/4,0/4; BPCER0/3.
 Latch-off chỉ còn0/1,0/3,0/1 binary. Planned-only20 lưu riêng trong JSON:
-temporal/probe/guarded12 binary/8 non-response, APNRR6/15=40%, BPNRR2/5=40%;
-latch-off7 binary/13 non-response và không còn replay binary nên APCER_REPLAY,
+temporal/probe/guarded12 binary / 8 non-response, APNRR6/15=40%, BPNRR2/5=40%;
+latch-off7 binary / 13 non-response và không còn replay binary nên APCER_REPLAY,
 ACER liên quan N/A. Các tỷ lệ outcome lấy trực tiếp các count/mẫu số trong JSON;
 giữ nguyên hai ERROR, không bỏ trial hoặc đổi UNKNOWN thành SPOOF cho metric.
 
-Không có attack raw LIVE trong pilot16 attack attempt nên tập này không phân
+Không có attack raw LIVE trong pilot 16 attack attempt nên tập này không phân
 biệt được rủi ro hồi phục sau isolated negative. Chưa có căn cứ nói probe an
 toàn chỉ vì nó không tăng attack accept trên tập nhỏ này.
 
-Đã đọc lại **toàn bộ1146 face_frame event** của exploratory replay
+Đã đọc lại **toàn bộ 1146 face_frame event** của exploratory replay
 `20261103T180952-9f7819f4`, không chỉ trích105 score tốt:932 NO_FACE,110 UNKNOWN,
 104 raw LIVE. Ground-truth category dựa vào `test_case=replay_video` đã ghi
 trong companion JSON; không suy từ tên file hoặc dự đoán. Track/epoch có log,
 nhưng clock chỉ arrival proxy; score nguồn chịu identity gate cũ, không có
-bằng chứng PLAY độc lập cho toàn phiên. Không trộn vào metric trial8 giây.
+bằng chứng PLAY độc lập cho toàn phiên. Không trộn vào metric trial 8 giây.
 
 **Cả bốn engine offline đều từng nhận LIVE** trên chuỗi passive đó, lần đầu
 384 ms từ valid scored face đầu. Đây là counterfactual của classifier thụ
 động, không phải hệ thống active challenge/cấp quyền gốc đã phát LIVE. Điểm
-yếu104 raw LIVE replay chưa được sửa: khi model trả LIVE kéo dài và không có
+yếu 104 raw LIVE replay chưa được sửa: khi model trả LIVE kéo dài và không có
 negative, Temporal đơn thuần không tự biết đó là video giả. Chưa thay model,
 checkpoint hoặc nới ngưỡng để che điểm yếu này.
 
@@ -101,12 +101,12 @@ checkpoint hoặc nới ngưỡng để che điểm yếu này.
 
 Latency chấp nhận đo từ arrival của **valid face đầu tiên** đến causal current
 LIVE; thêm thời gian từ raw LIVE đầu để tách thời gian quan sát và stability.
-Với old/guarded ở trial143, latency accept là **N/A/censored**, không phải0 ms
+Với old/guarded ở trial 143, latency accept là **N/A/censored**, không phải0 ms
 hoặc8.04 giây. Trial8.040122 giây là cửa sổ đo, không phải thời gian xác nhận.
 Probe4.258 giây là lần chấp nhận bị cấm; không phải thành tích latency.
 
-Đo webcam gốc143 mẫu: FPS17.786; PAD p953.745 ms, pipeline p9532.208 ms,
-decision p950.500 ms. Offline update p95 khoảng0.012–0.020 ms mỗi phương án
+Đo webcam gốc143 mẫu: FPS17.786; PAD p95 3.745 ms, pipeline p95 32.208 ms,
+decision p95 0.500 ms. Offline update p95 khoảng 0.012–0.020 ms mỗi phương án
 trong snapshot2 chỉ quanh engine call, không có model/camera/diagnostic JSON/
 UI/I/O; không dùng nó để khẳng định pipeline nhanh hơn. Chưa tối ưu độ trễ
 hoặc giảm stability khi phân loại còn mâu thuẫn.

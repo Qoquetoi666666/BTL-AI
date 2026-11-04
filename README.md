@@ -1,5 +1,10 @@
 # BTL AI — Face Anti-Spoofing
 
+Đã phân tích đủ143 frame của ca LIVE→UNKNOWN và thử confirmation offline:
+veto bắt đầu từ một frame nhưng cuối lượt có negative ổn định. Phương án tạo
+LIVE khi nghi ngờ chưa giải quyết bị loại, giữ nguyên policy vận hành/model.
+Xem [báo cáo nguyên nhân, ablation và516/516 regression](docs/pad-veto-report.md).
+
 **Adaptive Quality + Temporal Decision đã có bản validation riêng.** Giữ nguyên
 MiniFASNetV2, preprocessing và ngưỡng; chưa đổi default ứng dụng. Ablation offline
 22 lượt giảm một attack non-response, BPNRR chưa giảm. Xem

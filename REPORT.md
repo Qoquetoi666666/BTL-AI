@@ -1,5 +1,13 @@
 # Báo cáo pilot Face Anti-Spoofing
 
+**Chẩn đoán mới cho T01_P01_001 của run051328:** đủ143 score,40 LIVE/27 SPOOF/
+76 gray UNKNOWN; veto đầu ở frame21 đơn lẻ, negative_latch chưa từng bật.
+Cuối lượt có negative đủ thời gian; probe trì hoãn veto tạo37 prefix LIVE khi
+nghi ngờ chưa được giải quyết nên bị loại. Giữ kết quả gốc UNKNOWN; không
+đổi model/threshold hoặc bật probe. [Báo cáo nguyên nhân, before/after, replay,
+quality/crop và516 regression test](docs/pad-veto-report.md). Lượt mới thuộc
+validation riêng, không cộng vào22 attempt pilot lịch sử bên dưới.
+
 **Cập nhật tối ưu Adaptive Quality + Temporal:** đã triển khai các candidate
 riêng, giữ nguyên model/ngưỡng và số liệu baseline bên dưới. So sánh offline
 22 attempt: biến thể negative latch giảm non-response **10/22→9/22**, APNRR
