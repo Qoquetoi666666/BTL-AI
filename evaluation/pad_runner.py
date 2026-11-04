@@ -66,7 +66,8 @@ def _utc():
 
 def run_trial(config, spec, *, source=None, detector=None, pad=None,
               clock=time.monotonic, utc_now=_utc, display_factory=TrialDisplay,
-              countdown_seconds=8, on_frame=None, optimization=None):
+              countdown_seconds=8, on_frame=None, optimization=None,
+              pad_factory=None, audit_capture=None):
     """Return (trial row, frame rows); injected dependencies never require a camera.
 
     Setup/warmup/countdown are excluded from measurements. Every frame completed
@@ -145,7 +146,9 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
 
     try:
         detector = detector or FaceDetector(config.face_detector)
-        pad = pad or PassivePAD(config.pad)
+        if pad_factory is not None and (not callable(pad_factory) or pad is not None):
+            raise ValueError('Select either an injected pad or a callable pad_factory')
+        pad = pad or (pad_factory(config.pad) if pad_factory is not None else PassivePAD(config.pad))
         if optimization is not None:
             from src.vision.adaptive_quality import AdaptiveQuality, AdaptiveQualityConfig
             from src.vision.temporal_decision import TemporalConfig, TemporalDecision
@@ -298,7 +301,7 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
         error = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
     finally:
         # Attempt every cleanup even if timing or an earlier resource release fails.
-        for resource in (source, ui):
+        for resource in (source, ui, audit_capture):
             if resource is not None:
                 try:
                     resource.close()
@@ -309,6 +312,11 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
         except Exception as exc:
             camera_metadata["source_info_status"] = "ERROR"
             error = f"{error + '; ' if error else ''}CAMERA_METADATA: {exc}"
+        if audit_capture is not None:
+            try:
+                camera_metadata['score_crop_capture'] = json.loads(json.dumps(audit_capture.info(), allow_nan=False))
+            except Exception as exc:
+                error = f"{error + '; ' if error else ''}CAPTURE_METADATA: {exc}"
         if started is not None and end is None:
             try:
                 end = now()
