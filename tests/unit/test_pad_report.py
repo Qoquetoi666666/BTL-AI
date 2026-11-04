@@ -7,11 +7,14 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from dataclasses import asdict
 
 from evaluation.pad_metrics import TRIAL_COLUMNS
 from evaluation.pad_protocol import append_csv, digest, write_json
 from evaluation.pad_report import report_run
-from evaluation.pad_runner import EXTRA_TRIAL_COLUMNS, FRAME_COLUMNS
+from evaluation.pad_runner import DIAGNOSTIC_FRAME_COLUMNS, EXTRA_TRIAL_COLUMNS, FRAME_COLUMNS
+from src.vision.adaptive_quality import AdaptiveQualityConfig
+from src.vision.temporal_decision import TemporalConfig, TemporalDecision
 
 
 class PADReportTests(unittest.TestCase):
@@ -63,6 +66,76 @@ class PADReportTests(unittest.TestCase):
             (self.directory / name).unlink(missing_ok=True)
         append_csv(self.directory / "trials.csv", tuple(TRIAL_COLUMNS) + EXTRA_TRIAL_COLUMNS, trials)
         append_csv(self.directory / "frame_predictions.csv", FRAME_COLUMNS, frames)
+
+    def temporal_profile(self, **changes):
+        parameters = asdict(TemporalConfig(keep_scored_gray=True, final_negative_latch=True))
+        parameters.update(changes)
+        quality = asdict(AdaptiveQualityConfig())
+        quality["retry_scales"] = list(quality["retry_scales"])
+        settings = {"profile": "temporal_negative_latch", "decision_policy": "temporal_v2",
+                    "temporal": parameters, "quality": quality, "tracking": True}
+        optimization = {"path": "SYNTHETIC_PROFILE", "sha256": "f" * 64,
+                        "profile": settings["profile"], "settings": settings}
+        self.config["optimization"] = optimization
+        self.config["fingerprint"].update(optimization=optimization, decision_policy="temporal_v2")
+        self.config["fingerprint_sha256"] = digest(self.config["fingerprint"])
+        write_json(self.directory / "config.json", self.config)
+        return settings
+
+    def temporal_fixture(self, labels, *, index=0, epochs=None, invalidations=None,
+                         finish_ms=None, error=False, face_counts=None):
+        settings = self.config["optimization"]["settings"]
+        engine = TemporalDecision(TemporalConfig(**settings["temporal"]))
+        base = self.trial(index)
+        frames = []
+        for frame_index, label in enumerate(labels):
+            decision_time = 1000 + frame_index * 100
+            invalidate = invalidations[frame_index] if invalidations else None
+            age = 501 if invalidate == "STALE_FRAME" else -1 if invalidate == "FUTURE_FRAME" else 5
+            raw_time = decision_time - age
+            face_count = face_counts[frame_index] if face_counts else 0 if label == "NO_FACE" else 1
+            key = [1, epochs[frame_index] if epochs else 0] if face_count == 1 else None
+            status = "REACQUIRED" if invalidate == "TRACK_REACQUIRED" else "ACTIVE" if face_count == 1 else None
+            if invalidate == "TRACK_ASSOCIATION_UNCERTAIN":
+                key, status = None, None
+            score = .95 if label == "LIVE" else .1 if label == "SPOOF" else None
+            reason = "LOW_QUALITY" if label == "UNKNOWN" else label
+            payload = {"label": "UNKNOWN" if invalidate else label,
+                       "score": None if invalidate else score,
+                       "quality_good": score is not None and not bool(invalidate),
+                       "track_key": key, "invalidate_reason": invalidate,
+                       "spoof_veto_only": bool(invalidate and label == "SPOOF")}
+            result = engine.update(decision_time, payload["label"], score=payload["score"],
+                                   face_count=face_count, track_key=tuple(key) if key else None,
+                                   quality_good=payload["quality_good"], reason=invalidate or reason)
+            if invalidate:
+                result = engine.invalidate_current(invalidate, spoof_evidence=payload["spoof_veto_only"])
+            track = {"track_id": key[0], "continuity_epoch": key[1], "tracking_status": status,
+                     "quality_status": "GOOD" if score is not None else "UNCERTAIN", "last_seen_ms": raw_time} if key else None
+            diagnostics = {"quality": {}, "tracks": [track] if track else [],
+                           "selected_tracking_status": status, "frame_age_ms": age, "temporal_input": payload}
+            frames.append(self.frame(base, frame_index, timestamp_ms=raw_time, face_detected=face_count > 0,
+                                     face_count=face_count, pad_label=label, pad_score=score,
+                                     inference_ms=2 if score is not None else None, reason=reason,
+                                     decision_label=result.status, decision_reason=result.reason,
+                                     ever_accepted_live=result.ever_accepted_live,
+                                     face_track_id=key[0] if key else None,
+                                     continuity_epoch=key[1] if key else None,
+                                     quality_json=json.dumps(diagnostics), decision_ms=.1,
+                                     decision_timestamp_ms=decision_time))
+        actual_finish = finish_ms if finish_ms is not None else 1000 + max(0, len(frames)-1) * 100 + 5
+        result = engine.finish(actual_finish, error=error)
+        metadata = {"decision_finish_timestamp_ms": actual_finish, "temporal_final": asdict(result),
+                    "optimization_profile": settings["profile"]}
+        trial = self.trial(index, result.status, ever_accepted_live=result.ever_accepted_live,
+                           frames_processed=len(frames), camera_metadata_json=json.dumps(metadata))
+        return trial, frames
+
+    def save_temporal(self, trials, frames):
+        for name in ("trials.csv", "frame_predictions.csv"):
+            (self.directory / name).unlink(missing_ok=True)
+        append_csv(self.directory / "trials.csv", tuple(TRIAL_COLUMNS) + EXTRA_TRIAL_COLUMNS, trials)
+        append_csv(self.directory / "frame_predictions.csv", DIAGNOSTIC_FRAME_COLUMNS, frames)
 
     def test_empty_run_has_null_metrics_and_no_fake_charts(self):
         result = report_run(self.directory)
@@ -219,6 +292,185 @@ class PADReportTests(unittest.TestCase):
         (self.directory / "confusion_matrix.png").write_bytes(b"STALE")
         report_run(self.directory, plots=False)
         self.assertFalse((self.directory / "confusion_matrix.png").exists())
+
+    def test_temporal_empty_candidate_and_raw_live_without_stable_acceptance(self):
+        self.temporal_profile()
+        self.save_temporal([], [])
+        empty = report_run(self.directory, plots=False)
+        self.assertEqual(empty["status"], "NOT_EVALUATED")
+        trial, frames = self.temporal_fixture(["LIVE"])
+        self.save_temporal([trial], frames)
+        result = report_run(self.directory, plots=False)
+        self.assertEqual(trial["final_decision"], "UNKNOWN")
+        self.assertFalse(trial["ever_accepted_live"])
+        self.assertEqual(result["counts"]["nonresponse_trials"], 1)
+        self.assertEqual(result["timing"]["decision_ms"]["samples"], 1)
+        self.assertEqual(result["provenance"]["optimization"], self.config["optimization"])
+
+    def test_temporal_prefix_labels_reasons_and_sticky_tampering_rejected(self):
+        self.temporal_profile()
+        trial, original = self.temporal_fixture(["LIVE"] * 4)
+        for field, value in (("decision_label", "LIVE"), ("decision_reason", "FABRICATED"),
+                             ("ever_accepted_live", True)):
+            frames = [dict(row) for row in original]
+            frames[0][field] = value
+            self.save_temporal([trial], frames)
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "prefix"):
+                report_run(self.directory, plots=False)
+        changed_trial = dict(trial, final_decision="UNKNOWN", valid_processed=False,
+                             ever_accepted_live=False)
+        self.save_temporal([changed_trial], original)
+        with self.assertRaisesRegex(ValueError, "final/sticky"):
+            report_run(self.directory, plots=False)
+
+    def test_temporal_negative_latch_final_differs_from_raw_and_last_frame_decision(self):
+        self.temporal_profile()
+        trial, frames = self.temporal_fixture(["SPOOF"] * 4 + ["UNKNOWN"] * 6, index=15)
+        self.assertEqual(frames[-1]["pad_label"], "UNKNOWN")
+        self.assertEqual(frames[-1]["decision_label"], "UNKNOWN")
+        self.assertEqual(trial["final_decision"], "SPOOF")
+        self.save_temporal([trial], frames)
+        result = report_run(self.directory, plots=False)
+        self.assertEqual(result["metrics"]["apcer_replay_video_percent"], 0)
+
+    def test_temporal_epoch_change_clears_negative_latch_and_cannot_be_hidden(self):
+        self.temporal_profile()
+        trial, frames = self.temporal_fixture(["SPOOF"] * 4 + ["UNKNOWN"], index=15,
+                                              epochs=[0, 0, 0, 0, 1],
+                                              invalidations=[None] * 4 + ["TRACK_REACQUIRED"])
+        self.assertEqual(trial["final_decision"], "UNKNOWN")
+        self.save_temporal([trial], frames)
+        report_run(self.directory, plots=False)
+        frames[-1]["continuity_epoch"] = 0
+        self.save_temporal([trial], frames)
+        with self.assertRaisesRegex(ValueError, "track key"):
+            report_run(self.directory, plots=False)
+
+    def test_temporal_post_cleanup_expiry_and_finish_clock_tampering(self):
+        self.temporal_profile()
+        trial, frames = self.temporal_fixture(["LIVE"] * 4, finish_ms=1800)
+        self.assertTrue(trial["ever_accepted_live"])
+        self.assertEqual(frames[-1]["decision_label"], "LIVE")
+        self.assertEqual(trial["final_decision"], "UNKNOWN")
+        self.save_temporal([trial], frames)
+        report_run(self.directory, plots=False)
+        metadata = json.loads(trial["camera_metadata_json"])
+        for finish in (1301, None, 1299):
+            changed = dict(metadata, decision_finish_timestamp_ms=finish)
+            changed_trial = dict(trial, camera_metadata_json=json.dumps(changed))
+            self.save_temporal([changed_trial], frames)
+            with self.subTest(finish=finish), self.assertRaises(ValueError):
+                report_run(self.directory, plots=False)
+
+    def test_temporal_stale_raw_spoof_must_be_veto_only_never_eligible_negative(self):
+        self.temporal_profile()
+        trial, frames = self.temporal_fixture(["SPOOF", "LIVE", "LIVE", "LIVE", "LIVE"],
+                                              invalidations=["STALE_FRAME"] + [None] * 4)
+        self.assertFalse(trial["ever_accepted_live"])
+        self.assertEqual(trial["final_decision"], "UNKNOWN")
+        self.save_temporal([trial], frames)
+        report_run(self.directory, plots=False)
+        diagnostics = json.loads(frames[0]["quality_json"])
+        diagnostics["temporal_input"]["spoof_veto_only"] = False
+        frames[0]["quality_json"] = json.dumps(diagnostics)
+        self.save_temporal([trial], frames)
+        with self.assertRaisesRegex(ValueError, "veto-only"):
+            report_run(self.directory, plots=False)
+
+    def test_temporal_rejects_fabricated_score_track_age_and_missing_columns(self):
+        self.temporal_profile()
+        trial, original = self.temporal_fixture(["LIVE"] * 4)
+        for mutate in ("score", "track", "age"):
+            frames = [dict(row) for row in original]
+            diagnostics = json.loads(frames[0]["quality_json"])
+            if mutate == "score":
+                diagnostics["temporal_input"]["score"] = .99
+            elif mutate == "track":
+                diagnostics["tracks"][0]["tracking_status"] = "OCCLUDED"
+            else:
+                diagnostics["frame_age_ms"] = -1
+            frames[0]["quality_json"] = json.dumps(diagnostics)
+            self.save_temporal([trial], frames)
+            with self.subTest(mutate=mutate), self.assertRaises(ValueError):
+                report_run(self.directory, plots=False)
+        self.save([trial], [{key: row[key] for key in FRAME_COLUMNS} for row in original])
+        with self.assertRaisesRegex(ValueError, "diagnostics"):
+            report_run(self.directory, plots=False)
+
+    def test_temporal_error_recovery_allows_missing_final_only_with_interruption_reason(self):
+        self.temporal_profile()
+        trial, frames = self.temporal_fixture(["LIVE"] * 4, error=True)
+        metadata = json.loads(trial["camera_metadata_json"])
+        metadata.pop("temporal_final")
+        metadata["decision_finish_timestamp_ms"] = None
+        trial.update(notes="EXAMPLE_ONLY; INTERRUPTED: recovered pending attempt",
+                     camera_metadata_json=json.dumps(metadata))
+        self.save_temporal([trial], frames)
+        result = report_run(self.directory, plots=False)
+        self.assertEqual(result["counts"]["final_decisions"]["ERROR"], 1)
+        self.assertTrue(trial["ever_accepted_live"])
+        trial["notes"] = "EXAMPLE_ONLY; unrelated ERROR without recovery"
+        self.save_temporal([trial], frames)
+        with self.assertRaisesRegex(ValueError, "recovery"):
+            report_run(self.directory, plots=False)
+
+    def test_temporal_finish_metadata_types_and_profile_fingerprint_are_strict(self):
+        self.temporal_profile()
+        trial, frames = self.temporal_fixture(["LIVE"] * 4)
+        metadata = json.loads(trial["camera_metadata_json"])
+        metadata["temporal_final"]["ever_accepted_live"] = 1
+        trial["camera_metadata_json"] = json.dumps(metadata)
+        self.save_temporal([trial], frames)
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            report_run(self.directory, plots=False)
+        self.config["optimization"] = dict(self.config["optimization"], profile="WRONG")
+        write_json(self.directory / "config.json", self.config)
+        with self.assertRaisesRegex(ValueError, "Optimization"):
+            report_run(self.directory, plots=False)
+
+    def test_temporal_missing_face_and_multiface_preserve_sticky_but_revoke_current_live(self):
+        self.temporal_profile()
+        for final_label, count in (("NO_FACE", 0), ("UNKNOWN", 2)):
+            trial, frames = self.temporal_fixture(["LIVE"] * 4 + [final_label],
+                                                  face_counts=[1] * 4 + [count])
+            self.assertTrue(trial["ever_accepted_live"])
+            self.assertEqual(trial["final_decision"], final_label)
+            self.save_temporal([trial], frames)
+            result = report_run(self.directory, plots=False)
+            self.assertEqual(result["counts"]["nonresponse_trials"], 1)
+
+    def test_temporal_freshness_limit_comes_from_frozen_parameters(self):
+        self.temporal_profile(max_gap_ms=250, spoof_hold_ms=250)
+        trial, frames = self.temporal_fixture(["SPOOF"], invalidations=["STALE_FRAME"])
+        frames[0]["timestamp_ms"] = frames[0]["decision_timestamp_ms"] - 300
+        diagnostics = json.loads(frames[0]["quality_json"])
+        diagnostics["frame_age_ms"] = 300
+        diagnostics["tracks"][0]["last_seen_ms"] = frames[0]["timestamp_ms"]
+        frames[0]["quality_json"] = json.dumps(diagnostics)
+        self.save_temporal([trial], frames)
+        report_run(self.directory, plots=False)
+
+    def test_baseline_diagnostics_and_recovery_do_not_require_temporal_metadata(self):
+        self.temporal_profile()
+        optimization = self.config["optimization"]
+        optimization["profile"] = optimization["settings"]["profile"] = "baseline_diagnostics"
+        optimization["settings"].update(decision_policy="last_frame_v1", temporal=None)
+        self.config["fingerprint"]["decision_policy"] = "last_frame_v1"
+        self.config["fingerprint_sha256"] = digest(self.config["fingerprint"])
+        write_json(self.directory / "config.json", self.config)
+        trial = self.trial(frames_processed=1, camera_metadata_json="{}")
+        frame = self.frame(trial, decision_label="LIVE", decision_reason="SYNTHETIC",
+                           ever_accepted_live=True, face_track_id=1, continuity_epoch=0,
+                           quality_json=json.dumps({"temporal_input": None}),
+                           decision_ms=.1, decision_timestamp_ms=1000)
+        self.save_temporal([trial], [frame])
+        report_run(self.directory, plots=False)
+        self.assertIn("diagnostics do not enable temporal", (self.directory / "REPORT.md").read_text())
+        recovered = self.trial(decision="ERROR", frames_processed=0, camera_metadata_json="{}",
+                               notes="EXAMPLE_ONLY; INTERRUPTED: recovered before first frame")
+        self.save_temporal([recovered], [])
+        result = report_run(self.directory, plots=False)
+        self.assertEqual(result["counts"]["final_decisions"]["ERROR"], 1)
 
     @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "optional matplotlib dependency absent")
     def test_actual_metadata_plots_are_generated_without_face_pixels(self):

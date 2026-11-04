@@ -22,6 +22,8 @@ def parser():
     plan.add_argument("--seconds", type=float, default=8)
     plan.add_argument("--config", type=Path, default=DEFAULT_LIVENESS_CONFIG)
     plan.add_argument("--validation", type=Path)
+    plan.add_argument("--optimization", type=Path, help="YAML riêng cho validation candidate; không đổi liveness.yaml")
+    plan.add_argument("--profile", help="Chọn tường minh một profile trong --optimization")
     plan.add_argument("--conditions", type=Path, help="JSON list: lighting/distance_cm/angle_deg")
     for _, _, attack in GROUPS:
         plan.add_argument(f'--{attack.lower().replace("_", "-")}-source',
@@ -41,6 +43,9 @@ def parser():
     report.add_argument("--no-plots", action="store_true")
     recover = commands.add_parser("recover", help="Giữ lượt bị ngắt process thành ERROR; không mở camera")
     recover.add_argument("--run-dir", type=Path, required=True)
+    ablate = commands.add_parser("ablate", help="Replay causal trên CSV pilot; không mở camera hoặc sửa run gốc")
+    ablate.add_argument("--run-dir", type=Path, required=True)
+    ablate.add_argument("--output", type=Path, required=True)
     return result
 
 
@@ -56,12 +61,26 @@ def recover_pending(directory):
         "run_id", "trial_id", "person_id", "ground_truth", "attack_type", "lighting",
         "distance_cm", "angle_deg", "display_device", "source_id", "phase", "repeat_of")}
     frames = data.get("frames", [])
+    config, _ = check_run(directory, check_fingerprint=False)
+    optimization = config.get('optimization')
+    temporal = optimization is not None and optimization['settings']['decision_policy'] == 'temporal_v2'
+    if temporal:
+        sticky_values = [frame.get('ever_accepted_live') for frame in frames]
+        if any(type(value) is not bool for value in sticky_values):
+            raise ValueError("Temporal recovery requires durable boolean acceptance history")
+        sticky = any(sticky_values)
+    else:
+        sticky = any(frame['pad_label'] == 'LIVE' for frame in frames)
+    metadata = (json.dumps({'optimization_profile': optimization['profile'],
+                            'decision_finish_timestamp_ms': None,
+                            'recovery': 'PROCESS_INTERRUPTED; final clock/metadata unavailable'})
+                if optimization else '')
     # Numeric journal snapshots retain a transient classifier LIVE even on a hard kill.
     row.update(start_time=data["started_at"], end_time=datetime.now(timezone.utc).isoformat(),
-               final_decision="ERROR", ever_accepted_live=any(f["pad_label"] == "LIVE" for f in frames),
+               final_decision="ERROR", ever_accepted_live=sticky,
                valid_processed=False, decision_latency_ms=None, avg_fps=None,
                notes="INTERRUPTED: recovered pending attempt; elapsed/FPS unknown; " + spec.get("notes", ""),
-               frames_processed=len(frames), measured_seconds=None, camera_metadata_json="")
+               frames_processed=len(frames), measured_seconds=None, camera_metadata_json=metadata)
     save_trial(directory, data.get("result", row), frames)
     pending.unlink()
 
@@ -75,7 +94,7 @@ def main(argv=None):
             run_id = plan_run(args.output, args.config, phase=args.phase, seconds=args.seconds,
                               validation=args.validation,
                               conditions=read_json(args.conditions) if args.conditions else None,
-                              sources=sources)
+                              sources=sources, optimization=args.optimization, profile=args.profile)
             print(f"Kế hoạch {run_id}: {args.output}/manifest.json")
             print("Chưa chạy webcam. Đọc lịch ánh sáng/khoảng cách/góc và chuẩn bị đúng nguồn P01 trước mỗi lượt.")
             print("LIVE/PAD ở đây chỉ là bộ phân loại thụ động; không đo quyền điều khiển hoặc active challenge.")
@@ -90,6 +109,10 @@ def main(argv=None):
             with run_lock(args.run_dir):
                 recover_pending(args.run_dir)
             print("Đã giữ lại lượt bị gián đoạn; dùng --repeat-of để thử lại với ID mới.")
+        elif args.command == 'ablate':
+            from evaluation.pad_ablation import write_ablation
+            write_ablation(args.run_dir, args.output)
+            print(f"So sánh offline: {args.output}/REPORT.md; không thay đổi pilot gốc.")
         else:
             with run_lock(args.run_dir):
                 config, manifest = check_run(args.run_dir)
@@ -114,7 +137,9 @@ def main(argv=None):
                     temporary.replace(pending)
 
                 trial, frames = run_trial(load_config(config["fingerprint"]["config_path"]), spec,
-                                          countdown_seconds=args.countdown, on_frame=record_frame)
+                                          countdown_seconds=args.countdown, on_frame=record_frame,
+                                          optimization=(config['optimization']['settings']
+                                                        if config.get('optimization') else None))
                 journal.update(result=trial, frames=frames)
                 temporary = args.run_dir / "pending_trial.tmp"
                 write_json(temporary, journal)

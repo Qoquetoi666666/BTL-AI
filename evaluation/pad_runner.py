@@ -20,6 +20,10 @@ FRAME_COLUMNS = (
     "run_id", "trial_id", "frame_idx", "timestamp_ms", "face_detected",
     "pad_score", "pad_label", "inference_ms", "pipeline_ms", "face_count", "reason",
 )
+DIAGNOSTIC_FRAME_COLUMNS = FRAME_COLUMNS + (
+    "decision_label", "decision_reason", "ever_accepted_live", "face_track_id",
+    "continuity_epoch", "quality_json", "decision_ms", "decision_timestamp_ms",
+)
 EXTRA_TRIAL_COLUMNS = ("frames_processed", "measured_seconds", "repeat_of", "phase", "camera_metadata_json")
 DECISION_POLICY = "last_frame_v1"
 
@@ -62,7 +66,7 @@ def _utc():
 
 def run_trial(config, spec, *, source=None, detector=None, pad=None,
               clock=time.monotonic, utc_now=_utc, display_factory=TrialDisplay,
-              countdown_seconds=8, on_frame=None):
+              countdown_seconds=8, on_frame=None, optimization=None):
     """Return (trial row, frame rows); injected dependencies never require a camera.
 
     Setup/warmup/countdown are excluded from measurements. Every frame completed
@@ -87,6 +91,10 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
     ever_live = False
     multi_face = False
     error = None
+    quality_adapter = None
+    tracker = None
+    temporal = None
+    temporal_result = None
     source = source or WebcamSource(**vars(config.camera))
     last_clock = None
     clock_failed = False
@@ -138,6 +146,33 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
     try:
         detector = detector or FaceDetector(config.face_detector)
         pad = pad or PassivePAD(config.pad)
+        if optimization is not None:
+            from src.vision.adaptive_quality import AdaptiveQuality, AdaptiveQualityConfig
+            from src.vision.temporal_decision import TemporalConfig, TemporalDecision
+            from src.vision.tracker import FaceTracker
+
+            if (not isinstance(optimization, dict)
+                    or set(optimization) != {"profile", "decision_policy", "temporal", "quality", "tracking"}
+                    or not isinstance(optimization["profile"], str) or not optimization["profile"]
+                    or optimization["decision_policy"] not in ("last_frame_v1", "temporal_v2")
+                    or type(optimization["tracking"]) is not bool):
+                raise ValueError("Invalid effective optimization settings")
+            options = dict(optimization["quality"])
+            if isinstance(options.get("retry_scales"), list):
+                options["retry_scales"] = tuple(options["retry_scales"])
+            quality_adapter = AdaptiveQuality(config, options=AdaptiveQualityConfig(**options),
+                                              detector=detector, pad=pad)
+            detector = pad = quality_adapter
+            if optimization["tracking"]:
+                tracker = FaceTracker(config.tracker)
+            if optimization["decision_policy"] == "temporal_v2":
+                if tracker is None:
+                    raise ValueError("Temporal live trials require current-face tracking")
+                temporal = TemporalDecision(TemporalConfig(**optimization["temporal"]),
+                                            live_threshold=config.pad.live_threshold,
+                                            spoof_threshold=config.pad.spoof_threshold)
+            elif optimization["temporal"] is not None:
+                raise ValueError("Raw decision profile cannot contain temporal settings")
         ui = display_factory() if display_factory is not None else None
         source.open()
         record_camera_info()
@@ -158,6 +193,7 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
             frame = read_frame()
             t0 = now()
             detections = tuple(detector.detect(frame.image))
+            tracks = tracker.update(list(detections), frame.timestamp_ms) if tracker is not None else []
             score, inference = None, None
             reason = "NO_FACE"
             label = "NO_FACE"
@@ -189,14 +225,72 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
                 spec["run_id"], spec["trial_id"], len(rows), frame.timestamp_ms,
                 bool(detections), score, label, inference, pipeline_ms, len(detections), reason,
             )))
+            guidance = []
+            if optimization is not None:
+                decision_start = now()
+                decision_timestamp_ms = int(round(decision_start * 1000))
+                if type(frame.timestamp_ms) is not int or frame.timestamp_ms < 0:
+                    raise ValueError("Frame arrival timestamp must be a nonnegative integer")
+                age_ms = decision_timestamp_ms - frame.timestamp_ms
+                matched = [track for track in tracks if len(detections) == 1
+                           and track.bbox == detections[0].bbox and track.last_seen_ms == frame.timestamp_ms
+                           and track.tracking_status != "OCCLUDED"]
+                selected = matched[0] if len(matched) == 1 else None
+                track_key = (selected.track_id, selected.continuity_epoch) if selected is not None else None
+                diagnostics = {"quality": quality_adapter.diagnostics(), "tracks": [asdict(track) for track in tracks],
+                               "selected_tracking_status": selected.tracking_status if selected is not None else None,
+                               "frame_age_ms": age_ms, "temporal_input": None}
+                face_info = diagnostics["quality"]["detection"]
+                if face_info is not None:
+                    guidance.extend(face_info.get("guidance", []))
+                    for item in face_info["faces"]:
+                        guidance.extend(item.get("guidance", []))
+                check_info = diagnostics["quality"].get("check")
+                if check_info:
+                    guidance.extend(check_info.get("guidance", []))
+                decision_label, decision_reason = label, reason
+                if temporal is not None:
+                    invalidate = None
+                    if len(detections) == 1:
+                        if age_ms < 0:
+                            invalidate = "FUTURE_FRAME"
+                        elif age_ms > temporal.config.max_gap_ms:
+                            invalidate = "STALE_FRAME"
+                        elif selected is None:
+                            invalidate = "TRACK_ASSOCIATION_UNCERTAIN"
+                        elif selected.tracking_status != "ACTIVE":
+                            invalidate = "TRACK_" + selected.tracking_status
+                    fed_label, fed_score = ("UNKNOWN", None) if invalidate else (label, score)
+                    fed_quality = fed_score is not None
+                    temporal_result = temporal.update(decision_timestamp_ms, fed_label, score=fed_score,
+                                                      face_count=len(detections), track_key=track_key,
+                                                      quality_good=fed_quality, reason=invalidate or reason)
+                    if invalidate:
+                        temporal_result = temporal.invalidate_current(invalidate, spoof_evidence=label == "SPOOF")
+                    decision_label, decision_reason = temporal_result.status, temporal_result.reason
+                    ever_live = temporal_result.ever_accepted_live
+                    final = decision_label
+                    diagnostics["temporal_input"] = {
+                        "label": fed_label, "score": fed_score, "quality_good": fed_quality,
+                        "track_key": list(track_key) if track_key is not None else None,
+                        "invalidate_reason": invalidate, "spoof_veto_only": bool(invalidate and label == "SPOOF"),
+                    }
+                row.update(decision_label=decision_label, decision_reason=decision_reason,
+                           ever_accepted_live=ever_live, face_track_id=selected.track_id if selected is not None else None,
+                           continuity_epoch=selected.continuity_epoch if selected is not None else None,
+                           quality_json=json.dumps(diagnostics, sort_keys=True, allow_nan=False),
+                           decision_ms=(now() - decision_start) * 1000, decision_timestamp_ms=decision_timestamp_ms)
             rows.append(row)
             if on_frame:
                 on_frame(row)
-            if ui and not ui.show(frame.image, [spec["trial_id"],
-                    f'GT: {spec["ground_truth"]} / {spec["attack_type"]}',
-                    f'{max(0, duration - (now()-started)):.1f}s | PAD: {label}',
-                    'CLASSIFIER ONLY; NO CONTROL'], detections):
-                raise RuntimeError("OPERATOR_ABORT")
+            if ui:
+                lines = [spec["trial_id"], f'GT: {spec["ground_truth"]} / {spec["attack_type"]}',
+                         f'{max(0, duration - (now()-started)):.1f}s | PAD: {label}', 'CLASSIFIER ONLY; NO CONTROL']
+                if optimization is not None:
+                    lines[2] = f'RAW PAD: {label} | DECISION: {decision_label}'
+                    lines[3:3] = [decision_reason, *list(dict.fromkeys(guidance))[:2]]
+                if not ui.show(frame.image, lines, detections):
+                    raise RuntimeError("OPERATOR_ABORT")
         end = now()
         if end < started:
             raise ValueError("Measurement clock moved backwards")
@@ -220,6 +314,29 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
                 end = now()
             except Exception as exc:
                 error = f"{error + '; ' if error else ''}CLOCK: {exc}"
+        if temporal is not None:
+            finish_timestamp_ms = None
+            try:
+                finish_timestamp_ms = int(round(now() * 1000))
+                temporal_result = temporal.finish(finish_timestamp_ms, error=error is not None)
+            except (Exception, KeyboardInterrupt) as exc:
+                error = f"{error + '; ' if error else ''}TEMPORAL_FINISH: {exc}"
+                temporal_result = temporal.finish(error=True)
+            final, ever_live = temporal_result.status, temporal_result.ever_accepted_live
+            camera_metadata.update(decision_finish_timestamp_ms=finish_timestamp_ms,
+                                   temporal_final=asdict(temporal_result),
+                                   optimization_profile=optimization["profile"])
+        elif (error is not None and isinstance(optimization, dict)
+              and optimization.get("decision_policy") == "temporal_v2"
+              and isinstance(optimization.get("profile"), str) and optimization["profile"]):
+            # Model/setup may fail before the temporal engine exists. This is
+            # still a retained ERROR trial under the frozen temporal protocol,
+            # with no observed/accepted frames and no trustworthy finish clock.
+            from src.vision.temporal_decision import TemporalResult
+            temporal_result = TemporalResult(status="ERROR", reason="PIPELINE_ERROR")
+            camera_metadata.update(decision_finish_timestamp_ms=None,
+                                   temporal_final=asdict(temporal_result),
+                                   optimization_profile=optimization["profile"])
     elapsed = end - started if started is not None and end is not None and not clock_failed else None
     if error:
         final = "ERROR"
@@ -230,6 +347,8 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
         note_parts.append("MULTI_FACE: solo trial contaminated; retained")
     if error:
         note_parts.append(error)
+    if temporal_result is not None:
+        note_parts.append("TEMPORAL_FINAL: " + temporal_result.reason)
     trial = {key: spec.get(key, "") for key in (
         "run_id", "trial_id", "person_id", "ground_truth", "attack_type", "lighting",
         "distance_cm", "angle_deg", "display_device", "source_id", "repeat_of", "phase",

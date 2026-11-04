@@ -4,6 +4,19 @@ Cập nhật ngày **04/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi
 
 ## Trạng thái hiện tại
 
+Yêu cầu mới: tối ưu Adaptive Quality + Temporal Decision. Đã lưu checkpoint
+baseline `73b64cc` (380 test), adapter quality `4729ed6` (22 test chuyên biệt),
+Temporal/ablation `d202a5d` (40 test chuyên biệt). Model, preprocessing và
+`config/liveness.yaml` không đổi. [Báo cáo từng bước](pad_optimization.md):
+offline22 non-response10→9, APNRR43.75%→37.5%, **BPNRR50% không đổi**;
+genuine denial33.33%→50%, attack acceptance0/16 chỉ trên pilot đã xem. Quality
+retry tắt trong các candidate Temporal; chưa có pixel lỗi để chứng minh cải
+thiện detection/quality. Các candidate được chọn tường minh khi tạo validation
+run mới, không cập nhật fingerprint/CSV pilot cũ. Default ứng dụng giữ nguyên
+trong lúc validation chưa đủ; official vẫn0/80. Regression tích hợp hiện tại
+và hướng dẫn chạy nằm trong [báo cáo giai đoạn 3](pad-optimization-stage3.md):
+**488/488 test PASS**, chưa thêm trial PAD thực.
+
 **Phạm vi được người dùng xác nhận: chỉ phần Face Anti-Spoofing.** Ưu tiên
 passive PAD, challenge ngẫu nhiên, kết quả LIVE/SPOOF/UNCERTAIN theo track và bằng
 chứng thử nghiệm; xem [tài liệu bàn giao](face_anti_spoofing.md). Các mốc quyền,
@@ -27,7 +40,7 @@ SPOOF nhưng kết thúc UNKNOWN, T04_005 có 161 LOW_QUALITY không PAD score. 
 dùng chỉ có asset đã dùng; test official cần phiên/ảnh/video held-out mới thật,
 không đổi tên nguồn cũ. [Hướng dẫn](pad_evaluation.md) chỉ cần P01, không yêu cầu
 auth/cử chỉ hoặc thêm người. Điểm yếu 104 passive LIVE exploratory vẫn mở.
-Bộ kiểm thử hiện đạt **380/380 PASS** (73 test đánh giá mới);
+Bộ kiểm thử ở checkpoint trước tối ưu đạt **380/380 PASS** (73 test đánh giá mới);
 [log](evidence/pad-evaluation-tests.txt). Đây là checkpoint công cụ trước pilot;
 webcam mới đã chạy 22 attempt, số test phần mềm không là mẫu số PAD. Timing
 pilot: 3377 frame/167.651021 giây=20.143 FPS; PAD p95 3.245 ms (1917 score),

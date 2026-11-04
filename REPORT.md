@@ -1,5 +1,16 @@
 # Báo cáo pilot Face Anti-Spoofing
 
+**Cập nhật tối ưu Adaptive Quality + Temporal:** đã triển khai các candidate
+riêng, giữ nguyên model/ngưỡng và số liệu baseline bên dưới. So sánh offline
+22 attempt: biến thể negative latch giảm non-response **10/22→9/22**, APNRR
+43.75%→37.5%; **BPNRR vẫn 50%**, genuine denial tăng 33.33%→50%. Không có
+attack LIVE mới trên 16 attempt đã xem. Chưa chứng minh phục hồi quality hoặc
+giảm BPNRR trên webcam mới; chưa chọn candidate làm default triển khai.
+Xem [báo cáo từng giai đoạn và ablation](docs/pad_optimization.md),
+[đầy đủ APCER/BPCER/mẫu số](docs/evidence/pad-optimization-ablation.md) và
+[tỷ lệ nhãn, provenance](docs/evidence/pad-optimization-ablation.json).
+Các UNKNOWN/ERROR gốc và ca 104 passive LIVE replay vẫn giữ trong bằng chứng.
+
 **Đã thử đủ 20 lượt pilot theo kế hoạch và giữ thêm 2 lượt retry. Có 10/22 lượt
 không đưa ra quyết định nhị phân. Bộ test chính thức vẫn `NOT_EVALUATED`: 0/80.**
 Hoàn tất pilot nghĩa là đã thử đủ planned ID, gồm lỗi; chưa phải đạt yêu cầu

@@ -1,5 +1,11 @@
 # BTL AI — Face Anti-Spoofing
 
+**Adaptive Quality + Temporal Decision đã có bản validation riêng.** Giữ nguyên
+MiniFASNetV2, preprocessing và ngưỡng; chưa đổi default ứng dụng. Ablation offline
+22 lượt giảm một attack non-response, BPNRR chưa giảm. Xem
+[báo cáo từng giai đoạn, regression và lệnh chạy](docs/pad_optimization.md),
+[bảng so sánh](docs/evidence/pad-optimization-ablation.md).
+
 **Phạm vi phần việc hiện tại của người thực hiện: Face Anti-Spoofing.** Bàn giao
 passive PAD, thử thách ngẫu nhiên và kết quả theo từng khuôn mặt/track:
 `LIVE / SPOOF / UNCERTAIN`, score, lý do và thời hạn bằng chứng. Xem
@@ -23,8 +29,8 @@ LIVE; pilot này chưa giải quyết điểm yếu đó. Không đổi model ho
 bash scripts/eval_pad.sh report --run-dir reports/pad_pilot_2
 ```
 
-Tiếp theo review non-response, chất lượng/crop và sự phụ thuộc frame cuối trước
-khi freeze. Người dùng hiện chỉ có các nguồn print/photo/video đã dùng; official
+Tiếp theo validation các candidate riêng với bbox/epoch, quality subreasons và
+clock quyết định; không freeze trước khi review. Người dùng hiện chỉ có các nguồn print/photo/video đã dùng; official
 cần phiên/asset held-out thật, không đổi tên nguồn cũ. Xem hướng dẫn để giữ lượt
 lỗi và lập test sau validation. Dữ liệu số nằm trong `reports/` bị Git bỏ qua;
 không lưu ảnh/video. Biểu đồ cần `requirements-evaluation.txt` (đã cài trong

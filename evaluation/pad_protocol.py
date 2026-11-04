@@ -16,7 +16,8 @@ import sys
 import uuid
 
 from src.config import ROOT, load_config
-from evaluation.pad_runner import DECISION_POLICY, EXTRA_TRIAL_COLUMNS, FRAME_COLUMNS
+from evaluation.pad_runner import (DECISION_POLICY, EXTRA_TRIAL_COLUMNS, FRAME_COLUMNS,
+                                   DIAGNOSTIC_FRAME_COLUMNS)
 from evaluation.pad_metrics import TRIAL_COLUMNS, load_trials, validate_trials
 
 
@@ -98,6 +99,39 @@ def _normal(value):
     return json.loads(canonical(value))
 
 
+def configured_fingerprint(config_path, optimization=None):
+    """Extend the legacy fingerprint only for an explicitly selected candidate.
+
+    Reload the settings file on every runtime check. Neither a changed profile
+    nor modified effective parameters can reuse an old validation run.
+    """
+    current = fingerprint(config_path)
+    if optimization is not None:
+        from evaluation.pad_settings import load_optimization
+        if not isinstance(optimization, dict):
+            raise ValueError("Invalid optimization record")
+        loaded = load_optimization(optimization['path'], optimization['profile'])
+        if _normal(loaded) != _normal(optimization):
+            raise ValueError("Optimization settings changed; create a new validation run")
+        current['optimization'] = loaded
+        current['decision_policy'] = loaded['settings']['decision_policy']
+        if current['decision_policy'] == 'temporal_v2':
+            current['decision_definition'] = (
+                "Causal quality-gated sustained evidence; any reliable SPOOF vetoes LIVE; "
+                "conflicting evidence => UNKNOWN; no-face, age and track continuity gates; "
+                "final negative-only trial latch if explicitly configured; any error => ERROR")
+            current['acceptance_scope'] = (
+                "PASSIVE_TEMPORAL_CLASSIFIER_ONLY; sticky any current temporal LIVE; not authorization")
+        current['smoothing'] = (
+            "Explicit frozen optimization profile; model score/quality thresholds and "
+            "MiniFASNet preprocessing unchanged; validation candidate, not an accuracy pass")
+    return current
+
+
+def frame_columns(config):
+    return DIAGNOSTIC_FRAME_COLUMNS if config.get('optimization') else FRAME_COLUMNS
+
+
 def check_run(directory, *, check_fingerprint=True):
     directory = Path(directory)
     config = read_json(directory / "config.json")
@@ -106,7 +140,10 @@ def check_run(directory, *, check_fingerprint=True):
         raise ValueError("Manifest changed after planning; create a new run instead")
     if digest(config["fingerprint"]) != config["fingerprint_sha256"]:
         raise ValueError("Stored fingerprint checksum mismatch")
-    if check_fingerprint and _normal(fingerprint(config["fingerprint"]["config_path"])) != config["fingerprint"]:
+    if config.get('optimization') != config['fingerprint'].get('optimization'):
+        raise ValueError("Optimization record does not match stored fingerprint")
+    if check_fingerprint and _normal(configured_fingerprint(
+            config["fingerprint"]["config_path"], config.get('optimization'))) != config["fingerprint"]:
         raise ValueError("Code/model/config/environment changed; create a new run and validate again")
     return config, manifest
 
@@ -178,9 +215,15 @@ def validate_run_trials(config, manifest, trials):
 
 
 def plan_run(directory, config_path, *, phase="pilot", seconds=8, validation=None,
-             conditions=None, sources=None):
+             conditions=None, sources=None, optimization=None, profile=None):
     if phase not in ("pilot", "test") or not 5 <= seconds <= 10:
         raise ValueError("phase must be pilot/test; seconds must be 5-10")
+    if (optimization is None) != (profile is None):
+        raise ValueError("Use --optimization and --profile together")
+    optimization_record = None
+    if optimization is not None:
+        from evaluation.pad_settings import load_optimization
+        optimization_record = load_optimization(optimization, profile)
     freeze = None
     if phase == "test":
         if validation is None:
@@ -195,7 +238,9 @@ def plan_run(directory, config_path, *, phase="pilot", seconds=8, validation=Non
             raise ValueError("Pilot frame evidence changed after validation")
         if seconds != old_config["duration_seconds"]:
             raise ValueError("Decision window duration must match the reviewed pilot")
-    current = _normal(fingerprint(config_path))
+        if optimization_record is None:
+            optimization_record = old_config.get('optimization')
+    current = _normal(configured_fingerprint(config_path, optimization_record))
     if freeze and freeze["fingerprint_sha256"] != digest(current):
         raise ValueError("Official test must use exactly the reviewed pilot code/config/models")
     schedule = [
@@ -238,17 +283,20 @@ def plan_run(directory, config_path, *, phase="pilot", seconds=8, validation=Non
                                  source_id=source, phase=phase, duration_seconds=seconds, repeat_of="", notes=""))
     directory = Path(directory)
     directory.mkdir(mode=0o700, parents=True, exist_ok=False)
-    write_json(directory / "config.json", {
-        "schema_version": 1, "run_id": run_id, "phase": phase, "subjects": ["P01"],
+    planned_config = {
+        "schema_version": 2 if optimization_record else 1, "run_id": run_id, "phase": phase, "subjects": ["P01"],
         "planned_per_group": count, "duration_seconds": seconds,
         "fingerprint": current, "fingerprint_sha256": digest(current),
         "manifest_sha256": digest(manifest), "validation": freeze,
         "source_split_declaration": "Operator must use new test assets/sessions, never pilot/training material",
         "conditions": "Planned values, must be set physically before each trial; use notes for deviations",
-    }, exclusive=True)
+    }
+    if optimization_record is not None:
+        planned_config['optimization'] = _normal(optimization_record)
+    write_json(directory / "config.json", planned_config, exclusive=True)
     write_json(directory / "manifest.json", manifest, exclusive=True)
     append_csv(directory / "trials.csv", ALL_TRIAL_COLUMNS, [])
-    append_csv(directory / "frame_predictions.csv", FRAME_COLUMNS, [])
+    append_csv(directory / "frame_predictions.csv", frame_columns(planned_config), [])
     return run_id
 
 
@@ -310,12 +358,15 @@ def save_trial(directory, trial, frames):
     validate_run_trials(config, manifest, [*old, trial])
     frame_path = Path(directory) / "frame_predictions.csv"
     with frame_path.open(newline="", encoding="utf-8") as stream:
-        existing_frames = list(csv.DictReader(stream, strict=True))
+        reader = csv.DictReader(stream, strict=True)
+        if tuple(reader.fieldnames or ()) != tuple(frame_columns(config)):
+            raise ValueError("Frame CSV header does not match the frozen decision profile")
+        existing_frames = list(reader)
     # After a hard kill, this trial's frames may have been published before its
     # trial row. Replace that exact trial from the durable journal, never append
     # an incomplete prefix twice or discard samples from other trials.
     others = [row for row in existing_frames if row["trial_id"] != trial["trial_id"]]
     if any(row["run_id"] != trial["run_id"] or row["trial_id"] != trial["trial_id"] for row in frames):
         raise ValueError("Frame records do not belong to this trial")
-    replace_csv(frame_path, FRAME_COLUMNS, [*others, *frames])
+    replace_csv(frame_path, frame_columns(config), [*others, *frames])
     replace_csv(Path(directory) / "trials.csv", ALL_TRIAL_COLUMNS, [*old, trial])

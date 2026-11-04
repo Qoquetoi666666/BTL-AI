@@ -1,5 +1,21 @@
 # Tối ưu Face Anti-Spoofing: chất lượng và quyết định theo thời gian
 
+Bản triển khai hiện tại gồm các checkpoint riêng, có số liệu và regression:
+[0 — phân tích baseline](pad-optimization-stage0.md),
+[1 — Adaptive Quality](pad-optimization-stage1.md),
+[2 — Temporal và ablation](pad-optimization-stage2.md),
+[3 — tích hợp, log và validation](pad-optimization-stage3.md).
+[Snapshot số liệu v5](evidence/pad-optimization-ablation.md) giữ cả prototype
+kém hơn; [JSON](evidence/pad-optimization-ablation.json) có tỷ lệ mọi nhãn,
+APCER/BPCER/APNRR/BPNRR, mẫu số all-attempt và planned-only, timing và SHA256.
+Các snapshot v2/v3 mô tả bên dưới là lịch sử thử nghiệm, không phải phiên webcam
+mới; v5 xác nhận lại cùng kết quả trên bản Temporal đã sửa biên clock/expiry.
+
+**Kết luận hiện tại:** chưa giảm được BPNRR. Negative latch giảm một attack
+non-response, nhưng all22 genuine denial xấu hơn baseline. Retry detection cần
+validation riêng; không bật đồng thời quality retry và Temporal để che yếu tố
+nào tạo ra thay đổi. Không thay checkpoint, train lại hoặc nới ngưỡng.
+
 Đây là **phiên bản phát triển/validation mới**, được người dùng yêu cầu sau khi
 review pilot. Giữ [REPORT.md](../REPORT.md), CSV pilot và cấu hình baseline làm
 bằng chứng lịch sử. Official vẫn **0/80**; kết quả ablation trên dữ liệu đã xem
