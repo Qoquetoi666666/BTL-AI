@@ -7,6 +7,28 @@ passive PAD, thử thách ngẫu nhiên và kết quả theo từng khuôn mặt
 Phần cấp quyền điều khiển, cử chỉ và phần cứng thuộc khối tích hợp của hệ thống
 chung; không phải tiêu chí nghiệm thu phần việc hiện tại.
 
+**Đánh giá theo [TEST.md](TEST.md):** xem [báo cáo hiện trạng](REPORT.md) và
+[hướng dẫn bộ đánh giá](docs/pad_evaluation.md). Bộ đánh giá mới chỉ đo passive
+PAD của P01, không phụ thuộc đăng ký `member_001`. Có countdown, 20 lượt pilot,
+80 lượt test riêng, CSV và metric theo từng loại tấn công. **Chưa thu lượt mới;
+APCER/BPCER hiện chưa đo.** Các log cũ là exploratory; replay từng có passive LIVE.
+Không thay model hoặc ngưỡng để xây công cụ đánh giá.
+
+Tạo kế hoạch và đo **một lượt người thật đầu tiên** (8 giây chuẩn bị, 8 giây đo):
+
+```bash
+bash scripts/eval_pad.sh plan --phase pilot --output reports/pad_pilot
+bash scripts/eval_pad.sh trial --run-dir reports/pad_pilot --countdown 8
+bash scripts/eval_pad.sh report --run-dir reports/pad_pilot
+```
+
+`plan` không mở camera. Đọc điều kiện của lượt trong `manifest.json` trước khi
+chạy; giữ nguyên ánh sáng/khoảng cách/góc đã lên kế hoạch. Chạy `trial` lần nữa
+sẽ lấy lượt kế tiếp. Xem hướng dẫn để chọn loại tấn công, giữ lượt lỗi và tạo
+test chính thức sau validation. Dữ liệu số nằm trong `reports/` bị Git bỏ qua;
+không lưu ảnh/video. Biểu đồ cần `requirements-evaluation.txt` (đã cài trong
+`.venv` hiện tại); thiếu thư viện vẫn xuất metric và báo cáo.
+
 Triển khai tuần tự theo [AGENTS.md](AGENTS.md) và [ảnh đề bài](docs/de_bai_goc/image.png).
 **Bước 0 đã nghiệm thu; bước 1 được chấp nhận trong phạm vi hai người theo yêu cầu
 của người dùng. Bước 2 được chấp nhận trong phạm vi hiện có: đã đăng ký 30 mẫu,

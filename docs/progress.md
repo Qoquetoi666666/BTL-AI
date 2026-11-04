@@ -10,6 +10,16 @@ chứng thử nghiệm; xem [tài liệu bàn giao](face_anti_spoofing.md). Các
 cử chỉ, SPI và động cơ trong lộ trình chung không là điều kiện nghiệm thu phần
 việc cá nhân hiện tại.
 
+Theo yêu cầu [TEST.md](../TEST.md), đã bổ sung bộ đánh giá passive PAD độc lập
+danh tính: kế hoạch pilot 20/test 80, countdown, reset, sticky LIVE, giữ lỗi và
+retry, CSV/metric/biểu đồ. [Báo cáo hiện trạng](../REPORT.md) ghi rõ **0 lượt mới,
+NOT_EVALUATED**, không lấy frame từ log cũ thành trial. Cấu hình/model/ngưỡng AI
+giữ nguyên. [Hướng dẫn đánh giá](pad_evaluation.md) là công việc tiếp theo của
+P01; không yêu cầu kiểm thử auth/cử chỉ hoặc tìm thêm người.
+Bộ kiểm thử hiện đạt **380/380 PASS** (73 test đánh giá mới);
+[log](evidence/pad-evaluation-tests.txt). CLI plan/report rỗng đã kiểm tra, chưa
+chạy webcam qua runner mới. Số test phần mềm không phải số lượt PAD thực nghiệm.
+
 **Đã lưu checkpoint Giai đoạn 3 `f3e5be3`; Giai đoạn 4 đã triển khai quyền tạm
 theo track/epoch/member và đạt 307/307 test trong kho mã chung. Phần này thuộc
 tích hợp; chưa có phiên manual bước 4 và không yêu cầu người dùng thực hiện trong
