@@ -111,6 +111,13 @@ class TemporalDecision:
                                       len(self._live), len(self._spoof), self._spoof_veto, until)
         return self._result
 
+    def _record_frame_evidence(self, timestamp_ms, label):
+        """Legacy policy: any trusted raw SPOOF sets a whole-trial veto."""
+        if label == "LIVE":
+            self._raw_live_seen = True
+        if label == "SPOOF":
+            self._spoof_veto = True
+
     def invalidate_current(self, reason, *, spoof_evidence=False):
         """Reject stale/ambiguous upstream observations without forgetting danger.
 
@@ -195,10 +202,7 @@ class TemporalDecision:
         if face_count == 0:
             self._clear_stability()
             return self._publish("NO_FACE", "NO_CURRENT_FACE")
-        if label == "LIVE":
-            self._raw_live_seen = True
-        if label == "SPOOF":
-            self._spoof_veto = True
+        self._record_frame_evidence(timestamp_ms, label)
         # Reliable opposite evidence is never outvoted or forgotten by a window.
         if self._raw_live_seen and self._spoof_veto:
             self._clear_stability()
