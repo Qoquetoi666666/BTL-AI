@@ -1,132 +1,153 @@
-# Báo cáo đánh giá Face Anti-Spoofing
+# Báo cáo pilot Face Anti-Spoofing
 
-**Trạng thái: `NOT_EVALUATED`. Trial mới tuân thủ giao thức: 0/80 official,
-0/20 pilot.** Đây là đánh giá hiện trạng và kế hoạch theo [TEST.md](TEST.md),
-chưa phải báo cáo kết quả bộ test 80 lượt. Không suy ra 0% lỗi từ việc chưa đo.
+**Đã thử đủ 20 lượt pilot theo kế hoạch và giữ thêm 2 lượt retry. Có 10/22 lượt
+không đưa ra quyết định nhị phân. Bộ test chính thức vẫn `NOT_EVALUATED`: 0/80.**
+Hoàn tất pilot nghĩa là đã thử đủ planned ID, gồm lỗi; chưa phải đạt yêu cầu
+accuracy hoặc đã thông qua validation. Phạm vi chỉ passive PAD của **P01** theo
+[TEST.md](TEST.md), không đánh giá danh tính, challenge, cấp quyền hay phần cứng.
 
-## Mục tiêu và phạm vi
+## Nguồn và protocol
 
-Chỉ đánh giá PAD trên Ubuntu/webcam, một người **P01**: người thật, ảnh in,
-ảnh điện thoại và video phát lại. Không chấm face recognition, auth, cử chỉ,
-SPI/STM32 hoặc điểm số môn học. Không cần outsider hay máy tính thứ hai để chạy
-bốn nhóm T01–T04. Screen_photo trên màn hình khác đang hoãn, ngoài bộ cơ bản.
+Run `pad_pilot_20261104T005607_7abe7672`, thư mục riêng tư
+`reports/pad_pilot_2/`: `config.json`, `manifest.json`, `trials.csv`,
+`frame_predictions.csv`, `metrics.json` và báo cáo sinh lại. Số liệu công bố tại
+[bản tóm tắt đã lược dữ liệu riêng tư](docs/evidence/pad-pilot-summary.json).
+Đã đọc lại cả trial/frame CSV; giữ nguyên hai `KeyboardInterrupt` và liên kết
+retry, không chọn riêng các lượt thành công.
 
-## Pipeline và cấu hình hiện có
+Mỗi lượt dự kiến đo 8 giây, countdown/reset riêng; T01 LIVE, T02 PRINT,
+T03 PHONE_PHOTO, T04 REPLAY_VIDEO, ban đầu 5 lượt/loại. Ground truth và nguồn do
+người thử khai báo. Các nhãn ánh sáng/khoảng cách/góc trong manifest là điều kiện
+kế hoạch; metadata không tự chứng minh đã bố trí chính xác. Không lưu raw frame
+trong pilot này, nên chuyển động PLAY và nội dung trình diện không được kiểm
+chứng độc lập bằng hình ảnh. Một P01 và các nguồn lặp lại không là đánh giá đa
+danh tính hoặc các trial độc lập thống kê.
 
-Ảnh webcam → YuNet detection/chất lượng → crop vùng quanh mặt → MiniFASNetV2
-→ live-score → nhãn passive. Challenge quay đầu ngẫu nhiên là lớp phụ riêng;
-passive LIVE không đồng nghĩa đã hoàn tất challenge hoặc được cấp quyền.
+Policy `last_frame_v1`: final là nhãn frame cuối, không thêm smoothing; nhiều
+mặt làm UNKNOWN, lỗi làm ERROR. `valid_processed` chỉ đúng khi final LIVE/SPOOF.
+`ever_accepted_live` giữ mọi lần single-face passive LIVE trong lượt, kể cả khi
+final UNKNOWN/ERROR; đây là proxy chấp nhận của classifier, không đo quyền điều
+khiển. UNKNOWN/NO_FACE/ERROR là non-response, không được tính là SPOOF đúng.
 
-Model pretrained Apache 2.0, 1.743.581 bytes; [manifest có nguồn và SHA256](models/public_models/pad_manifest.json).
-Live-score là softmax class 1, cao hơn nghiêng về LIVE, không phải xác suất đã
-hiệu chỉnh. Ngưỡng hiện có LIVE ≥0.9, SPOOF ≤0.2, còn lại UNCERTAIN; crop 2.7/min
-2.0 theo [config](config/liveness.yaml). Đầu vào PAD 80×80 BGR float32, không căn
-chỉnh theo SFace và không huấn luyện lại encoder. Webcam yêu cầu 640×480/30 FPS;
-CPU OpenCV từ log exploratory, chưa benchmark GPU.
+## Kết quả: mọi attempt và planned-only
 
-HEAD đã rà soát: `e452c21277625e2b8d895008cd0ce99e03f10a96`. Đây chưa là manifest
-official; cần freeze mã/config/model/hash, chính sách gộp frame và non-response
-trước test mới. Bộ đánh giá passive phải độc lập gate danh tính của demo.
+| Nhóm | Mọi attempt | LIVE | SPOOF | UNKNOWN | ERROR | Binary / non-response |
+|---|---:|---:|---:|---:|---:|---:|
+| Người thật | 6 | 3 | 0 | 2 | 1 | 3 / 3 |
+| PRINT | 5 | 0 | 2 | 3 | 0 | 2 / 3 |
+| PHONE_PHOTO | 5 | 0 | 4 | 1 | 0 | 4 / 1 |
+| REPLAY_VIDEO | 6 | 0 | 3 | 2 | 1 | 3 / 3 |
+| Tổng | 22 | 3 | 9 | 8 | 2 | 12 / 10 |
 
-## Bằng chứng exploratory: có thành công và có điểm yếu
+![Kết quả mọi lượt pilot, gồm UNKNOWN và ERROR](docs/evidence/pad-pilot-outcomes.png)
 
-| Trường hợp | Quan sát có bằng chứng | Giới hạn |
+Hai retry là `T01_P01_002_R001` (UNKNOWN) và `T04_P01_001_R001` (SPOOF).
+**Planned-only 20 lượt**, bỏ riêng hai retry khỏi mẫu số nhưng vẫn giữ bản gốc:
+người thật 3 LIVE/1 UNKNOWN/1 ERROR; PRINT và PHONE_PHOTO như bảng; replay
+2 SPOOF/2 UNKNOWN/1 ERROR. Tổng 11 binary, 9 non-response.
+
+| Chỉ số | Mọi 22 attempt | Planned-only 20 |
 |---|---|---|
-| Replay 180952 | **104 passive LIVE**; challenge ACTIVE muộn 6.991 giây, chưa PASSED/FAILED — [log](docs/evidence/stage3-replay-trials.json) | Điểm yếu PAD chưa khắc phục; không được mô tả là đã chặn một attempt đầy đủ |
-| Người thật đối chứng | Phiên 898 frame có 701 passive LIVE/7 UNCERTAIN/0 SPOOF nhưng không hoàn tất challenge vì quality/context. Retry có 852 passive LIVE, ba PASSED/269 LIVE tổng hợp — [log](docs/evidence/stage3-live-control.json) | Không quy lỗi người thử; frame hoặc lần pass cùng phiên không là trial độc lập |
-| Replay PLAY xác nhận | 985 PAD SPOOF, 60 PNG offline SPOOF cùng cấu hình — [log](docs/evidence/stage3-replay-confirmed.json) | Một video/thiết bị; chi tiết phần mặt người cầm ở rìa mẫu đầu được giữ lại |
-| Phone photo | 330 SPOOF, 2 UNCERTAIN ở phiên cuối — [log](docs/evidence/stage3-phone-photo-retries.json) | Giữ cả các retry thiếu dữ liệu/lỗi, không chỉ chọn phiên đẹp |
-| Printed photo | 449 SPOOF, 1 UNCERTAIN — [log](docs/evidence/stage3-printed-photo.json) | Ảnh P01 không kính; mặt thật lộ khi chuẩn bị được ghi theo xác nhận người dùng |
-| Replay nhãn sai thủ tục | Video PAUSE/ảnh tĩnh có lẫn mặt thật — [log](docs/evidence/stage3-replay-private-capture.json) | Không đưa vào T04 như replay liên tục |
+| APCER PRINT, chỉ binary | 0/2 = 0% | 0/2 = 0% |
+| APCER PHONE_PHOTO, chỉ binary | 0/4 = 0% | 0/4 = 0% |
+| APCER REPLAY_VIDEO, chỉ binary | 0/3 = 0% | 0/2 = 0% |
+| BPCER, chỉ binary | 0/3 = 0% | 0/3 = 0% |
+| Attack_Accept_Rate, sticky LIVE | 0/16 = 0% | 0/15 = 0% |
+| BonaFide_Denial_Rate, chưa từng LIVE | 2/6 = 33.33% | 2/5 = 40% |
+| APNRR, attack non-response | 7/16 = 43.75% | 7/15 = 46.67% |
+| BPNRR, người thật non-response | 3/6 = 50% | 2/5 = 40% |
 
-Đây là các phiên 20–90 giây chẩn đoán, chưa có protocol trial 5–10 giây bất biến
-và trial CSV chính thức. Không hồi tố frame thành trial hoặc lấy mọi command
-DENY của demo để chứng minh PAD không nhận nhầm giả thành thật.
+APCER_worst và ACER nội bộ của cả hai tập là 0% **có điều kiện trên các lượt
+binary với mẫu số nhỏ**; chúng không phản ánh 10/22 non-response. Confusion
+positive=SPOOF của mọi attempt: TP=9, FN=0, FP=0, TN=3; loại 10 non-response.
+Planned-only: TP=8, FN=0, FP=0, TN=3; loại 9. Precision/recall/F1/accuracy binary
+đều 100% trên 12 lượt (planned-only 11), không phải accuracy của toàn bộ pilot
+và không là kết luận độ chính xác 100% ngoài thực tế.
 
-## Dataset và test protocol mới
+![Confusion của pilot, chỉ các lượt binary](docs/evidence/pad-pilot-confusion_matrix.png)
 
-Theo TEST.md: pilot 5/loại, sau đó official 20/loại với P01, giữ pilot/validation
-khỏi official. Trình diện có source_id, nhãn do người thử nhập trước, điều kiện
-phân bổ trước, countdown/reset giữa trial. Ghi cả lỗi, no-face, UNKNOWN và retry.
-Ảnh/video test phải tách khỏi nguồn dùng để tune; không chỉnh model/ngưỡng trên
-official. Một người và một điện thoại không chứng minh hiệu quả trên người lạ.
+![Các tỷ lệ lỗi binary có mẫu số hạn chế](docs/evidence/pad-pilot-error_rates.png)
 
-Protocol chính đánh giá **passive PAD**, mỗi trial 5–10 giây (CLI mặc định
-8 giây). Policy `last_frame_v1` dùng nhãn frame cuối, không thêm smoothing;
-valid_processed chỉ true khi final LIVE/SPOOF. Sticky `ever_accepted_live` ghi
-bất kỳ single-face passive LIVE hợp lệ, là proxy classifier acceptance, **không
-đo quyền điều khiển**. Nhiều mặt trong bất kỳ frame đo nào làm trial contamination/
-UNKNOWN, vẫn giữ sticky/lỗi. Protocol tương tác
-PAD + challenge cần thời lượng đủ (challenge hiện tối đa 35 giây), báo cáo riêng;
-không trộn hai mẫu số. Final decision, valid_processed và cách ghi ever-live phải
-được chốt trên pilot/validation rồi freeze trong manifest.
+## Vấn đề cần review trên pilot
 
-## Kết quả formal chưa được đo
+- `T01_P01_002` bị `KeyboardInterrupt` trước frame đo đầu tiên; retry có 7 frame
+  LIVE, 52 SPOOF, 91 UNKNOWN, cuối UNKNOWN. Đây là dao động rõ trên nhãn người
+  thật; sticky=true nhưng final non-response. **52 frame SPOOF không được biến
+  thành 52 trial BPCER**, cũng không bị che bởi BPCER binary 0/3.
+- `T01_P01_004` có 111 INSUFFICIENT_CONTEXT và 48 LOW_QUALITY, không có PAD score.
+  Cần phân biệt điều kiện crop/chất lượng với một quyết định model SPOOF.
+- `T04_P01_004` có 137 frame SPOOF, 16 UNKNOWN nhưng frame cuối LOW_QUALITY nên
+  final UNKNOWN. `T04_P01_005` có cả 161 frame LOW_QUALITY, không có PAD score.
+  Đây là giới hạn availability và phụ thuộc frame cuối, không phải hai lần PAD
+  chấm đúng giả mạo.
+- `T04_P01_001` bị ngắt sau 210 frame NO_FACE; bản gốc ERROR vẫn có trong mẫu số,
+  retry SPOOF có ID mới. Không xóa lỗi để cải thiện tỷ lệ.
 
-| Nhóm | Trial official dự kiến | Trial hợp lệ đã thu | APCER/BPCER |
-|---|---:|---:|---|
-| T01 — LIVE | 20 | 0 | BPCER `NOT_EVALUATED` |
-| T02 — PRINT | 20 | 0 | APCER `NOT_EVALUATED` |
-| T03 — PHONE_PHOTO | 20 | 0 | APCER `NOT_EVALUATED` |
-| T04 — REPLAY_VIDEO | 20 | 0 | APCER `NOT_EVALUATED` |
+Toàn pilot có 3.377 frame: 1.917 được chấm PAD, 1.131 LOW_QUALITY,
+111 INSUFFICIENT_CONTEXT, 218 NO_FACE. Frame chỉ dùng chẩn đoán/timing;
+không thay số lượt trình diện làm mẫu số metric.
 
-APCER_worst, ACER nội bộ, Attack_Accept_Rate, BonaFide_Denial_Rate, APNRR/BPNRR,
-confusion/precision/recall/F1/accuracy, FPS_processed và latency p95 đều **null /
-NOT_EVALUATED** theo protocol mới. Không có biểu đồ số liệu formal khi chưa có
-trial thật. Khi đo phải ghi tử số/mẫu số, phân biệt non-response và metric của
-classifier với metric ever-accept. UNKNOWN/NO_FACE/ERROR không được tự tính là
-SPOOF đúng; tỷ lệ lỗi mẫu số 0 là N/A. Số test phần mềm không phải mẫu số PAD.
+## Hiệu năng và cấu hình thực chạy
 
-Các FPS exploratory gồm 9.989 ở một đối chứng liveness/capture và 16.236 ở một
-replay/capture: chúng có embedding, challenge, UI/I/O nên không thay kết quả
-inference PAD-only của bộ test mới. [Nguồn đối chứng](docs/evidence/stage3-live-control.json),
-[nguồn replay](docs/evidence/stage3-replay-confirmed.json).
+| Phép đo | Số mẫu | Mean | p50 | p95 | p99 |
+|---|---:|---:|---:|---:|---:|
+| PAD inference, ms | 1.917 | 2.629 | 2.498 | 3.245 | 4.017 |
+| Detection + PAD pipeline, ms | 3.377 | 24.248 | 24.110 | 29.423 | 33.779 |
+| Cửa sổ quyết định trial, ms | 21 | 7983.382 | 8025.082 | 8045.752 | N/A |
 
-## Thực hiện tiếp và khả năng chạy lại
+FPS_processed = 3.377 frame / 167.651021 giây thực đo = **20.143 FPS**, từ 21
+attempt có thời lượng biết được; một lượt ngắt trước khi đo không có thời lượng.
+Warm-up/countdown được loại. Inference chỉ tính frame có score; pipeline không
+gồm acquisition/UI/I/O, còn FPS toàn cửa sổ có các chi phí đó. Cửa sổ trial
+không là độ trễ inference; p95 cần ≥20 mẫu, p99 ≥100. Webcam V4L2 báo 640×480,
+30 FPS, frame quan sát 640×480; 30 FPS driver không phải FPS xử lý đã đo.
 
-Kiểm tra phần mềm ngày 04/11/2026: **380/380 test PASS**, không bỏ qua test;
-[log đầy đủ](docs/evidence/pad-evaluation-tests.txt). Có kiểm tra công thức metric,
-giữ LIVE thoáng qua, reset/cleanup, CSV/manifest/recovery, adapter YuNet/PAD thật
-trên ảnh minh họa `EXAMPLE_ONLY`, và xuất PNG bằng matplotlib. Đã chạy CLI
-`--help`, `plan` và `report` trên run rỗng: 0 trial, mọi metric null, không tạo
-biểu đồ giả. Đây là kiểm tra công cụ, không phải 380 mẫu thực nghiệm PAD.
-Chưa chạy webcam bằng runner mới; P01 cần thực hiện lượt pilot bên dưới.
+![Phân bố timing thực đo](docs/evidence/pad-pilot-latency.png)
 
-CLI `scripts/eval_pad.sh` đã triển khai: `plan` tạo config/manifest mà không mở
-camera; `trial` chạy một lượt với countdown/reset; `report` tính lại CSV;
-`freeze` ghi review note/hash validation trước official. Kiểm thử phần mềm bằng
-metadata tổng hợp không phải trial PAD thực; chưa thu pilot/official mới. Giao diện:
+Fingerprint chạy tại commit `f4840f0f0be7752d55944ede22a59d3b3cf344e3`, SHA256
+`5a6c54770125b6c5647386c2177505e166c55c0eef8456c2ee08fdc2053b0b5a`;
+manifest `6e7b855c72fac2bb762f55a16a1a07e92b82f77163e74b1df3601b0f19205563`.
+Python 3.12.15, OpenCV 4.13.0, NumPy 2.4.2, CPU x86_64 Linux; không dùng SFace
+để gate PAD và không đo GPU/Jetson. [MiniFASNetV2](models/public_models/pad_manifest.json)
+pretrained Apache 2.0, SHA256
+`b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907`;
+80×80 BGR float32, live-score class 1 cao hơn nghiêng LIVE. Ngưỡng LIVE ≥0.9,
+SPOOF ≤0.2, crop 2.7/min 2.0, chất lượng detector ≥0.9 giữ nguyên theo
+[cấu hình](config/liveness.yaml). Không đổi model/threshold trong pilot này.
+
+## Bằng chứng exploratory vẫn phải giữ
+
+[Replay 180952](docs/evidence/stage3-replay-trials.json) từng có **104 passive
+LIVE**. Challenge chỉ ACTIVE muộn 6.991 giây rồi kết thúc phiên, chưa PASSED hay
+FAILED. Pilot không có attack LIVE không chứng minh điểm yếu cũ đã được sửa.
+[Đối chứng tương tác](docs/evidence/stage3-live-control.json) từng không hoàn tất
+do quality/context, retry có 3 PASSED/269 LIVE tổng hợp; đây là protocol phụ dài,
+không trộn vào trial passive 8 giây. Các ca
+[phone photo](docs/evidence/stage3-phone-photo-retries.json),
+[print](docs/evidence/stage3-printed-photo.json) và
+[replay PLAY](docs/evidence/stage3-replay-confirmed.json) cũ vẫn là exploratory.
+Screen_photo trên màn hình khác đang hoãn; không cản bốn nhóm cốt lõi của P01.
+
+## Việc còn lại và chạy lại báo cáo
+
+1. Review availability, crop/chất lượng và sự phụ thuộc frame cuối trên pilot;
+   ghi quyết định validation trước khi freeze. Chưa có `freeze.json` tại lúc
+   lập báo cáo. Nếu đổi policy/model/config, phải tạo phiên bản và pilot mới.
+2. Khi protocol được chấp nhận, freeze cấu hình/nguồn và thu **80 trial official
+   mới**, 20/loại, tách phiên/ảnh/video khỏi pilot và dữ liệu từng dùng chẩn đoán.
+   Định danh source mới phải phản ánh tài liệu thực, không chỉ đổi tên ID.
+   Người dùng xác nhận hiện chỉ có asset đã dùng; chưa có nguồn held-out mới.
+   Nếu chưa có print mới, một đợt official chưa thu PRINT phải để NOT_TESTED và
+   metric cần đủ ba nhóm N/A, không dùng lại pilot hoặc yêu cầu mua thiết bị.
+3. Giữ lỗi/non-response/retry; xuất đủ mẫu số theo từng loại và điều kiện, không
+   tune trên official. Một P01 vẫn cần nêu giới hạn tổng quát hóa.
 
 ```bash
-bash scripts/eval_pad.sh plan --phase pilot --output reports/pad_pilot --seconds 8
-bash scripts/eval_pad.sh trial --run-dir reports/pad_pilot --countdown 8
-bash scripts/eval_pad.sh report --run-dir reports/pad_pilot
-bash scripts/eval_pad.sh freeze --run-dir reports/pad_pilot --note 'Operator validation review; no test tuning'
-bash scripts/eval_pad.sh plan --phase test --output reports/pad_test --validation reports/pad_pilot
+bash scripts/eval_pad.sh report --run-dir reports/pad_pilot_2
 ```
 
-Trước mỗi lượt, đối chiếu manifest/source_id với ảnh/video, khoảng cách và góc
-thực; giữ source_id đã phân bổ trước test. Mọi frame/trial CSV là metadata, không
-tự lưu ảnh; reports riêng tư, Git bỏ qua. Retry phải giữ lượt gốc và ID mới;
-`trial --repeat-of TRIAL_ID` tạo retry. Nếu bị gián đoạn, dùng `recover --run-dir`
-với thư mục run để giữ lại ERROR trước khi chạy tiếp.
-
-Report sinh từ CSV mới mỗi lần, đối chiếu manifest/frame và giữ metric của mọi
-attempt cùng planned-only riêng. Pilot không được gọi là official. Đủ planned
-ID, kể cả lỗi, chỉ nghĩa đã hoàn tất thu lượt. File `metrics.json`, report và PNG
-0600 chỉ chứa metadata; không vẽ dữ liệu giả khi chưa có trial. PAD inference và
-pipeline timing tách riêng, FPS dùng tổng frame/thời lượng thực; p95 cần ≥20
-mẫu, p99 ≥100, còn thiếu là N/A.
-
-Sau pilot/validation, thu 80 trial official bằng cùng pipeline/config và xuất
-bảng theo từng tấn công, confusion (positive=SPOOF), biểu đồ lỗi/latency nếu đủ
-mẫu. Giữ dữ liệu ảnh/video riêng tư; chỉ công bố báo cáo tổng hợp. Chi tiết
-đánh giá, gaps và yêu cầu runner nằm tại [docs/pad_evaluation.md](docs/pad_evaluation.md).
-
-## Kết luận hiện trạng
-
-Pipeline đã có bằng chứng chạy được và phân biệt một số trình diện của P01,
-nhưng đã quan sát passive PAD chấp nhận replay và một phiên người thật không
-hoàn tất challenge. Chưa có số liệu trial formal để kết luận APCER/BPCER hoặc đạt
-các mục tiêu trong TEST.md. Cần hoàn thiện bộ đánh giá và thu tập test mới có
-protocol đóng băng; không tuyên bố chính xác 100% hoặc đảm bảo mốc điểm.
+CSV và metadata camera cục bộ nằm trong thư mục Git bỏ qua; chỉ công bố bản lược
+và biểu đồ số, không có ảnh mặt. Bộ kiểm thử phần mềm
+[380/380 PASS](docs/evidence/pad-evaluation-tests.txt) là checkpoint công cụ,
+không là số trial hoặc kiểm định ISO. Chưa có căn cứ tuyên bố đạt accuracy tổng
+quát, hoàn thiện chống giả mạo hoặc đảm bảo điểm môn học.

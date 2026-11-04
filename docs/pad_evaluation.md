@@ -1,6 +1,9 @@
 # Đánh giá Face Anti-Spoofing theo TEST.md
 
-**Trạng thái chính thức: `NOT_EVALUATED` — 0 trial mới tuân thủ protocol đã chạy.**
+**Pilot đã thử đủ 20 planned ID và giữ 2 retry; official vẫn `NOT_EVALUATED`,
+0/80.** Có 10/22 attempt non-response; hoàn tất thu pilot không là đạt accuracy
+hoặc đã được freeze. Xem [báo cáo pilot](../REPORT.md) và
+[bằng chứng số đã lược dữ liệu riêng tư](evidence/pad-pilot-summary.json).
 Tài liệu căn cứ toàn bộ [TEST.md](../TEST.md), giữ nguyên file yêu cầu. Phạm vi
 chỉ PAD trên Ubuntu/webcam với **P01**, không đánh giá danh tính, quyền điều khiển,
 cử chỉ hoặc phần cứng. Chưa cần người thứ hai, Jetson hoặc màn hình thứ hai.
@@ -47,7 +50,7 @@ Protocol full challenge ghi riêng combined LIVE; không trộn hai mẫu số.
 
 ## Nguồn cấu hình cần đóng băng
 
-- Mã đang được rà soát tại HEAD `e452c21277625e2b8d895008cd0ce99e03f10a96`;
+- Pilot chạy tại HEAD `f4840f0f0be7752d55944ede22a59d3b3cf344e3`;
   đây chưa phải manifest official mới. Khi freeze phải ghi commit và trạng thái
   mã thực sự chạy, hash config/model/protocol, camera và môi trường.
 - [MiniFASNetV2 manifest](../models/public_models/pad_manifest.json): Apache 2.0,
@@ -72,9 +75,10 @@ và điện thoại đã có; screen_photo trên màn hình khác là mở rộn
 chặn bốn nhóm/80 trial cơ bản. Video gốc quay người thật không tự là spoof: T04
 phải trình chiếu qua điện thoại, PLAY liên tục, mặt thật ngoài khung.
 
-1. Chạy **pilot 5/loại = 20 trial** để kiểm tra log, countdown, reset, điều kiện
-   và quy tắc quyết định; dữ liệu pilot không tính vào official.
-2. Freeze protocol/manifest. Phân bổ điều kiện ánh sáng, khoảng cách, góc và
+1. **Đã thử đủ pilot 5/loại = 20 planned trial, thêm 2 retry** tại
+   `reports/pad_pilot_2`; dữ liệu pilot không tính vào official.
+2. Review non-response và quyết định frame cuối trước khi freeze protocol/
+   manifest. Phân bổ điều kiện ánh sáng, khoảng cách, góc và
    source_id trước khi xem kết quả; thu phiên/nguồn mới tách khỏi dữ liệu tune.
 3. Chạy **official 20/loại = 80 trial**; một trial là một trình diện, không phải
    một frame. Chỉ cần P01 tự chạy countdown; không cần outsider hoặc người bấm hộ.
@@ -82,8 +86,15 @@ phải trình chiếu qua điện thoại, PLAY liên tục, mặt thật ngoài
    Không chấm trường hợp mặt thật/ảnh lẫn nhau như đúng thủ tục T04.
 5. Tái tính báo cáo từ trials.csv, bao gồm non-response và metric theo từng loại.
 
-CLI đã được triển khai. Các unit test dùng metadata tổng hợp, không phải trial
-PAD thực tế; hiện chưa chạy pilot/official mới. Từ thư mục dự án:
+CLI đã được triển khai và pilot webcam thực đã chạy. Unit test vẫn tách khỏi
+trial thực. Lệnh đọc lại kết quả hiện có, không mở camera:
+
+```bash
+bash scripts/eval_pad.sh report --run-dir reports/pad_pilot_2
+```
+
+Các lệnh sau là hướng dẫn tái lập một run mới, không phải bước cần thu lại pilot
+chỉ để có nhãn đẹp hơn. Từ thư mục dự án:
 
 ```bash
 bash scripts/eval_pad.sh plan --phase pilot --output reports/pad_pilot --seconds 8
@@ -98,11 +109,13 @@ trial, người thử phải đối chiếu manifest với ảnh/video thực, s
 cách/góc đã phân bổ; không chạy nếu thủ tục thực tế không khớp. Frame CSV chỉ có
 metadata dự đoán, không phải pixels. `reports/` riêng tư và bị Git bỏ qua.
 
-Sau đủ 20 lần thử pilot, review validation và ghi rõ quyết định trước khi freeze:
+Pilot hiện chưa freeze; cần review validation và ghi quyết định trước khi dùng
+các lệnh dưới cho official. Người dùng chỉ có nguồn print/photo/video đã dùng,
+chưa có held-out asset mới. Không đổi tên nguồn cũ để coi là độc lập:
 
 ```bash
-bash scripts/eval_pad.sh freeze --run-dir reports/pad_pilot --note 'Operator validation review; no test tuning'
-bash scripts/eval_pad.sh plan --phase test --output reports/pad_test --validation reports/pad_pilot
+bash scripts/eval_pad.sh freeze --run-dir reports/pad_pilot_2 --note 'Operator validation review; no test tuning'
+bash scripts/eval_pad.sh plan --phase test --output reports/pad_test --validation reports/pad_pilot_2
 bash scripts/eval_pad.sh trial --run-dir reports/pad_test --countdown 8
 bash scripts/eval_pad.sh report --run-dir reports/pad_test
 ```
@@ -117,15 +130,23 @@ phụ bằng lệnh liveness 90 giây hiện có, không đưa vào dataset pass
 
 ## Metric hiện tại và điều kiện xuất báo cáo
 
-| Kết quả formal | Giá trị hiện tại |
-|---|---|
-| Trial pilot mới / official mới | 0 / 0 |
-| Official dự kiến | 80, chưa thu |
-| APCER PRINT/PHONE_PHOTO/REPLAY_VIDEO, APCER_worst | `NOT_EVALUATED` / null |
-| BPCER, ACER nội bộ, Attack_Accept_Rate, BonaFide_Denial_Rate | `NOT_EVALUATED` / null |
-| APNRR/BPNRR, confusion/F1/accuracy, FPS/latency protocol mới | `NOT_EVALUATED` / null |
+| Kết quả | Pilot mọi attempt | Pilot planned-only |
+|---|---|---|
+| Số lượt / non-response | 22 / 10 | 20 / 9 |
+| APCER PRINT, PHONE_PHOTO, REPLAY_VIDEO | 0/2; 0/4; 0/3 | 0/2; 0/4; 0/2 |
+| BPCER (chỉ binary) | 0/3 | 0/3 |
+| Sticky attack accept | 0/16 | 0/15 |
+| Bona fide chưa từng LIVE | 2/6 = 33.33% | 2/5 = 40% |
+| APNRR / BPNRR | 43.75% / 50% | 46.67% / 40% |
 
-Khi có trial thật, công bố tử số/mẫu số, non-response của từng nhóm và cách
+Các APCER/BPCER và ACER nội bộ 0% có mẫu số binary nhỏ, không bao gồm non-response.
+Không dùng binary accuracy 12/12 (planned-only 11/11) làm headline hiệu quả chung.
+Official **0/80, toàn bộ metric official chưa đo**. Pilot có 3377 frame/167.651021
+giây =20.143 FPS; PAD inference p95 3.245 ms trên 1917 score, pipeline p95
+29.423 ms trên 3377 frame. Frame không là trial; xem [REPORT.md](../REPORT.md)
+để có mẫu số, timing và ba biểu đồ đầy đủ.
+
+Luôn công bố tử số/mẫu số, non-response của từng nhóm và cách
 valid_processed được định nghĩa. Metric mẫu số 0 là N/A, không điền 0% hay 100%.
 Không tạo biểu đồ confusion/latency giả khi chưa có dữ liệu. Báo cáo gốc tại
 [REPORT.md](../REPORT.md) phân biệt rõ hiện trạng exploratory với đánh giá mới.
@@ -143,9 +164,17 @@ FPS từng trial. p95 cần ít nhất 20 mẫu, p99 cần 100; thiếu mẫu l�
 không có test bị skip: [log](evidence/pad-evaluation-tests.txt). CLI `--help`,
 `plan` và `report` trên run rỗng đã được chạy; status NOT_EVALUATED, 0 trial,
 metric null và không tạo biểu đồ giả. Test model thật dùng ảnh đề bài minh họa,
-không có ground truth thật/giả và không được tính vào 80 lượt. Chưa mở webcam
-hay tự thu ảnh qua runner mới. Thư viện biểu đồ đã được cài và kiểm tra tương
-thích trong `.venv` hiện tại.
+không có ground truth thật/giả và không được tính vào 80 lượt. Sau checkpoint
+phần mềm này đã chạy pilot webcam 22 attempt; không tự lưu raw ảnh. Thư viện biểu
+đồ đã được cài và kết quả pilot thực đã được xuất, tách khỏi test phần mềm.
+
+Việc tiếp theo là review availability/quality/context và nhãn frame cuối:
+retry người thật có 7 LIVE/52 SPOOF/91 UNKNOWN, replay T04_004 có 137 SPOOF nhưng
+kết thúc UNKNOWN; T04_005 có 161 LOW_QUALITY, không score. Chưa thay thuật toán
+hay ngưỡng. Sau validation cần phiên và ảnh/video held-out mới cho official;
+nếu chưa có print mới, nhóm PRINT về sau phải để NOT_TESTED thay vì mượn pilot,
+và các metric cần đủ ba nhóm vẫn N/A. Không yêu cầu mua thiết bị để báo cáo đúng
+phần đã có. Điểm yếu replay 104 passive LIVE trước pilot vẫn chưa được giải quyết.
 
 Hợp đồng tích hợp FAS và trial schema; validator chống trùng ID/nhãn sai; unit
 test metric với số đếm xác định; runner camera/reset/fail-closed; manifest bất

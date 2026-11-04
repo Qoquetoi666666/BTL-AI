@@ -10,22 +10,23 @@ chung; không phải tiêu chí nghiệm thu phần việc hiện tại.
 **Đánh giá theo [TEST.md](TEST.md):** xem [báo cáo hiện trạng](REPORT.md) và
 [hướng dẫn bộ đánh giá](docs/pad_evaluation.md). Bộ đánh giá mới chỉ đo passive
 PAD của P01, không phụ thuộc đăng ký `member_001`. Có countdown, 20 lượt pilot,
-80 lượt test riêng, CSV và metric theo từng loại tấn công. **Chưa thu lượt mới;
-APCER/BPCER hiện chưa đo.** Các log cũ là exploratory; replay từng có passive LIVE.
-Không thay model hoặc ngưỡng để xây công cụ đánh giá.
+80 lượt test riêng, CSV và metric theo từng loại tấn công. **Pilot đã thử đủ 20
+planned ID và giữ 2 retry; 10/22 attempt non-response. Official vẫn chưa đo:
+0/80.** APCER/BPCER pilot 0% chỉ trên các quyết định binary ít mẫu; APNRR 43.75%,
+BPNRR 50%, không suy ra accuracy chung 100%. Xem
+[tóm tắt pilot](docs/evidence/pad-pilot-summary.json). Replay cũ từng có 104 passive
+LIVE; pilot này chưa giải quyết điểm yếu đó. Không đổi model hoặc ngưỡng.
 
-Tạo kế hoạch và đo **một lượt người thật đầu tiên** (8 giây chuẩn bị, 8 giây đo):
+Đọc lại kết quả pilot hiện có, không mở camera:
 
 ```bash
-bash scripts/eval_pad.sh plan --phase pilot --output reports/pad_pilot
-bash scripts/eval_pad.sh trial --run-dir reports/pad_pilot --countdown 8
-bash scripts/eval_pad.sh report --run-dir reports/pad_pilot
+bash scripts/eval_pad.sh report --run-dir reports/pad_pilot_2
 ```
 
-`plan` không mở camera. Đọc điều kiện của lượt trong `manifest.json` trước khi
-chạy; giữ nguyên ánh sáng/khoảng cách/góc đã lên kế hoạch. Chạy `trial` lần nữa
-sẽ lấy lượt kế tiếp. Xem hướng dẫn để chọn loại tấn công, giữ lượt lỗi và tạo
-test chính thức sau validation. Dữ liệu số nằm trong `reports/` bị Git bỏ qua;
+Tiếp theo review non-response, chất lượng/crop và sự phụ thuộc frame cuối trước
+khi freeze. Người dùng hiện chỉ có các nguồn print/photo/video đã dùng; official
+cần phiên/asset held-out thật, không đổi tên nguồn cũ. Xem hướng dẫn để giữ lượt
+lỗi và lập test sau validation. Dữ liệu số nằm trong `reports/` bị Git bỏ qua;
 không lưu ảnh/video. Biểu đồ cần `requirements-evaluation.txt` (đã cài trong
 `.venv` hiện tại); thiếu thư viện vẫn xuất metric và báo cáo.
 

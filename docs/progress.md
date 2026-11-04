@@ -12,13 +12,26 @@ việc cá nhân hiện tại.
 
 Theo yêu cầu [TEST.md](../TEST.md), đã bổ sung bộ đánh giá passive PAD độc lập
 danh tính: kế hoạch pilot 20/test 80, countdown, reset, sticky LIVE, giữ lỗi và
-retry, CSV/metric/biểu đồ. [Báo cáo hiện trạng](../REPORT.md) ghi rõ **0 lượt mới,
-NOT_EVALUATED**, không lấy frame từ log cũ thành trial. Cấu hình/model/ngưỡng AI
-giữ nguyên. [Hướng dẫn đánh giá](pad_evaluation.md) là công việc tiếp theo của
-P01; không yêu cầu kiểm thử auth/cử chỉ hoặc tìm thêm người.
+retry, CSV/metric/biểu đồ. **Pilot đã thử đủ 20 planned ID + 2 retry**, run
+`pad_pilot_20261104T005607_7abe7672`, thư mục `reports/pad_pilot_2`.
+[Báo cáo](../REPORT.md) và [tóm tắt đã lược dữ liệu](evidence/pad-pilot-summary.json):
+12/22 binary, **10/22 non-response**; APCER/BPCER binary 0% có mẫu số nhỏ,
+APNRR 7/16=43.75%, BPNRR 3/6=50%, bona fide chưa từng LIVE 2/6=33.33%.
+Planned-only: 11/20 binary, 9 non-response. **Official 0/80, NOT_EVALUATED**;
+chưa freeze hoặc thay model/ngưỡng. Ground truth theo khai báo người thử, không
+có raw frame để kiểm chứng độc lập chuyển động/nội dung trình diện.
+
+Việc tiếp theo: review quality/context và final-frame policy, không thu lại chỉ
+để có kết quả đẹp. Retry người thật có 7 LIVE/52 SPOOF/91 UNKNOWN; T04_004 có 137
+SPOOF nhưng kết thúc UNKNOWN, T04_005 có 161 LOW_QUALITY không PAD score. Người
+dùng chỉ có asset đã dùng; test official cần phiên/ảnh/video held-out mới thật,
+không đổi tên nguồn cũ. [Hướng dẫn](pad_evaluation.md) chỉ cần P01, không yêu cầu
+auth/cử chỉ hoặc thêm người. Điểm yếu 104 passive LIVE exploratory vẫn mở.
 Bộ kiểm thử hiện đạt **380/380 PASS** (73 test đánh giá mới);
-[log](evidence/pad-evaluation-tests.txt). CLI plan/report rỗng đã kiểm tra, chưa
-chạy webcam qua runner mới. Số test phần mềm không phải số lượt PAD thực nghiệm.
+[log](evidence/pad-evaluation-tests.txt). Đây là checkpoint công cụ trước pilot;
+webcam mới đã chạy 22 attempt, số test phần mềm không là mẫu số PAD. Timing
+pilot: 3377 frame/167.651021 giây=20.143 FPS; PAD p95 3.245 ms (1917 score),
+pipeline p95 29.423 ms (3377 frame).
 
 **Đã lưu checkpoint Giai đoạn 3 `f3e5be3`; Giai đoạn 4 đã triển khai quyền tạm
 theo track/epoch/member và đạt 307/307 test trong kho mã chung. Phần này thuộc
