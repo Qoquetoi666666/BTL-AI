@@ -1,5 +1,9 @@
 # BTL AI — Face Anti-Spoofing
 
+**Thu ảnh/video trực tiếp trên web:** [Mở phòng thu cho bốn thành viên](https://face-collection-huan-20261209.genialseahorse2.chatgpt.site).
+Hướng dẫn tư thế theo thời gian, xem lại và tải ZIP; không upload khuôn mặt.
+[Cách dùng và kết quả kiểm thử](docs/web-data-collection.md).
+
 **Cập nhật 09/12/2026:** có bộ thu dữ liệu từ xa cho bốn thành viên,
 registry/import file có review, candidate temporal realtime theo track,
 protocol50 và adapter tích hợp. [Hướng dẫn thu dữ liệu](docs/remote-data-collection.md),

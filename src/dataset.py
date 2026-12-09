@@ -36,7 +36,7 @@ def validate_manifest(path,root):
         if row['presentation_type']=='PRINT' and row['display_device']!='NONE':
             raise ValueError('PRINT is a physical paper, not an image on a screen')
         suffix=Path(row['file_path']).suffix.lower()
-        if row['presentation_type']=='ORIGINAL_VIDEO' and suffix not in ('.mp4','.avi','.mov','.mkv'):
+        if row['presentation_type']=='ORIGINAL_VIDEO' and suffix not in ('.mp4','.avi','.mov','.mkv','.webm'):
             raise ValueError('Original video must have a video extension')
         if row['presentation_type'] in ('LIVE','PHONE_PHOTO','PRINT','REPLAY_VIDEO') and row['capture_camera'] in ('NONE','UNKNOWN') and row['verification']=='VERIFIED':
             raise ValueError('Verified presentation needs the recording camera, not merely a source file')

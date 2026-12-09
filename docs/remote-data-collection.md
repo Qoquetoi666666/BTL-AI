@@ -1,5 +1,9 @@
 # Thu dữ liệu từ xa cho bốn thành viên
 
+**Đã có trang thu theo hướng dẫn:** [Mở phòng thu](https://face-collection-huan-20261209.genialseahorse2.chatgpt.site).
+Chọn tên, quay từng phiên, xem lại và tải ZIP cục bộ để gửi riêng.
+[Cách dùng, xác minh nhãn và kiểm thử](web-data-collection.md).
+
 Cập nhật 09/12/2026: người dùng xác nhận hiện chỉ có dữ liệu Huấn; ba người còn
 lại chưa gửi. Chưa xác nhận gallery member_001 thuộc ai. Không đổi tên template
 cũ. Không coi ảnh/video gửi về là bằng chứng đã xác thực trực tiếp trên webcam.

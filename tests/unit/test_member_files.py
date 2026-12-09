@@ -76,6 +76,18 @@ class MemberFilesTest(unittest.TestCase):
         session.write_text(json.dumps(doc));cv2.imwrite(str(session.parent/'front.png'),np.zeros((100,100,3),np.uint8))
         self.assertEqual(build(dest,self.root/'kit.json'),1)
         self.assertEqual(validate_manifest(self.root/'kit.json',dest)[0]['face_identity'],'xuan_huan')
+    def test_browser_webm_stays_unreviewed_until_group_confirms(self):
+        dest=self.root/'web';create(dest)
+        session=dest/'anh_hao/validation/V01/session.json';doc=json.loads(session.read_text())
+        doc.update(consent_to_local_project_use=True,participant_identity_confirmed=True,
+                   capture_camera='SYNTHETIC_BROWSER_CAMERA',recorded_at='2026-12-09',lighting='front_even')
+        session.write_text(json.dumps(doc));(session.parent/'video_001.webm').write_bytes(b'SYNTHETIC_FIXTURE_NOT_VIDEO')
+        with self.assertRaisesRegex(ValueError,'No reviewed'):build(dest,self.root/'web.json')
+        doc['identity_confirmed']=True;session.write_text(json.dumps(doc))
+        self.assertEqual(build(dest,self.root/'web.json'),1)
+        row=validate_manifest(self.root/'web.json',dest)[0]
+        self.assertEqual(row['presentation_type'],'ORIGINAL_VIDEO')
+        self.assertEqual(row['face_identity'],'anh_hao')
     def test_team_configs_share_allowlist_legacy_defaults_remain(self):
         values=[load_config(ROOT/f'config/team_{m}.yaml').recognition.allowed_member_ids for m in ('members','liveness','auth')]
         self.assertEqual(values[0],values[1]);self.assertEqual(values[1],values[2])

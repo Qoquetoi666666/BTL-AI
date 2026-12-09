@@ -6,7 +6,7 @@ from src.dataset import validate_manifest
 from tools.member_files import private_json
 
 SESSIONS=(('E01','enroll'),('E02','enroll'),('V01','validation'),('V02','validation'),('T01','test'),('T02','test'))
-EXTENSIONS={'.mp4','.mov','.mkv','.avi','.jpg','.jpeg','.png'}
+EXTENSIONS={'.mp4','.mov','.mkv','.avi','.webm','.jpg','.jpeg','.png'}
 
 def create(root):
     root=Path(root);root.mkdir(mode=0o700,parents=True,exist_ok=False)
