@@ -25,6 +25,19 @@ def parser():
     plan.add_argument("--optimization", type=Path, help="YAML riêng cho validation candidate; không đổi liveness.yaml")
     plan.add_argument("--profile", help="Chọn tường minh một profile trong --optimization")
     plan.add_argument("--conditions", type=Path, help="JSON list: lighting/distance_cm/angle_deg")
+    team = commands.add_parser('plan-team',help='50 solo trials: operator LIVE + four identities shown on phone')
+    team.add_argument('--output',type=Path,required=True)
+    team.add_argument('--config',type=Path,default=DEFAULT_LIVENESS_CONFIG)
+    team.add_argument('--assets',type=Path,required=True)
+    team.add_argument('--root',type=Path,required=True)
+    team.add_argument('--operator-id',required=True)
+    team.add_argument('--operator-session',required=True)
+    team.add_argument('--camera-id',required=True)
+    team.add_argument('--display-id',required=True)
+    team.add_argument('--seconds',type=float,default=8)
+    team.add_argument('--profile',default='temporal_negative_latch')
+    team.add_argument('--phase',choices=('pilot','test'),default='pilot')
+    team.add_argument('--validation',type=Path)
     for _, _, attack in GROUPS:
         plan.add_argument(f'--{attack.lower().replace("_", "-")}-source',
                           help="ID nguồn do người thử đặt; dùng nguồn mới cho test")
@@ -71,10 +84,14 @@ def recover_pending(directory):
         sticky = any(sticky_values)
     else:
         sticky = any(frame['pad_label'] == 'LIVE' for frame in frames)
+    layers=dict(ever_passive_live=any(frame['pad_label']=='LIVE' for frame in frames),
+                ever_temporal_live=sticky if temporal else None,ever_authorized=None,
+                ever_command_emitted=None,authorized_status='NOT_MEASURED',command_status='NOT_MEASURED')
     metadata = (json.dumps({'optimization_profile': optimization['profile'],
+                            'acceptance_layers': layers,
                             'decision_finish_timestamp_ms': None,
                             'recovery': 'PROCESS_INTERRUPTED; final clock/metadata unavailable'})
-                if optimization else '')
+                if optimization else json.dumps({'acceptance_layers':layers}))
     # Numeric journal snapshots retain a transient classifier LIVE even on a hard kill.
     row.update(start_time=data["started_at"], end_time=datetime.now(timezone.utc).isoformat(),
                final_decision="ERROR", ever_accepted_live=sticky,
@@ -88,6 +105,13 @@ def recover_pending(directory):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.command == 'plan-team':
+            from evaluation.team_protocol import plan_team
+            run_id=plan_team(args.output,args.config,args.assets,args.root,
+                operator_id=args.operator_id,operator_session=args.operator_session,
+                camera_id=args.camera_id,display_id=args.display_id,seconds=args.seconds,
+                profile=args.profile,phase=args.phase,validation=args.validation)
+            print(f'Kế hoạch {run_id}: 50 lượt; PRINT NOT_TESTED; chưa mở camera.');return 0
         if args.command == "plan":
             sources = {attack: getattr(args, attack.lower() + "_source") or f"P01_{attack}_{args.phase}"
                        for _, _, attack in GROUPS}

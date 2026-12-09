@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import statistics
+import tempfile
 from dataclasses import asdict, fields
 
 from evaluation.pad_metrics import DECISIONS, compute_metrics, load_trials
@@ -387,9 +388,16 @@ def _camera_observations(trials):
 
 
 def _private_text(path, content):
-    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as stream:
-        os.fchmod(stream.fileno(), 0o600)
-        stream.write(content)
+    path=Path(path)
+    if path.is_symlink() or path.exists() and path.stat().st_nlink!=1:
+        raise ValueError('Derived output cannot be a symlink/hardlink')
+    fd,name=tempfile.mkstemp(prefix='.'+path.name+'.',dir=path.parent)
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as stream:
+            os.fchmod(stream.fileno(),0o600);stream.write(content);stream.flush();os.fsync(stream.fileno())
+        os.replace(name,path)
+    finally:
+        Path(name).unlink(missing_ok=True)
 
 
 def _display(value):
@@ -452,7 +460,7 @@ def _markdown(document):
                       "Temporal decisions are reconstructed from recorded inputs/track epochs and the actual post-cleanup finish clock; raw PAD labels remain separate." if temporal else
                       "Recorded last_frame_v1 decisions retain raw PAD final/sticky semantics; diagnostics do not enable temporal classification.",
                       "decision_ms measures the live decision call separately from inference/pipeline; CSV verification is not a new camera benchmark."])
-    lines.extend(["", "## Limits", "", "P01 only; repeated presentations are correlated and do not establish cross-person generalization.",
+    lines.extend(["", "## Limits", "", "Subjects: " + ', '.join(document.get('subjects',['P01'])) + "; repeated presentations are correlated and do not establish cross-person generalization.",
                   "No independent accuracy, hardware, motor authorization or course-grade claim follows from this report.",
                   "No raw images are included. Charts use measured metadata only; missing data does not become a zero-percent plot.",
                   f"Plot status: `{document['plots']['status']}`.", ""])
@@ -551,6 +559,7 @@ def report_run(directory, plots=True):
     planned_ids = {item["trial_id"] for item in manifest}
     document.update(
         run_id=config["run_id"], status=completion["status"], completion=completion,
+        subjects=config.get('subjects',['P01']),
         example_only=any("EXAMPLE_ONLY" in row.get("notes", "") for row in trials),
         scope="PILOT_VALIDATION_NOT_OFFICIAL" if config["phase"] == "pilot" else "OFFICIAL_TEST",
         generated_at=datetime.now(timezone.utc).isoformat(),
@@ -568,10 +577,22 @@ def report_run(directory, plots=True):
         document["provenance"]["optimization"] = config["optimization"]
     if _decision_policy(config["fingerprint"]) == "temporal_v2":
         document["policies"]["decision_validation"] = "Causal prefix, selected track/epoch, raw score gating, sticky acceptance and actual post-cleanup finish replayed"
+    if config.get('protocol')=='team50_v1':
+        document['protocol']='team50_v1'
+        document['print_status']='NOT_TESTED'
+        document['per_person']={person:compute_metrics([r for r in trials if r['person_id']==person]) for person in config['subjects']}
+    document['acceptance_layers']={}
+    for trial in trials:
+        current=[r for r in frames if r['trial_id']==trial['trial_id']]
+        covered=str(trial.get('frames_processed',''))==str(len(current))
+        document['acceptance_layers'][trial['trial_id']]=dict(
+            ever_passive_live=any(r['pad_label']=='LIVE' for r in current) if covered else None,
+            ever_temporal_live=trial['ever_accepted_live'] if _decision_policy(config['fingerprint'])=='temporal_v2' else None,
+            ever_authorized=None,ever_command_emitted=None,
+            status='CLASSIFIER_ONLY; authorization and commands NOT_MEASURED')
     document["metrics"]["fps_processed"] = document["timing"]["fps_processed"]
     document["metrics"]["latency_p95_ms"] = document["timing"]["inference_ms"]["p95"]
     document["plots"] = _plots(directory, document, frames, plots)
-    write_json(directory / "metrics.json", document)
-    os.chmod(directory / "metrics.json", 0o600)
+    _private_text(directory / "metrics.json", json.dumps(document,ensure_ascii=False,indent=2,allow_nan=False,default=str)+'\n')
     _private_text(directory / "REPORT.md", _markdown(document))
     return document

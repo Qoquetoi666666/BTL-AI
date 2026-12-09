@@ -292,6 +292,8 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
                 if optimization is not None:
                     lines[2] = f'RAW PAD: {label} | DECISION: {decision_label}'
                     lines[3:3] = [decision_reason, *list(dict.fromkeys(guidance))[:2]]
+                lines.extend([f"SUBJECT: {spec['person_id']} SOURCE: {spec['source_id']}",
+                              'PHONE/PRINT: REAL FACE OUTSIDE; REPLAY: KEEP PLAYING'])
                 if not ui.show(frame.image, lines, detections):
                     raise RuntimeError("OPERATOR_ABORT")
         end = now()
@@ -362,6 +364,12 @@ def run_trial(config, spec, *, source=None, detector=None, pad=None,
         "distance_cm", "angle_deg", "display_device", "source_id", "repeat_of", "phase",
     )}
     camera_metadata["actual_frame_sizes"] = [list(size) for size in sorted(actual_sizes)]
+    camera_metadata['acceptance_layers'] = dict(
+        ever_passive_live=any(row['pad_label']=='LIVE' for row in rows),
+        ever_temporal_live=(ever_live if temporal is not None else None),
+        ever_authorized=None,ever_command_emitted=None,
+        authorized_status='NOT_MEASURED',command_status='NOT_MEASURED',
+        temporal_status='MEASURED' if temporal is not None else 'NOT_MEASURED')
     trial.update(start_time=start_time, end_time=utc_now(), final_decision=final,
                  ever_accepted_live=ever_live, valid_processed=final in ("LIVE", "SPOOF"),
                  decision_latency_ms=elapsed * 1000 if elapsed is not None else None,

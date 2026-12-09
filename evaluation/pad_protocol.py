@@ -143,6 +143,9 @@ def check_run(directory, *, check_fingerprint=True):
         raise ValueError("Stored fingerprint checksum mismatch")
     if config.get('optimization') != config['fingerprint'].get('optimization'):
         raise ValueError("Optimization record does not match stored fingerprint")
+    if config.get('protocol') == 'team50_v1':
+        from evaluation.team_protocol import validate_team
+        validate_team(config, manifest, runtime=check_fingerprint)
     if check_fingerprint and _normal(configured_fingerprint(
             config["fingerprint"]["config_path"], config.get('optimization'))) != config["fingerprint"]:
         raise ValueError("Code/model/config/environment changed; create a new run and validate again")
@@ -313,7 +316,7 @@ def freeze_pilot(directory, note):
         trials = validate_run_trials(config, manifest, load_trials(Path(directory) / "trials.csv"))
         completed = {row["trial_id"] for row in trials}
         if not all(row["trial_id"] in completed for row in manifest):
-            raise ValueError("Attempt all 20 planned pilot trials before validation; retain failures")
+            raise ValueError(f"Attempt all {len(manifest)} planned pilot trials before validation; retain failures")
         # Validate complete frame evidence, sticky LIVE and the frozen final-frame
         # rule before accepting the operator's review. There is no accuracy gate.
         from evaluation.pad_report import report_run
