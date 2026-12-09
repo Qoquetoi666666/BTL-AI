@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 from uuid import uuid4
+from dataclasses import replace
 
 from src.config import DEFAULT_CONFIG, DEFAULT_FACE_CONFIG, DEFAULT_MEMBER_CONFIG, DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, ConfigError, load_config
 from src.diagnostics import environment_report
@@ -16,6 +17,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="BTL AI — webcam và phát hiện nhiều khuôn mặt")
     parser.add_argument("mode", choices=("preview", "benchmark", "doctor", "faces", "members", "liveness", "auth"), nargs="?", default="preview")
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--gallery", type=Path, help="Chọn gallery version đã review cho members/liveness/auth")
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
     parser.add_argument("--headless", action="store_true", help="Chạy faces/members/liveness/auth không mở cửa sổ")
     parser.add_argument("--case", dest="test_case", default="unspecified",
@@ -34,6 +36,10 @@ def main(argv=None) -> int:
         defaults = {"faces": DEFAULT_FACE_CONFIG, "members": DEFAULT_MEMBER_CONFIG, "liveness": DEFAULT_LIVENESS_CONFIG, "auth": DEFAULT_AUTH_CONFIG}
         config_path = args.config or defaults.get(args.mode, DEFAULT_CONFIG)
         config = load_config(config_path)
+        if args.gallery:
+            if config.recognition is None or not args.gallery.is_file():
+                raise ConfigError('--gallery cần file NPZ đã publish và chế độ có recognition')
+            config = replace(config, recognition=replace(config.recognition, database_path=args.gallery.resolve()))
         expected_stage = {"faces": 1, "members": 2, "liveness": 3, "auth": 4}.get(args.mode, 0)
         if config.stage != expected_stage:
             raise ConfigError(f"Chế độ {args.mode} cần config stage: {expected_stage}")

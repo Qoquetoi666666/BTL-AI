@@ -241,8 +241,11 @@ def load_config(path: Path = DEFAULT_CONFIG) -> AppConfig:
         if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
             raise ConfigError("recognition.model_sha256 phải là SHA256 hex 64 ký tự viết thường")
         members = recognition["allowed_member_ids"]
-        if not isinstance(members, list) or members != ["member_001"]:
-            raise ConfigError("Hiện tại chỉ cho phép đăng ký member_001; không thêm outsiders")
+        from src.registry import ALLOWED_IDS
+        if (not isinstance(members, list) or not members
+                or any(not isinstance(m, str) or m not in ALLOWED_IDS for m in members)
+                or len(set(members)) != len(members)):
+            raise ConfigError("allowed_member_ids cần ID duy nhất trong registry; không thêm outsiders")
         threshold = _ratio(recognition["similarity_threshold"], "recognition.similarity_threshold")
         margin = _ratio(recognition["match_margin"], "recognition.match_margin", allow_zero=True)
         if threshold + margin > 1:
