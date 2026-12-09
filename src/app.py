@@ -18,6 +18,7 @@ def main(argv=None) -> int:
     parser.add_argument("mode", choices=("preview", "benchmark", "doctor", "faces", "members", "liveness", "auth"), nargs="?", default="preview")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--gallery", type=Path, help="Chọn gallery version đã review cho members/liveness/auth")
+    parser.add_argument("--temporal-profile", help="Candidate realtime riêng track; chọn profile trong config/pad_optimization.yaml")
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
     parser.add_argument("--headless", action="store_true", help="Chạy faces/members/liveness/auth không mở cửa sổ")
     parser.add_argument("--case", dest="test_case", default="unspecified",
@@ -48,6 +49,15 @@ def main(argv=None) -> int:
         if args.test_case != "unspecified" and args.mode not in ("liveness", "auth"):
             raise ConfigError("--case chỉ dùng trong chế độ liveness/auth")
         from src.session import run_capture
+        pipeline_factory = None
+        if args.temporal_profile:
+            if config.stage < 3:
+                raise ConfigError('--temporal-profile cần liveness/auth')
+            from evaluation.pad_settings import load_optimization
+            from src.config import ROOT
+            from src.vision.pipeline import FacePipeline
+            record = load_optimization(ROOT/'config/pad_optimization.yaml',args.temporal_profile)
+            pipeline_factory = lambda cfg: FacePipeline(cfg,optimization=record)
 
         session_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:8]
         log_path = config.log_directory / f"{session_id}.jsonl"
@@ -56,7 +66,8 @@ def main(argv=None) -> int:
         with EventLog(log_path, stage=config.stage) as log:
             result = run_capture(config, args.seconds if args.seconds is not None else config.duration_seconds,
                                  args.mode == "preview" or (args.mode in ("faces", "members", "liveness", "auth") and not args.headless),
-                                 log, test_case=args.test_case, capture_directory=capture_directory)
+                                 log, test_case=args.test_case, capture_directory=capture_directory,
+                                 **({'pipeline_factory':pipeline_factory} if pipeline_factory is not None else {}))
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"
         result["session_id"] = session_id

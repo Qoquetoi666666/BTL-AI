@@ -7,7 +7,7 @@ from src.vision.tracker import FaceTracker
 
 
 class FacePipeline:
-    def __init__(self, config: AppConfig):
+    def __init__(self, config: AppConfig, *, optimization=None, decision_clock_ms=None):
         if config.stage not in (1, 2, 3, 4) or config.face_detector is None or config.tracker is None:
             raise ValueError("FacePipeline cần stage 1/2/3/4 và detector/tracker")
         self.config = config
@@ -30,8 +30,12 @@ class FacePipeline:
                 config.recognition.allowed_member_ids, config.recognition.max_templates_per_member,
             )
         if config.stage >= 3:
-            from src.vision.liveness import LivenessChecker
-            self.liveness_checker = LivenessChecker(config)
+            if optimization is None:
+                from src.vision.liveness import LivenessChecker
+                self.liveness_checker = LivenessChecker(config)
+            else:
+                from src.vision.track_liveness import TrackLivenessChecker
+                self.liveness_checker = TrackLivenessChecker(config,optimization,clock_ms=decision_clock_ms)
 
     def process(self, frame: Frame) -> FaceAnalysis:
         try:
@@ -111,4 +115,7 @@ class FacePipeline:
 
     def diagnostics(self):
         from copy import deepcopy
-        return deepcopy(self._diagnostics)
+        result = deepcopy(self._diagnostics)
+        if callable(getattr(self.liveness_checker, 'diagnostics', None)):
+            result['per_track_liveness'] = self.liveness_checker.diagnostics()
+        return result

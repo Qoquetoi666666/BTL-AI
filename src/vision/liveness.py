@@ -62,6 +62,10 @@ class LivenessChecker:
                 reason = "IDENTITY_NOT_CONFIRMED"
             elif len(candidates) != 1:
                 reason = "ASSOCIATION_UNCERTAIN"
+            elif len(detections) > 1:
+                from src.vision.track_liveness import crop_has_other_face
+                if crop_has_other_face(candidates[0],detections,frame.image,self.config.pad):
+                    reason = 'PAD_CROP_OTHER_FACE'
             if reason:
                 results.append(TrackLiveness(track.track_id, track.continuity_epoch, reason=reason))
                 continue
