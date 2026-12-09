@@ -35,7 +35,7 @@ def build(root,output):
         for file in sorted(path.parent.iterdir()):
             if file.suffix.lower() not in EXTENSIONS:continue
             kind='ORIGINAL_IMAGE' if file.suffix.lower() in ('.jpg','.jpeg','.png') else 'ORIGINAL_VIDEO'
-            relative=str(file.relative_to(root));identifier=f'{person}_{path.parent.name}_{file.stem}'
+            relative=str(file.relative_to(root));identifier=f'{person}_{path.parent.name}_{file.name}'
             samples.append(dict(sample_id=identifier,face_identity=person,presenter_id=person,
                 session_id=session['session_id'],capture_camera=session['capture_camera'],
                 presentation_type=kind,source_asset_id=identifier,display_device='NONE',split=split,

@@ -1,5 +1,11 @@
 # Báo cáo pilot Face Anti-Spoofing
 
+**Đợt phần mềm 09/12/2026:** [bàn giao từng giai đoạn](docs/team-delivery-report.md),
+[thu từ xa](docs/remote-data-collection.md). Baseline580, regression cuối620
+PASS; không thêm kết quả camera/PAD thực hoặc cập nhật các metric pilot lịch sử
+bên dưới. Thiếu source ba người, model tay/cử chỉ nhóm, giao thức và phần cứng
+đích được ghi rõ, không dùng unit test thay bằng chứng nghiệm thu.
+
 **PAD Score & Crop Audit:** đã phân tích đủ 143 score với đồ thị frame 21/71/139.
 Tương quan score–diện tích bbox Pearson 0.9085 ở level còn 0.0530 ở sai phân;
 chưa chứng minh crop gây đổi nhãn. Giữ nguyên model/YAML/quality/Temporal và

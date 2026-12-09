@@ -66,6 +66,11 @@ class TeamProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'frozen'):
             plan_team(self.dest,DEFAULT_LIVENESS_CONFIG,self.manifest,self.root,operator_id='operator_001',
                 operator_session='S2',camera_id='C1',display_id='D1',phase='test')
+    def test_legacy_test_planner_cannot_promote_team50_to_p01(self):
+        from evaluation.pad_protocol import plan_run
+        self.plan()
+        with self.assertRaisesRegex(ValueError,'plan-team'):
+            plan_run(self.root/'wrong_test',DEFAULT_LIVENESS_CONFIG,phase='test',validation=self.dest)
 
 class DerivedPublicationTest(unittest.TestCase):
     def test_report_output_links_never_overwrite_numeric_source(self):

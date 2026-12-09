@@ -21,6 +21,11 @@ cầu chính thức của hai model hoặc bảo chứng accuracy.
 
 ## 1. Mỗi người nhận đúng mã của mình
 
+Gói sẵn để gửi qua kênh nhóm nằm ở `outputs/remote_collection_packets_20261209/`:
+`xuan_huan.zip`, `anh_hao.zip`, `van_hoang.zip`, `nhat_trung.zip`. Mỗi gói chỉ có
+hướng dẫn và sáu phiếu session trống của đúng người, chưa có ảnh/video. Không tự
+gửi ra ngoài. Gửi đúng gói cho đúng người; họ có thể gửi E01/E02 trước.
+
 | Người | face_identity | Thư mục |
 |---|---|---|
 | Xuân Huấn | xuan_huan | xuan_huan/ |
@@ -67,8 +72,8 @@ thì để trống và ghi CHƯA THU; không copy clip đổi tên làm phiên m
 | Split | Phiên/người | Dữ liệu đề nghị | Dùng làm gì |
 |---|---|---|---|
 | enroll | E01, E02 | mỗi phiên 1–2 clip40–60s, góc/biểu cảm vừa phải | chọn tối đa40 template/người |
-| validation | V01, V02 | mỗi phiên 2–3 clip20–30s; normal, hơi thiếu sáng, khoảng cách khác | xem lỗi, chọn policy/ngưỡng nếu có bằng chứng |
-| test | T01, T02 | clip mới tương tự validation, giữ riêng trước tuning | kết quả cuối sau khi chốt |
+| validation | V01, V02 | mỗi phiên 2–3 clip20–30s và 2–3 ảnh gốc; normal, hơi thiếu sáng, khoảng cách khác | xem lỗi, chọn policy/ngưỡng nếu có bằng chứng |
+| test | T01, T02 | clip/ảnh mới tương tự validation, giữ riêng trước tuning | kết quả cuối sau khi chốt |
 
 Không chia random frame một clip vào cả ba split. Giữ source asset/phiên và
 hash file để phát hiện copy đổi tên. Nếu đã xem/tune bằng T01, ghi nhận và thu

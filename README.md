@@ -1,5 +1,13 @@
 # BTL AI — Face Anti-Spoofing
 
+**Cập nhật 09/12/2026:** có bộ thu dữ liệu từ xa cho bốn thành viên,
+registry/import file có review, candidate temporal realtime theo track,
+protocol50 và adapter tích hợp. [Hướng dẫn thu dữ liệu](docs/remote-data-collection.md),
+[báo cáo triển khai và 620 regression](docs/team-delivery-report.md).
+Hiện chỉ có dữ liệu Huấn theo xác nhận người dùng; còn chờ ba người gửi source.
+Các snapshot PAD bên dưới là lịch sử; chưa tạo gallery4 hoặc chạy trial camera
+mới trong đợt sửa này. Không sửa fingerprint/manifest run cũ để tiếp tục thu.
+
 **PAD Score & Crop Audit:** đã xuất đồ thị 143 score, đánh dấu frame 21/71/139
 và kiểm tra tương quan bbox/crop/blur. Tương quan level không đủ chứng minh
 nguyên nhân; giữ nguyên model, cấu hình và policy từ chối. Có input capture

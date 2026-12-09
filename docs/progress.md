@@ -1,5 +1,11 @@
 # Tiến độ và cổng nghiệm thu
 
+Đợt 09/12/2026: [báo cáo giai đoạn và 620/620 regression](team-delivery-report.md).
+Đã chuẩn bị [bộ thu từ xa](remote-data-collection.md), importer/registry4,
+temporal realtime candidate, protocol50, ownership/mock và nguồn RTSP/latest.
+Còn thiếu dữ liệu ba người, validation camera mới và tích hợp phần nhóm/phần
+cứng. Các mốc/số liệu ngày04/11 bên dưới giữ như snapshot lịch sử.
+
 Cập nhật ngày **04/11/2026**, múi giờ Asia/Bangkok. Tài liệu này ghi tình trạng triển khai, không phải báo cáo đã đạt các mốc 8/9/10 điểm.
 
 ## Trạng thái hiện tại

@@ -17,7 +17,7 @@ class CommandMapper:
         if not isinstance(self.protocol,dict):raise ValueError('Protocol mapping required')
     def map(self,gesture,*,owner_token,ownership_allowed):
         if self.protocol.get('status')!='CONFIGURED':return MappedCommand('DENY','NOT_CONFIGURED')
-        if not ownership_allowed or owner_token is None:return MappedCommand('DENY','OWNER_NOT_AUTHORIZED')
+        if ownership_allowed is not True or owner_token is None:return MappedCommand('DENY','OWNER_NOT_AUTHORIZED')
         # Team adapter must translate the supplied teacher table into these two
         # maps. No byte value, pin, SPI packet/header/STOP is supplied by us.
         mappings=self.protocol.get('gestures');commands=self.protocol.get('commands')

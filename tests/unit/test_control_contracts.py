@@ -32,6 +32,11 @@ class ControlContractsTest(unittest.TestCase):
     def test_missing_teacher_protocol_never_maps_command(self):
         m=CommandMapper(ROOT/'config/teacher_protocol.yaml')
         self.assertEqual(m.map('EXAMPLE_ONLY',owner_token=(1,0,'xuan_huan',1000),ownership_allowed=True).reason,'NOT_CONFIGURED')
+    def test_duplicate_identity_and_boolean_confidence_never_grant_owner(self):
+        c=ActiveController()
+        self.assertIsNone(c.select([self.auth(),self.auth((2,0))],now_ms=100,requested_key=(1,0)))
+        link=replace(self.link(),association_confidence=True)
+        self.assertIsNone(resolve_owner([link],hand_id='handA',frame_id=1,now_ms=100).owner_key)
     def test_reviewed_fixture_mock_bytes_and_expiration(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);proto=p/'example.yaml'

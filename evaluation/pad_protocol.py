@@ -233,6 +233,8 @@ def plan_run(directory, config_path, *, phase="pilot", seconds=8, validation=Non
         if validation is None:
             raise ValueError("Official test requires a reviewed, frozen pilot (--validation)")
         old_config, _ = check_run(validation)
+        if old_config.get('protocol')=='team50_v1':
+            raise ValueError('A team50 validation must use plan-team for held-out test')
         freeze = read_json(Path(validation) / "freeze.json")
         if old_config["phase"] != "pilot" or freeze["fingerprint_sha256"] != old_config["fingerprint_sha256"]:
             raise ValueError("Invalid pilot validation freeze")
