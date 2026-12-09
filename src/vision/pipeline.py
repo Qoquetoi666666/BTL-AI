@@ -17,6 +17,9 @@ class FacePipeline:
         self.gallery = {}
         self._identity_history = {}
         self.liveness_checker = None
+        self._last_frame_id = None
+        self._last_frame_ms = None
+        self._diagnostics = {}
         if config.stage >= 2:
             if config.recognition is None:
                 raise ValueError("Bước 2 cần cấu hình recognition")
@@ -43,9 +46,26 @@ class FacePipeline:
         # Publish no prior confirmation while processing this frame. Any failure
         # in detection, tracking, encoding or matching breaks the consecutive
         # evidence, even when a caller catches it and reuses this pipeline.
+        from src.vision.face_detector import VisionError
+        if (type(frame.frame_id) is not int or frame.frame_id < 0
+                or type(frame.timestamp_ms) is not int or frame.timestamp_ms < 0
+                or self._last_frame_id is not None and frame.frame_id <= self._last_frame_id
+                or self._last_frame_ms is not None and frame.timestamp_ms <= self._last_frame_ms):
+            raise VisionError("DUPLICATE_OR_REORDERED_FRAME: frame ID and timestamp must increase")
+        gap = (self._last_frame_ms is not None
+               and frame.timestamp_ms - self._last_frame_ms >= self.config.tracker.max_missing_ms
+               and self.config.tracker.max_missing_ms > 0)
+        if gap:
+            self._identity_history = {}
+            if self.liveness_checker is not None:
+                self.liveness_checker.reset()
+        self._last_frame_id, self._last_frame_ms = frame.frame_id, frame.timestamp_ms
         previous_history = self._identity_history
         self._identity_history = {}
         detections = self.detector.detect(frame.image)
+        from src.vision.observation import describe_frame
+        self._diagnostics = describe_frame(frame, detections, self.config.pad)
+        self._diagnostics['observation_gap_reset'] = gap
         tracks = self.tracker.update(detections, frame.timestamp_ms)
         identities = []
         history = {}
@@ -88,3 +108,7 @@ class FacePipeline:
             liveness = self.liveness_checker.evaluate(frame, detections, tracks, identities)
         return FaceAnalysis(tuple(detections), tuple(tracks), tuple(identities),
                             stage=self.config.stage, liveness=liveness)
+
+    def diagnostics(self):
+        from copy import deepcopy
+        return deepcopy(self._diagnostics)

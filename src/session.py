@@ -211,6 +211,8 @@ def run_capture(
                         reasons = vision["liveness_reason_counts"]
                         reasons[result.reason] = reasons.get(result.reason, 0) + 1
                 log.write("face_frame", frame_id=frame.frame_id, timestamp_ms=frame.timestamp_ms,
+                          actual_image_size=[frame.image.shape[1], frame.image.shape[0]],
+                          observation=(pipeline.diagnostics() if callable(getattr(pipeline, 'diagnostics', None)) else None),
                           detected_faces=len(analysis.detections),
                           tracks=[asdict(track) for track in analysis.tracks],
                           identities=[asdict(result) for result in analysis.identities],
