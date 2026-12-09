@@ -1,4 +1,4 @@
-export const VERSION = 'collection_web_v1';
+export const VERSION = 'collection_web_v2';
 export const PEOPLE = {xuan_huan:'Xuân Huấn',anh_hao:'Anh Hào',van_hoang:'Văn Hoàng',nhat_trung:'Nhật Trung'};
 export const SESSIONS = {E01:'enroll',E02:'enroll',V01:'validation',V02:'validation',T01:'test',T02:'test'};
 export function durationFor(code) { if (!SESSIONS[code]) throw Error('Phiên không hợp lệ'); return code.startsWith('E') ? 45 : 25; }
@@ -28,7 +28,7 @@ export function extensionFor(mime) {
   if (mime.startsWith('video/webm')) return 'webm';
   throw Error('Trình duyệt chưa hỗ trợ định dạng video MP4/WebM phù hợp.');
 }
-export function exportable(assets) { return assets.filter(a=>a.complete && a.reviewed && a.blob.size>0); }
+export function exportable(assets) { return assets.filter(a=>a.complete && a.reviewed && a.metadata?.quality?.passed!==false && a.blob.size>0); }
 export function manifestFor(session, assets) {
   return {schema_version:1,samples:exportable(assets).map(a=>({
     sample_id:`${session.session_id}_${a.name}`,face_identity:session.person_id,presenter_id:session.person_id,

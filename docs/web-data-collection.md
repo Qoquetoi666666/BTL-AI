@@ -1,5 +1,9 @@
 # Trang thu ảnh/video có hướng dẫn
 
+**Bản hiện tại v2:** kiểm tra chất lượng trực tiếp, gửi có đồng ý vào kho web
+riêng và đồng bộ về laptop. Xem [hướng dẫn hiện tại](collection-cloud.md).
+Nội dung bên dưới mô tả bản v1 ban đầu, chỉ tải ZIP cục bộ.
+
 Ngày bàn giao: 09/12/2026. Phiên bản dữ liệu: `collection_web_v1`.
 
 **Mở trang:** https://face-collection-huan-20261209.genialseahorse2.chatgpt.site

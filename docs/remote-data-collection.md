@@ -1,8 +1,8 @@
 # Thu dữ liệu từ xa cho bốn thành viên
 
 **Đã có trang thu theo hướng dẫn:** [Mở phòng thu](https://face-collection-huan-20261209.genialseahorse2.chatgpt.site).
-Chọn tên, quay từng phiên, xem lại và tải ZIP cục bộ để gửi riêng.
-[Cách dùng, xác minh nhãn và kiểm thử](web-data-collection.md).
+Chọn tên, quay từng phiên; có kiểm tra chất lượng và tùy chọn gửi vào kho riêng
+để đồng bộ về laptop theo yêu cầu mới. [Cách dùng hiện tại](collection-cloud.md).
 
 Cập nhật 09/12/2026: người dùng xác nhận hiện chỉ có dữ liệu Huấn; ba người còn
 lại chưa gửi. Chưa xác nhận gallery member_001 thuộc ai. Không đổi tên template
@@ -64,7 +64,8 @@ không biết thì để trống, không tự gán người vận hành thành t
    nhất. Tránh gửi kiểu ảnh/video nén trong chat. Không resize, chụp lại màn hình,
    dùng ảnh AI hoặc tải ảnh người khác. Giữ nguyên tên clip cho provenance.
 6. Mỗi phiên điền thiết bị, ngày/giờ, ánh sáng, kính, split và ghi chú. Không gửi
-   face data vào repo công khai. Code hiện chỉ xử lý cục bộ, không upload.
+   face data vào repo công khai. Bản web v2 chỉ gửi vào kho riêng khi người quay
+   đồng ý; dữ liệu sau đó được tải về dự án, luôn chờ nhóm xác minh.
 
 ## 3. Chia phiên trước khi trích frame
 
