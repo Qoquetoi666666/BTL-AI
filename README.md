@@ -7,6 +7,9 @@ giữ nguyên. APNRR toàn bộ 8,33%, BPNRR 5%, FPS 19,10; chưa quan sát gi�
 kiện chưa xác minh; không suy ra accuracy chung hoặc bảo đảm điểm số.
 [Báo cáo và mẫu số](docs/pad-solo-test-20261210.md) ·
 [Bộ bàn giao và kịch bản demo](docs/pad-handoff-20261210.md).
+Đã [diễn tập riêng bốn lượt webcam](docs/pad-demo-20261210.md): người thật LIVE,
+ba kiểu giả mạo SPOOF; 17,31 FPS. Tái dùng nguồn cũ, không cộng vào test 80 lượt;
+chỉ lưu log, chưa quay video thuyết trình.
 Không train hoặc đổi checkpoint/ngưỡng. Các số `0/80`, thiếu nguồn nhóm và
 kết quả pilot trong các đoạn ngày trước bên dưới là snapshot lịch sử, không
 phải tình trạng của run test mới.

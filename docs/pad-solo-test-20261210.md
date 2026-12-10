@@ -16,6 +16,7 @@ crop/preprocessing trong đợt đo này.
 [Đối chiếu log](evidence/pad-solo-test-20261210-checks.json).
 
 Bước bàn giao: [kịch bản demo, nội dung trình bày và hồ sơ](pad-handoff-20261210.md).
+[Bốn lượt diễn tập webcam](pad-demo-20261210.md) lưu riêng, không cộng vào 80 lượt này.
 
 ## Bảng phân loại sau khi tách UNKNOWN
 

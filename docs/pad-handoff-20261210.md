@@ -1,8 +1,9 @@
 # Bàn giao và demo Face Anti-Spoofing — 10/12/2026
 
 Bước tiếp theo sau đợt đo là **trình bày kết quả và diễn tập demo phần PAD**.
-Bộ bàn giao gồm báo cáo, số liệu, cấu hình và kịch bản dưới đây. Chưa quay phiên
-demo mới hoặc video thuyết trình trong bước đóng gói này.
+Bộ bàn giao gồm báo cáo, số liệu, cấu hình và kịch bản dưới đây. Đã diễn tập
+[bốn lượt webcam](pad-demo-20261210.md): một LIVE, ba SPOOF; chưa lưu video
+thuyết trình. Phiên demo giữ riêng với bộ test 80 lượt.
 
 ## Kết quả dùng để trình bày
 
@@ -88,7 +89,8 @@ bash scripts/eval_pad.sh report --run-dir "$pad_demo_run" --no-plots
 Mặc định chỉ lưu số liệu, không lưu ảnh/video/crop. Nếu bị ngắt, dùng `recover`
 và `--repeat-of` theo [hướng dẫn đánh giá](pad_evaluation.md); giữ ERROR/UNKNOWN.
 Nếu code/config/environment đổi sau khi tạo run, tạo run mới; không sửa
-fingerprint để nối tiếp run cũ. Chưa xác nhận phiên demo bốn lượt này trên webcam.
+fingerprint để nối tiếp run cũ. [Phiên demo bốn lượt đã chạy](pad-demo-20261210.md)
+dùng đúng profile này, chỉ lưu log số liệu.
 
 ## Bàn giao cho phần tích hợp
 
@@ -106,7 +108,7 @@ fingerprint để nối tiếp run cũ. Chưa xác nhận phiên demo bốn lư�
 
 ## Hồ sơ nộp và kiểm tra
 
-ZIP tài liệu: `outputs/pad_handoff_20261210/pad_handoff_documents_20261210.zip`,
+ZIP sau demo: `outputs/pad_handoff_20261210_after_demo/pad_handoff_documents_20261210_after_demo.zip`,
 có `MANIFEST.json` ghi hash từng file. Chứa báo cáo, JSON/đồ thị số liệu, cấu hình, model manifest,
 giấy phép và log regression đã có. **Không kèm mặt thật, gallery, raw CSV riêng
 tư, liên kết mời hoặc khóa web; không phải bộ cài chạy độc lập.** Mã/model chạy
@@ -115,6 +117,8 @@ demo dùng repository hiện tại; commit đo lịch sử là `e856e18`, không
 Bộ regression gần nhất cùng mã suy luận: [640 PASS](evidence/collection-quality-tests.txt).
 Bước đóng gói kiểm tra hash nguồn, phép lọc 74+6, CLI lập kế hoạch/báo cáo rỗng,
 link tài liệu và toàn vẹn ZIP; không dùng kiểm tra đóng gói thay phép thử PAD mới.
-[Kết quả kiểm tra CLI và hash](evidence/pad-handoff-20261210-checks.json).
+[Kết quả kiểm tra CLI và hash trước demo](evidence/pad-handoff-20261210-checks.json)
+giữ nguyên snapshot; [kết quả webcam mới](evidence/pad-demo-20261210-summary.json)
+được lưu riêng. ZIP đầu trước demo vẫn giữ ở `outputs/pad_handoff_20261210/`.
 Không lấy bộ test đã xem để chọn lại threshold/checkpoint. Nếu cần cải thiện
 non-response tiếp, thu validation mới và ablation từng yếu tố trước test mới.
