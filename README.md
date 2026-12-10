@@ -1,5 +1,16 @@
 # BTL AI — Face Anti-Spoofing
 
+**Cập nhật 10/12/2026:** đã đo đủ 80 lượt PAD với một người P01. Bảng phân loại
+sau lọc có 74 lượt (19 LIVE, 55 SPOOF); sáu UNKNOWN có danh sách riêng, log gốc
+giữ nguyên. APNRR toàn bộ 8,33%, BPNRR 5%, FPS 19,10; chưa quan sát giả mạo
+được classifier chấp nhận LIVE trong 60 lượt mang nhãn SPOOF. Một lượt có điều
+kiện chưa xác minh; không suy ra accuracy chung hoặc bảo đảm điểm số.
+[Báo cáo và mẫu số](docs/pad-solo-test-20261210.md) ·
+[Bộ bàn giao và kịch bản demo](docs/pad-handoff-20261210.md).
+Không train hoặc đổi checkpoint/ngưỡng. Các số `0/80`, thiếu nguồn nhóm và
+kết quả pilot trong các đoạn ngày trước bên dưới là snapshot lịch sử, không
+phải tình trạng của run test mới.
+
 **Thu ảnh/video trực tiếp trên web:** [Mở phòng thu cho bốn thành viên](https://face-collection-huan-20261209.genialseahorse2.chatgpt.site).
 Kiểm tra chất lượng tại thiết bị, gửi có đồng ý vào kho riêng và đồng bộ về dự án.
 [Link riêng từng người, cách dùng và kiểm thử](docs/collection-cloud.md).

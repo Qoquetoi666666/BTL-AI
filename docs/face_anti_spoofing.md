@@ -1,5 +1,12 @@
 # Bàn giao phần Face Anti-Spoofing
 
+**Cập nhật 10/12/2026:** đã đo 80 lượt passive PAD + Temporal với P01, độc lập
+danh tính/challenge: 19 LIVE, 55 SPOOF, sáu UNKNOWN; bảng binary riêng có 74 lượt.
+[Kết quả và giới hạn](pad-solo-test-20261210.md),
+[kịch bản demo theo đúng profile đã đo](pad-handoff-20261210.md).
+Các phiên challenge và số liệu bên dưới thuộc lịch sử, có đường chạy khác;
+không lấy 80 lượt này làm minh chứng cho challenge hoặc quyền điều khiển.
+
 **Phạm vi hiện tại của người thực hiện: chống giả mạo khuôn mặt**, gồm passive
 PAD, challenge ngẫu nhiên và liveness theo track. Quyền, cử chỉ, byte/SPI thuộc đội tích hợp.
 LIVE không xác định danh tính và không tự cấp quyền; SPOOF/UNCERTAIN không được

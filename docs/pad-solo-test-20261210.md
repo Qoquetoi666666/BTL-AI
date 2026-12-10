@@ -15,6 +15,8 @@ crop/preprocessing trong đợt đo này.
 [Số liệu sau lọc và danh sách loại](evidence/pad-solo-test-20261210-binary-summary.json) ·
 [Đối chiếu log](evidence/pad-solo-test-20261210-checks.json).
 
+Bước bàn giao: [kịch bản demo, nội dung trình bày và hồ sơ](pad-handoff-20261210.md).
+
 ## Bảng phân loại sau khi tách UNKNOWN
 
 | Loại trình diện | Lượt được phân loại | LIVE | SPOOF |

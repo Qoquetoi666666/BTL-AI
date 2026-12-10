@@ -1,5 +1,13 @@
 # Tiến độ và cổng nghiệm thu
 
+**Đợt PAD 10/12/2026:** đã đo đủ 80 lượt P01; bảng phân loại sau lọc có 19 LIVE,
+55 SPOOF, sáu UNKNOWN lưu riêng; còn giới hạn một người và một lượt chưa xác
+minh điều kiện. [Báo cáo](pad-solo-test-20261210.md),
+[hồ sơ bàn giao và kịch bản demo](pad-handoff-20261210.md).
+Đã chuyển sang đóng gói tài liệu; chưa quay demo mới, chưa train hoặc thay
+model/ngưỡng, chưa đo challenge/quyền/phần cứng trong run này. Các mốc `0/80`
+và thiếu nguồn nhóm trong các snapshot cũ dưới đây giữ ý nghĩa lịch sử.
+
 Đợt 09/12/2026: [báo cáo giai đoạn và 620/620 regression](team-delivery-report.md).
 Đã chuẩn bị [bộ thu từ xa](remote-data-collection.md), importer/registry4,
 temporal realtime candidate, protocol50, ownership/mock và nguồn RTSP/latest.

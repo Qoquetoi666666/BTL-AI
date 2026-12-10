@@ -1,5 +1,11 @@
 # Đánh giá Face Anti-Spoofing theo TEST.md
 
+**Cập nhật 10/12/2026:** run P01 mới đã thử đủ 80 ID, có 74 kết quả binary và
+sáu UNKNOWN tách riêng. [Báo cáo hiện tại](pad-solo-test-20261210.md) và
+[kịch bản demo](pad-handoff-20261210.md) dùng profile `temporal_negative_latch`.
+Các đoạn pilot/`last_frame_v1`/`0/80` dưới đây mô tả run lịch sử riêng; không
+gộp vào run mới hoặc dùng lệnh nối tiếp run đã chốt. Chưa đổi model/ngưỡng.
+
 **Pilot đã thử đủ 20 planned ID và giữ 2 retry; official vẫn `NOT_EVALUATED`,
 0/80.** Có 10/22 attempt non-response; hoàn tất thu pilot không là đạt accuracy
 hoặc đã được freeze. Xem [báo cáo pilot](../REPORT.md) và

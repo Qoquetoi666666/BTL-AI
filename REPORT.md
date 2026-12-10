@@ -9,6 +9,7 @@ xác minh; log gốc giữ nguyên. Chưa đủ bằng chứng quy tất cả UN
 Không train hoặc đổi
 model/ngưỡng, không đo danh tính/challenge/cấp quyền, không tuyên bố đạt chuẩn
 hay điểm số. [Báo cáo, mẫu số, lỗi và đối chiếu 12.267 frame](docs/pad-solo-test-20261210.md).
+[Kịch bản demo và bộ bàn giao PAD](docs/pad-handoff-20261210.md).
 
 Các phần dưới là snapshot lịch sử của những run riêng. Những mốc `0/80` và
 metric pilot cũ được giữ nguyên theo thời điểm báo cáo, không phải trạng thái
