@@ -1,5 +1,8 @@
 # Báo cáo Face Anti-Spoofing
 
+[Hồ sơ nộp: tám slide, lời dẫn, video và câu hỏi bảo vệ](docs/pad-submission-20261210.md)
+đã được chuẩn bị từ các snapshot bên dưới; không tạo mẫu test mới.
+
 **Test P01 ngày 10/12/2026: bảng phân loại sau lọc có 74 lượt, 19 LIVE/55 SPOOF.**
 Tách sáu UNKNOWN khỏi bảng phân loại theo yêu cầu sau đo, lưu riêng lý do loại;
 bộ nguồn đủ 80/80 ID, không retry, tỷ lệ có kết quả binary 92,5%. Không có lượt

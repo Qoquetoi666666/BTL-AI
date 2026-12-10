@@ -1,5 +1,10 @@
 # BTL AI — Face Anti-Spoofing
 
+**Hồ sơ trình bày phần PAD:** đã tạo tám slide PowerPoint/PDF, lời dẫn và câu
+hỏi bảo vệ, kèm video cục bộ 66 giây. [Danh sách file và cách dùng](docs/pad-submission-20261210.md).
+Năm test builder PASS; PPTX đã mở bằng LibreOffice và kiểm tra đủ tám trang.
+Không có phép đo, train hoặc thay ngưỡng mới trong bước làm slide.
+
 **Cập nhật 10/12/2026:** đã đo đủ 80 lượt PAD với một người P01. Bảng phân loại
 sau lọc có 74 lượt (19 LIVE, 55 SPOOF); sáu UNKNOWN có danh sách riêng, log gốc
 giữ nguyên. APNRR toàn bộ 8,33%, BPNRR 5%, FPS 19,10; chưa quan sát giả mạo

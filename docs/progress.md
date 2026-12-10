@@ -1,5 +1,9 @@
 # Tiến độ và cổng nghiệm thu
 
+**Hồ sơ thuyết trình PAD:** đã có [tám slide và lời dẫn](pad-submission-20261210.md),
+kiểm tra năm test builder và render tám trang bằng LibreOffice. Chỉ chuẩn bị hồ
+sơ từ bằng chứng có sẵn, không có thêm trial/huấn luyện hoặc kết quả phần cứng.
+
 **Đợt PAD 10/12/2026:** đã đo đủ 80 lượt P01; bảng phân loại sau lọc có 19 LIVE,
 55 SPOOF, sáu UNKNOWN lưu riêng; còn giới hạn một người và một lượt chưa xác
 minh điều kiện. [Báo cáo](pad-solo-test-20261210.md),

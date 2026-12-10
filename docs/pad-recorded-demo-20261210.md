@@ -1,5 +1,8 @@
 # Video minh chứng Face Anti-Spoofing — 10/12/2026
 
+Bộ trình bày từ video này và báo cáo 80 lượt:
+[tám slide, lời dẫn và danh sách file nộp](pad-submission-20261210.md).
+
 **Đã quay bốn clip và ghép thành video 66,333 giây:** người thật kết thúc LIVE;
 ảnh in, ảnh điện thoại và video phát lại kết thúc SPOOF. Cả ba lượt giả mạo
 không có passive hoặc temporal LIVE. Video lưu cục bộ theo đồng ý trước từng

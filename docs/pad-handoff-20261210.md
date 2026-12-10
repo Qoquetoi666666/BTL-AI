@@ -1,5 +1,8 @@
 # Bàn giao và demo Face Anti-Spoofing — 10/12/2026
 
+[Hồ sơ trình bày đã chuẩn bị](pad-submission-20261210.md): tám slide PPTX/PDF,
+lời dẫn, câu hỏi bảo vệ và video cục bộ đặt cạnh slide.
+
 Bước tiếp theo sau đợt đo là **trình bày kết quả và diễn tập demo phần PAD**.
 Bộ bàn giao gồm báo cáo, số liệu, cấu hình và kịch bản dưới đây. Đã diễn tập
 [bốn lượt webcam](pad-demo-20261210.md): một LIVE, ba SPOOF. Sau đó đã
