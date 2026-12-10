@@ -1,10 +1,14 @@
 # Thu dữ liệu từ xa cho bốn thành viên
 
+Cập nhật 10/12/2026: đã có nguồn của cả bốn người. Bước xử lý tiếp theo là
+[kiểm chất lượng E/V và tạo bộ mẫu ứng viên riêng](collection-source-review.md).
+Giữ dữ liệu chờ nhóm xác minh, giữ T01/T02 và gallery đang chạy riêng.
+
 **Đã có trang thu theo hướng dẫn:** [Mở phòng thu](https://face-collection-huan-20261209.genialseahorse2.chatgpt.site).
 Chọn tên, quay từng phiên; có kiểm tra chất lượng và tùy chọn gửi vào kho riêng
 để đồng bộ về laptop theo yêu cầu mới. [Cách dùng hiện tại](collection-cloud.md).
 
-Cập nhật 09/12/2026: người dùng xác nhận hiện chỉ có dữ liệu Huấn; ba người còn
+Cập nhật lịch sử 09/12/2026: người dùng xác nhận lúc đó chỉ có dữ liệu Huấn; ba người còn
 lại chưa gửi. Chưa xác nhận gallery member_001 thuộc ai. Không đổi tên template
 cũ. Không coi ảnh/video gửi về là bằng chứng đã xác thực trực tiếp trên webcam.
 
@@ -150,7 +154,8 @@ vào enroll. Công cụ xuất nhãn ORIGINAL_IMAGE/ORIGINAL_VIDEO cho file nh�
 ```
 
 Khi chưa có file/phiếu review, lệnh manifest chủ động báo chưa có asset. Đây là
-trạng thái hiện tại; chưa có template mới của bốn người. Không cần quay lại dữ
+trạng thái khởi tạo kit cũ; nguồn web mới dùng manifest riêng ở hướng dẫn trên.
+Không cần quay lại dữ
 liệu Huấn cũ nếu đủ nguồn gốc, nhưng nên thu E/V/T mới để có split rõ ràng.
 
 Import xem trước, chỉ định đúng thành viên, không tự ghi gallery đang dùng:

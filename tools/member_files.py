@@ -30,15 +30,23 @@ def images(row,interval_ms,max_frames=400):
         cap=cv2.VideoCapture(path)
         try:
             if not cap.isOpened():raise ValueError('Unreadable video')
-            fps=cap.get(cv2.CAP_PROP_FPS)
-            if not math.isfinite(fps) or fps<=0:raise ValueError('Video FPS needed for sampling')
-            step=max(1,math.ceil(interval_ms*fps/1000)); index=0;saved=0
+            # Browser WebM can report FPS=1000 and an invalid frame count. Decode
+            # sequentially and sample presentation timestamps, never nominal FPS.
+            previous=None; next_sample=0; saved=0; decoded=0; advanced=False
             while saved<max_frames:
                 ok,image=cap.read()
                 if not ok:break
-                if index%step==0:
-                    yield round(index/fps*1000),image;saved+=1
-                index+=1
+                timestamp=cap.get(cv2.CAP_PROP_POS_MSEC)
+                if (not math.isfinite(timestamp) or timestamp<0
+                        or (previous is not None and timestamp<previous)):
+                    raise ValueError('Video presentation timestamps invalid; no FPS guessing')
+                if previous is not None and timestamp>previous:advanced=True
+                previous=timestamp;decoded+=1
+                if timestamp>=next_sample:
+                    yield round(timestamp),image;saved+=1
+                    next_sample=timestamp+interval_ms
+            if decoded>1 and not advanced:
+                raise ValueError('Video presentation timestamps did not advance')
         finally:cap.release()
 
 

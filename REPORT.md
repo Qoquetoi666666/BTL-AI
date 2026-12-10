@@ -1,5 +1,11 @@
 # Báo cáo pilot Face Anti-Spoofing
 
+**Nguồn nhóm ngày 10/12/2026:** đã audit 85 file E/V, giữ bộ nguồn chất lượng
+cao của Huấn/Hào/Hoàng và tạm loại Nhật Trung; 120 template ứng viên, 48 file
+nguồn. 45 file test giữ riêng. [Báo cáo và 640 regression PASS](docs/collection-quality-report.md).
+Chưa train PAD, chưa publish gallery hoặc thêm kết quả camera/PAD mới; không
+thay đổi metric pilot lịch sử bên dưới.
+
 **Đợt phần mềm 09/12/2026:** [bàn giao từng giai đoạn](docs/team-delivery-report.md),
 [thu từ xa](docs/remote-data-collection.md). Baseline580, regression cuối620
 PASS; không thêm kết quả camera/PAD thực hoặc cập nhật các metric pilot lịch sử
