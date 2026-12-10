@@ -1,4 +1,16 @@
-# Báo cáo pilot Face Anti-Spoofing
+# Báo cáo Face Anti-Spoofing
+
+**Test P01 ngày 10/12/2026: đã thử đủ 80/80 ID, không retry.** Người thật
+19 LIVE/1 UNKNOWN; PRINT 17 SPOOF/3 UNKNOWN; PHONE_PHOTO và REPLAY_VIDEO mỗi
+nhóm 19 SPOOF/1 UNKNOWN. Không có lượt mang nhãn giả mạo từng passive/temporal
+LIVE; APNRR 5/60 = 8,33%, BPNRR 1/20 = 5%, FPS tổng hợp 19,10. T03_P01_018
+có điều kiện chưa xác minh; giữ nguyên cả sáu UNKNOWN. Không train hoặc đổi
+model/ngưỡng, không đo danh tính/challenge/cấp quyền, không tuyên bố đạt chuẩn
+hay điểm số. [Báo cáo, mẫu số, lỗi và đối chiếu 12.267 frame](docs/pad-solo-test-20261210.md).
+
+Các phần dưới là snapshot lịch sử của những run riêng. Những mốc `0/80` và
+metric pilot cũ được giữ nguyên theo thời điểm báo cáo, không phải trạng thái
+của run test P01 mới; không gộp các run hoặc suy thành ablation trước/sau.
 
 **Nguồn nhóm ngày 10/12/2026:** đã audit 85 file E/V, giữ bộ nguồn chất lượng
 cao của Huấn/Hào/Hoàng và tạm loại Nhật Trung; 120 template ứng viên, 48 file
