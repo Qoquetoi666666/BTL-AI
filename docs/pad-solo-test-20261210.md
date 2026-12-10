@@ -1,10 +1,10 @@
 # Đánh giá Face Anti-Spoofing — 80 lượt P01, ngày 10/12/2026
 
-**Đã thử đủ 80/80 ID kế hoạch, không retry: 19 LIVE, 55 SPOOF, 6 UNKNOWN.**
+**Bảng phân loại sau lọc có 74 lượt: 19 LIVE, 55 SPOOF.** Theo yêu cầu sau khi
+đo, tách sáu lượt UNKNOWN khỏi bảng phân loại và lưu riêng lý do loại. Bộ nguồn
+có đủ 80/80 ID kế hoạch, không retry; tỷ lệ có kết quả binary là 74/80 = 92,5%.
 Không quan sát lượt giả mạo nào được passive hoặc temporal classifier chấp nhận
-LIVE. Một lượt ảnh điện thoại có điều kiện chưa xác minh; toàn bộ UNKNOWN vẫn
-được giữ trong bảng chính. Hoàn tất lịch thử không phải xác nhận đạt chuẩn hoặc
-đạt điểm của giảng viên.
+LIVE. Hoàn tất lịch thử không phải xác nhận đạt chuẩn hoặc đạt điểm của giảng viên.
 
 Phạm vi theo [TEST.md](../TEST.md): **một người P01, passive PAD + Temporal
 Decision**. Không đo danh tính, active challenge, quyền điều khiển, cử chỉ hoặc
@@ -12,7 +12,33 @@ phần cứng. Không train/fine-tune hoặc thay checkpoint, ngưỡng, quality
 crop/preprocessing trong đợt đo này.
 
 [Số liệu và mẫu số đầy đủ](evidence/pad-solo-test-20261210-summary.json) ·
+[Số liệu sau lọc và danh sách loại](evidence/pad-solo-test-20261210-binary-summary.json) ·
 [Đối chiếu log](evidence/pad-solo-test-20261210-checks.json).
+
+## Bảng phân loại sau khi tách UNKNOWN
+
+| Loại trình diện | Lượt được phân loại | LIVE | SPOOF |
+|---|---:|---:|---:|
+| Người thật | 19 | 19 | 0 |
+| Ảnh in | 17 | 0 | 17 |
+| Ảnh điện thoại | 19 | 0 | 19 |
+| Video phát lại | 19 | 0 | 19 |
+| Tổng | 74 | 19 | 55 |
+
+Quy tắc lọc: chỉ lấy trial có `final_decision` là `LIVE` hoặc `SPOOF`, không
+lọc theo việc dự đoán đúng hay sai. Đây là **lọc theo kết quả sau đo**, không
+phải một tập 74 mẫu đã được xác nhận chất lượng độc lập trước khi đo. Các frame
+UNKNOWN bên trong 74 trial vẫn được giữ để kiểm tra diễn biến theo thời gian.
+
+APCER theo loại lần lượt 0/17, 0/19, 0/19; BPCER 0/19. Binary accuracy là
+74/74 = 100% **trên phần đã có kết quả phân loại**. Sáu lượt bị loại không biến
+thành lượt đúng; chỉ số này không phải accuracy trên toàn bộ 80 lần thử.
+APNRR 5/60 = 8,33% và BPNRR 1/20 = 5% của bộ nguồn vẫn được báo riêng bên dưới.
+
+Bản CSV riêng tư trong thư mục run: `binary_only/trials.csv` chứa 74 lượt,
+`binary_only/excluded_trials.csv` chứa sáu lượt bị loại, giữ nguyên giá trị các
+trường. Không sửa `trials.csv` hoặc `frame_predictions.csv` gốc. Danh sách ID,
+hash nguồn và hash các bản xuất nằm trong JSON sau lọc được liên kết ở trên.
 
 ## Protocol và phiên bản đã cố định
 
@@ -69,7 +95,7 @@ SPOOF do khai báo trước đo và final UNKNOWN/MULTI_FACE_CONTAMINATION; đá
 `PROTOCOL_UNVERIFIED`. Không suy rằng đó chắc chắn là mặt thật hoặc chắc chắn là
 false positive của detector. Chưa có 80 lượt đều xác minh được điều kiện.
 
-## Kết quả chính: giữ đủ 80 lượt
+## Đối chiếu bộ nguồn: đủ 80 lượt, gồm phần đã loại
 
 | Loại trình diện | Lượt | LIVE | SPOOF | UNKNOWN | NO_FACE | ERROR |
 |---|---:|---:|---:|---:|---:|---:|
@@ -112,7 +138,8 @@ sticky flag để đổi nhãn cuối hoặc suy rằng đã được cấp quy�
 JSON kèm có thêm một view 79 lượt, chỉ tách T03_P01_018 khỏi mẫu số phân tích:
 19 LIVE, 55 SPOOF, 5 UNKNOWN; APNRR 4/59 = 6,78%, BPNRR 1/20 = 5%; APCER/BPCER
 binary giữ các mẫu số như trên. **Chênh lệch do cách xét điều kiện, không phải
-cải tiến thuật toán.** Bảng chính/CSV/biểu đồ vẫn giữ đủ 80 lượt và cả 6 UNKNOWN.
+cải tiến thuật toán.** Bảng đối chiếu/CSV gốc/biểu đồ vẫn giữ đủ 80 lượt và cả
+6 UNKNOWN; bảng phân loại sau lọc ở đầu báo cáo chỉ có 74 lượt.
 
 ## Hiệu năng và độ trễ
 
@@ -148,7 +175,7 @@ bằng 0. Đây không phải sensor-to-command latency. T01_P01_013 có frame �
 PHONE_PHOTO010 mất 6974 ms sau frame đầu đủ quality; REPLAY_VIDEO013 mất 3647 ms.
 Chưa thể coi mọi lượt đều xác nhận nhanh chỉ vì median thấp.
 
-## Sáu non-response và bằng chứng
+## Sáu lượt loại khỏi bảng phân loại và bằng chứng
 
 | Trial | Nhãn thật | Lý do cuối và bằng chứng |
 |---|---|---|
@@ -163,8 +190,17 @@ Các cờ quality có thể chồng nhau; không cộng thành số frame độc
 ngưỡng, ép crop hoặc chuyển UNKNOWN thành SPOOF để giảm non-response. Các frame
 gray/quality skip trong những lượt cuối SPOOF vẫn còn trong log.
 
+Log xác nhận các vấn đề mờ, mặt nhỏ, thiếu vùng crop, mất phát hiện và nhiều
+mặt. **Chưa có phép đo chói/phơi sáng để khẳng định ánh sáng quá chói gây ra
+cả sáu lượt.** Đặc biệt, T01_P01_013 đủ nét nhưng thiếu vùng crop;
+T03_P01_018 có điều kiện nhiều mặt chưa xác minh. Việc tách UNKNOWN chỉ thay
+đổi cách trình bày, không chứng minh chất lượng thuật toán đã cải thiện.
+
 ## Kiểm tra, nguồn bằng chứng và khả năng chạy lại
 
+- Bản lọc: kiểm tra đủ 74 ID được chọn và 6 ID bị loại, không trùng/thiếu ID;
+  từng trường CSV xuất khớp nguồn. Tính lại metric/mẫu số, kiểm tra hash dữ liệu
+  gốc và cấu hình không đổi. Kết quả PASS lưu ở `binary_only/view_checks.json`.
 - Replay nhân quả đủ 12.267 frame: đối chiếu từng prefix, track/epoch, score gate,
   sticky acceptance và trạng thái cuối với Temporal Decision gốc, đều khớp.
 - Đủ 80 ID kế hoạch, không retry, không pending trial. Giữ các nhãn/thất bại và

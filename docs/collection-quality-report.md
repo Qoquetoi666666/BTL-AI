@@ -1,9 +1,11 @@
 # Kết quả lọc nguồn ngày 10/12/2026
 
-**Cập nhật sau bước lọc nguồn:** đã đo 80 lượt PAD với riêng P01 trên webcam:
-19 LIVE, 55 SPOOF, 6 UNKNOWN; chưa có giả mạo từng passive/temporal LIVE.
-APNRR 8,33%, BPNRR 5%, FPS 19,10. Một lượt ảnh điện thoại chưa xác minh điều
-kiện, giữ nguyên UNKNOWN. [Báo cáo 80 lượt và giới hạn](pad-solo-test-20261210.md).
+**Cập nhật sau bước lọc nguồn:** đã đo 80 lượt PAD với riêng P01 trên webcam.
+Bảng phân loại sau lọc giữ 74 lượt (19 LIVE, 55 SPOOF), tách sáu UNKNOWN vào
+danh sách loại có lý do; log gốc giữ nguyên. Chưa có giả mạo từng passive/temporal
+LIVE. Trên đủ 80 lượt: APNRR 8,33%, BPNRR 5%, FPS 19,10. Một lượt ảnh điện thoại
+chưa xác minh điều kiện; chưa đủ bằng chứng quy tất cả UNKNOWN cho chói.
+[Bảng sau lọc, đối chiếu 80 lượt và giới hạn](pad-solo-test-20261210.md).
 Không train PAD hoặc publish gallery. Số liệu lọc nguồn bên dưới là snapshot
 trước các lượt webcam, tách riêng khỏi metric PAD mới và pilot lịch sử.
 

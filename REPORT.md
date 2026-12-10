@@ -1,10 +1,12 @@
 # Báo cáo Face Anti-Spoofing
 
-**Test P01 ngày 10/12/2026: đã thử đủ 80/80 ID, không retry.** Người thật
-19 LIVE/1 UNKNOWN; PRINT 17 SPOOF/3 UNKNOWN; PHONE_PHOTO và REPLAY_VIDEO mỗi
-nhóm 19 SPOOF/1 UNKNOWN. Không có lượt mang nhãn giả mạo từng passive/temporal
-LIVE; APNRR 5/60 = 8,33%, BPNRR 1/20 = 5%, FPS tổng hợp 19,10. T03_P01_018
-có điều kiện chưa xác minh; giữ nguyên cả sáu UNKNOWN. Không train hoặc đổi
+**Test P01 ngày 10/12/2026: bảng phân loại sau lọc có 74 lượt, 19 LIVE/55 SPOOF.**
+Tách sáu UNKNOWN khỏi bảng phân loại theo yêu cầu sau đo, lưu riêng lý do loại;
+bộ nguồn đủ 80/80 ID, không retry, tỷ lệ có kết quả binary 92,5%. Không có lượt
+mang nhãn giả mạo từng passive/temporal LIVE; APNRR bộ nguồn 5/60 = 8,33%,
+BPNRR 1/20 = 5%, FPS trên đủ 80 lượt là 19,10. T03_P01_018 có điều kiện chưa
+xác minh; log gốc giữ nguyên. Chưa đủ bằng chứng quy tất cả UNKNOWN cho chói.
+Không train hoặc đổi
 model/ngưỡng, không đo danh tính/challenge/cấp quyền, không tuyên bố đạt chuẩn
 hay điểm số. [Báo cáo, mẫu số, lỗi và đối chiếu 12.267 frame](docs/pad-solo-test-20261210.md).
 
