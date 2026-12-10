@@ -17,6 +17,8 @@ crop/preprocessing trong đợt đo này.
 
 Bước bàn giao: [kịch bản demo, nội dung trình bày và hồ sơ](pad-handoff-20261210.md).
 [Bốn lượt diễn tập webcam](pad-demo-20261210.md) lưu riêng, không cộng vào 80 lượt này.
+[Video minh chứng quay trong phiên riêng](pad-recorded-demo-20261210.md) cũng không
+được cộng vào mẫu số của bộ test này.
 
 ## Bảng phân loại sau khi tách UNKNOWN
 

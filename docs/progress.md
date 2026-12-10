@@ -5,7 +5,8 @@
 minh điều kiện. [Báo cáo](pad-solo-test-20261210.md),
 [hồ sơ bàn giao và kịch bản demo](pad-handoff-20261210.md).
 Đã đóng gói tài liệu và [diễn tập bốn lượt webcam riêng](pad-demo-20261210.md):
-một LIVE, ba SPOOF, 17,31 FPS; chưa ghi hình thuyết trình. Chưa train hoặc thay
+một LIVE, ba SPOOF, 17,31 FPS. Đã [quay riêng bốn clip demo](pad-recorded-demo-20261210.md),
+ghép MP4 66 giây, có phụ đề, lưu cục bộ theo đồng ý người thử. Chưa train hoặc thay
 model/ngưỡng, chưa đo challenge/quyền/phần cứng trong run này. Các mốc `0/80`
 và thiếu nguồn nhóm trong các snapshot cũ dưới đây giữ ý nghĩa lịch sử.
 

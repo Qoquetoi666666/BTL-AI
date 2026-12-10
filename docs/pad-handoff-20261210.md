@@ -2,8 +2,9 @@
 
 Bước tiếp theo sau đợt đo là **trình bày kết quả và diễn tập demo phần PAD**.
 Bộ bàn giao gồm báo cáo, số liệu, cấu hình và kịch bản dưới đây. Đã diễn tập
-[bốn lượt webcam](pad-demo-20261210.md): một LIVE, ba SPOOF; chưa lưu video
-thuyết trình. Phiên demo giữ riêng với bộ test 80 lượt.
+[bốn lượt webcam](pad-demo-20261210.md): một LIVE, ba SPOOF. Sau đó đã
+[quay phiên riêng và ghép video 66 giây](pad-recorded-demo-20261210.md), có bản
+phụ đề tiếng Việt; một LIVE, ba SPOOF. Cả hai phiên giữ riêng với bộ test 80 lượt.
 
 ## Kết quả dùng để trình bày
 
@@ -108,7 +109,7 @@ dùng đúng profile này, chỉ lưu log số liệu.
 
 ## Hồ sơ nộp và kiểm tra
 
-ZIP sau demo: `outputs/pad_handoff_20261210_after_demo/pad_handoff_documents_20261210_after_demo.zip`,
+ZIP tài liệu sau quay: `outputs/pad_handoff_20261210_recorded/pad_handoff_documents_20261210_recorded.zip`,
 có `MANIFEST.json` ghi hash từng file. Chứa báo cáo, JSON/đồ thị số liệu, cấu hình, model manifest,
 giấy phép và log regression đã có. **Không kèm mặt thật, gallery, raw CSV riêng
 tư, liên kết mời hoặc khóa web; không phải bộ cài chạy độc lập.** Mã/model chạy
@@ -119,6 +120,9 @@ Bước đóng gói kiểm tra hash nguồn, phép lọc 74+6, CLI lập kế ho
 link tài liệu và toàn vẹn ZIP; không dùng kiểm tra đóng gói thay phép thử PAD mới.
 [Kết quả kiểm tra CLI và hash trước demo](evidence/pad-handoff-20261210-checks.json)
 giữ nguyên snapshot; [kết quả webcam mới](evidence/pad-demo-20261210-summary.json)
-được lưu riêng. ZIP đầu trước demo vẫn giữ ở `outputs/pad_handoff_20261210/`.
+được lưu riêng; [số liệu phiên có ghi video](evidence/pad-recorded-demo-20261210-summary.json)
+không gộp vào hai run trước. Các ZIP trước vẫn giữ ở `outputs/pad_handoff_20261210/`
+và `outputs/pad_handoff_20261210_after_demo/`. Video khuôn mặt giữ cục bộ, không
+đưa vào ZIP tài liệu hoặc Git.
 Không lấy bộ test đã xem để chọn lại threshold/checkpoint. Nếu cần cải thiện
 non-response tiếp, thu validation mới và ablation từng yếu tố trước test mới.

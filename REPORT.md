@@ -11,7 +11,8 @@ model/ngưỡng, không đo danh tính/challenge/cấp quyền, không tuyên b�
 hay điểm số. [Báo cáo, mẫu số, lỗi và đối chiếu 12.267 frame](docs/pad-solo-test-20261210.md).
 [Kịch bản demo và bộ bàn giao PAD](docs/pad-handoff-20261210.md).
 [Đã diễn tập bốn lượt riêng](docs/pad-demo-20261210.md): một LIVE, ba SPOOF;
-không cộng vào test 80 lượt, chưa ghi hình thuyết trình.
+không cộng vào test 80 lượt. Đã [quay thêm phiên demo riêng bốn clip](docs/pad-recorded-demo-20261210.md)
+và ghép MP4 66 giây, một LIVE/ba SPOOF; không cộng vào số liệu test.
 
 Các phần dưới là snapshot lịch sử của những run riêng. Những mốc `0/80` và
 metric pilot cũ được giữ nguyên theo thời điểm báo cáo, không phải trạng thái

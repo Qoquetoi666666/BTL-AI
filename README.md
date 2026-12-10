@@ -9,7 +9,8 @@ kiện chưa xác minh; không suy ra accuracy chung hoặc bảo đảm điểm
 [Bộ bàn giao và kịch bản demo](docs/pad-handoff-20261210.md).
 Đã [diễn tập riêng bốn lượt webcam](docs/pad-demo-20261210.md): người thật LIVE,
 ba kiểu giả mạo SPOOF; 17,31 FPS. Tái dùng nguồn cũ, không cộng vào test 80 lượt;
-chỉ lưu log, chưa quay video thuyết trình.
+phiên đầu chỉ lưu log. Sau đó đã [quay riêng bốn clip và ghép video 66 giây](docs/pad-recorded-demo-20261210.md),
+lưu cục bộ theo đồng ý người thử; một LIVE, ba SPOOF, có phụ đề tiếng Việt.
 Không train hoặc đổi checkpoint/ngưỡng. Các số `0/80`, thiếu nguồn nhóm và
 kết quả pilot trong các đoạn ngày trước bên dưới là snapshot lịch sử, không
 phải tình trạng của run test mới.
