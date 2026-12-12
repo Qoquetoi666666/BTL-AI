@@ -20,6 +20,7 @@ def main(argv=None) -> int:
     parser.add_argument("--config", type=Path)
     parser.add_argument("--gallery", type=Path, help="Chọn gallery version đã review cho members/liveness/auth")
     parser.add_argument("--temporal-profile", help="Candidate realtime riêng track; chọn profile trong config/pad_optimization.yaml")
+    parser.add_argument('--crowd-labels', action='store_true', help='TRUE/FALSE/SPOOF per face; requires auth and an explicit temporal profile')
     parser.add_argument('--rtsp-env',help='Tên biến môi trường chứa RTSP URI; URI không ghi vào log')
     parser.add_argument('--latest-frame',action='store_true',help='Adapter capture một slot, báo lỗi khi timeout/stale')
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
@@ -51,6 +52,15 @@ def main(argv=None) -> int:
             raise ConfigError("--headless dùng với faces/members/liveness/auth; benchmark đã không mở cửa sổ")
         if args.test_case != "unspecified" and args.mode not in ("liveness", "auth"):
             raise ConfigError("--case chỉ dùng trong chế độ liveness/auth")
+        if args.crowd_labels and (args.mode != 'auth' or not args.temporal_profile):
+            raise ConfigError('--crowd-labels cần auth và --temporal-profile')
+        if args.crowd_labels and not config.recognition.database_path.is_file():
+            raise ConfigError('Gallery đã review chưa tồn tại; không chạy crowd với gallery trống')
+        if args.crowd_labels:
+            from src.vision.face_recognizer import load_gallery
+            if not load_gallery(config.recognition.database_path, config.recognition.model_sha256,
+                                config.recognition.allowed_member_ids, config.recognition.max_templates_per_member):
+                raise ConfigError('Crowd cần gallery đã review có ít nhất một thành viên')
         from src.session import run_capture
         pipeline_factory = None
         source_factory = None
@@ -86,6 +96,7 @@ def main(argv=None) -> int:
                                  args.mode == "preview" or (args.mode in ("faces", "members", "liveness", "auth") and not args.headless),
                                  log, test_case=args.test_case, capture_directory=capture_directory,
                                  **({'pipeline_factory':pipeline_factory} if pipeline_factory is not None else {}),
+                                 **({'crowd_labels':True} if args.crowd_labels else {}),
                                  **({'source_factory':source_factory} if source_factory is not None else {}))
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"

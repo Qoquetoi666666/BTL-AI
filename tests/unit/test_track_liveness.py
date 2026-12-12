@@ -54,6 +54,8 @@ class TrackLivenessTests(unittest.TestCase):
     def test_unknown_can_have_passive_live_but_no_challenge_or_permission(self):
         for _ in range(5):r=self.run_frame(member='UNKNOWN')[0]
         self.assertEqual(r.passive_status,'LIVE');self.assertNotEqual(r.status,'LIVE')
+        self.assertEqual(r.pad_temporal_status,'LIVE');self.assertFalse(r.pad_spoof_veto)
+        self.assertGreater(r.pad_valid_until_ms,self.now)
         self.factory.assert_not_called()
     def test_two_faces_do_not_share_identity_challenge_or_veto(self):
         for _ in range(4):r=self.run_frame(extra=True)

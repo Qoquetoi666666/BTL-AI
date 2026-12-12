@@ -81,6 +81,7 @@ class FacePipeline:
                 identity = "UNKNOWN"
                 score = None
                 count = 0
+                nonmember_count = 0
                 candidates = [d for d in detections if d.bbox == track.bbox]
                 if track.tracking_status != "ACTIVE":
                     reason = "TRACK_" + track.tracking_status
@@ -95,6 +96,10 @@ class FacePipeline:
                                             self.config.recognition.match_margin)
                     score = match.score
                     reason = match.reason
+                    if match.identity == "UNKNOWN" and match.reason == "BELOW_THRESHOLD":
+                        previous_identity, previous_count = previous_history.get(key, (None, 0))
+                        nonmember_count = previous_count + 1 if previous_identity == "UNKNOWN" else 1
+                        history[key] = ("UNKNOWN", nonmember_count)
                     if match.identity != "UNKNOWN":
                         previous_identity, previous_count = previous_history.get(key, (None, 0))
                         count = previous_count + 1 if previous_identity == match.identity else 1
@@ -104,7 +109,7 @@ class FacePipeline:
                         else:
                             reason = "STABILIZING"
                 identities.append(TrackIdentity(track.track_id, track.continuity_epoch,
-                                                identity, score, reason, count))
+                                                identity, score, reason, count, nonmember_count))
         # Omitted/missing/low-quality observations cannot preserve prior matches.
         self._identity_history = history
         liveness = ()

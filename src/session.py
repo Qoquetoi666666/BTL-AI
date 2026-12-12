@@ -39,6 +39,7 @@ def run_capture(
     capture_factory: Callable | None = None,
     policy_factory: Callable | None = None,
     authorization_clock_ms: Callable | None = None,
+    crowd_labels: bool = False,
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
@@ -46,6 +47,8 @@ def run_capture(
         raise ValueError("Nhãn test_case không hợp lệ")
     if capture_directory is not None and (config.stage != 3 or test_case == "unspecified"):
         raise ValueError("Private capture cần stage 3 và nhãn test_case rõ ràng")
+    if type(crowd_labels) is not bool or crowd_labels and config.stage != 4:
+        raise ValueError("Crowd labels require stage 4 authorization")
     summary = {
         "stage": config.stage,
         "mode": ({1: "faces", 2: "members", 3: "liveness", 4: "auth"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
@@ -99,6 +102,11 @@ def run_capture(
         }
         if authorization_clock_ms is None:
             authorization_clock_ms = lambda: time.monotonic_ns() // 1_000_000
+    if crowd_labels:
+        from src.vision.crowd_verdict import LABELS
+        summary['crowd'] = dict(observations={label: 0 for label in LABELS},
+            scope='Per-face labels; FALSE is a stable gallery nonmatch, not proof of outsider ground truth',
+            physical_crowd_test='OPERATOR_CONFIRMATION_REQUIRED')
     if capture_directory is not None:
         summary["private_capture"] = {"enabled": True, "directory": str(capture_directory),
                                       "frames_saved": 0, "state": "NOT_STARTED"}
@@ -193,6 +201,13 @@ def run_capture(
                     summary["auth_status"] = _authorization_status(authorizations)
                     auth_fields = {"authorizations": [asdict(item) for item in authorizations],
                                    "auth_status": summary["auth_status"], "reason": "NO_GESTURE_COMMAND"}
+                    if crowd_labels:
+                        from src.vision.crowd_verdict import classify_frame
+                        verdicts = classify_frame(frame, analysis, config, now_ms=policy_now_ms)
+                        analysis = replace(analysis, verdicts=verdicts)
+                        auth_fields['verdicts'] = [asdict(item) for item in verdicts]
+                        for verdict in verdicts:
+                            summary['crowd']['observations'][verdict.label] += 1
                 vision = summary["vision"]
                 vision["frames_processed"] += 1
                 vision["max_faces_in_frame"] = max(vision["max_faces_in_frame"], len(analysis.detections))

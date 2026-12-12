@@ -62,6 +62,8 @@ class TrackIdentity:
     score: float | None = None
     reason: str = "PENDING"
     stable_frames: int = 0
+    # Consecutive quality-gated BELOW_THRESHOLD observations, never membership.
+    nonmember_stable_frames: int = 0
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,21 @@ class TrackLiveness:
     step_index: int = 0
     total_steps: int = 0
     valid_until_ms: int | None = None
+    # Passive temporal evidence is separate from identity + active challenge.
+    pad_temporal_status: str = "UNKNOWN"
+    pad_spoof_veto: bool = False
+    pad_valid_until_ms: int | None = None
+
+
+@dataclass(frozen=True)
+class TrackVerdict:
+    """Human-facing classification, never a command or transferable permission."""
+
+    track_id: int
+    continuity_epoch: int
+    label: str = "UNKNOWN"
+    identity: str = "UNKNOWN"
+    reason: str = "INSUFFICIENT_EVIDENCE"
 
 
 @dataclass(frozen=True)
@@ -109,3 +126,4 @@ class FaceAnalysis:
     enrollment_message: str = ""
     liveness: tuple[TrackLiveness, ...] = ()
     authorizations: tuple[TrackAuthorization, ...] = ()
+    verdicts: tuple[TrackVerdict, ...] = ()

@@ -105,7 +105,9 @@ class TrackLivenessChecker:
                 challenge_status=challenge.status if challenge else 'CANCELLED' if blocked else 'COOLDOWN' if now<self._cooldowns.get(key,0) else 'NOT_STARTED',
                 prompt=challenge.prompt if challenge else '',reason=why,
                 step_index=challenge.step_index if challenge else 0,total_steps=challenge.total_steps if challenge else 0,
-                valid_until_ms=challenge.valid_until_ms if passed else None))
+                valid_until_ms=challenge.valid_until_ms if passed else None,
+                pad_temporal_status=current.status,pad_spoof_veto=current.spoof_veto,
+                pad_valid_until_ms=current.valid_until_ms))
             diags.append(dict(track_id=track.track_id,continuity_epoch=track.continuity_epoch,identity=member,
                 raw_pad=asdict(passive),temporal=asdict(current),challenge_reset_reason=why if blocked else None,
                 decision_timestamp_ms=now,evidence_age_ms=age,authorization='NOT_MEASURED_IN_THIS_MODULE'))

@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness, TrackAuthorization
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness, TrackAuthorization, TrackVerdict
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
@@ -26,6 +26,24 @@ class FakeOpenCVError(Exception):
 
 
 class OverlayUITest(unittest.TestCase):
+    def test_crowd_labels_and_colors_are_per_face_with_instructions_outside_camera(self):
+        ui = OverlayUI('Crowd', False)
+        self.addCleanup(ui.close)
+        faces = tuple(FaceDetection((x, 150, x+50, 230), .99) for x in (50, 280, 510))
+        tracks = tuple(FaceTrack(i, f.bbox, .99, 'GOOD', (), 1000) for i, f in enumerate(faces, 1))
+        identities = (TrackIdentity(1, 0, 'xuan_huan', .9, 'MATCHED', 5), TrackIdentity(2, 0), TrackIdentity(3, 0))
+        auth = (TrackAuthorization(1, 0, 'xuan_huan', 'VERIFIED', 'VALID', 2000),)
+        verdicts = tuple(TrackVerdict(i, 0, label, identities[i-1].identity) for i, label in enumerate(('TRUE', 'FALSE', 'SPOOF'), 1))
+        analysis = FaceAnalysis(faces, tracks, identities, stage=4, authorizations=auth, verdicts=verdicts)
+        raw = np.zeros((480, 640, 3), np.uint8)
+        ui.show(Frame(1, 1000, raw), 20, analysis)
+        labels = [call.args[1] for call in self.cv2.putText.call_args_list]
+        for label in ('ID 1 | TRUE', 'ID 2 | FALSE', 'ID 3 | SPOOF'):
+            self.assertIn(label, labels)
+        self.assertEqual([call.args[3] for call in self.cv2.rectangle.call_args_list], [(0, 200, 0), (0, 0, 255), (0, 0, 255)])
+        self.assertEqual(self.cv2.imshow.call_args.args[1].shape[1], 1060)
+        self.assertFalse(raw.any())
+
     def test_stage_four_green_requires_matching_per_track_policy_and_keeps_outsider_locked(self):
         ui = OverlayUI("Auth", True)
         self.addCleanup(ui.close)

@@ -12,6 +12,26 @@ from src.config import DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, load_config
 
 
 class AppCaptureTests(unittest.TestCase):
+    def test_crowd_cli_rejects_non_auth_or_missing_explicit_temporal_profile(self):
+        for args in (['auth', '--crowd-labels'], ['liveness', '--crowd-labels', '--temporal-profile', 'temporal_negative_latch']):
+            with patch('sys.stderr', new_callable=io.StringIO), patch('src.session.run_capture') as run:
+                self.assertEqual(main(args), 2)
+                run.assert_not_called()
+
+    def test_crowd_cli_rejects_missing_or_empty_gallery_before_camera(self):
+        for exists in (False, True):
+            with tempfile.TemporaryDirectory() as directory:
+                config = load_config(DEFAULT_AUTH_CONFIG)
+                config = replace(config, recognition=replace(config.recognition, database_path=Path(directory) / 'empty.npz'))
+                if exists:
+                    from src.vision.face_recognizer import save_gallery
+                    save_gallery(config.recognition.database_path, {}, config.recognition.model_sha256,
+                                 config.recognition.allowed_member_ids, 64)
+                with patch('src.app.load_config', return_value=config), patch('sys.stderr', new_callable=io.StringIO), \
+                     patch('src.session.run_capture') as run:
+                    self.assertEqual(main(['auth', '--crowd-labels', '--temporal-profile', 'temporal_negative_latch']), 2)
+                    run.assert_not_called()
+
     def test_invalid_capture_requests_do_not_initialize_camera_or_diagnostics(self):
         invalid = (["liveness", "--capture-private"],
                    ["members", "--case", "phone_photo", "--capture-private"],

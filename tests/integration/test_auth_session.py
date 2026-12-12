@@ -51,7 +51,7 @@ class PassedPipeline:
 
 class AuthSessionTests(unittest.TestCase):
     def run_auth(self, *, pipeline=None, source_options=None, ui_factory=None, source_type=AuthSource,
-                 clock_fail_after=None, fps_clock_type=FakeClock):
+                 clock_fail_after=None, fps_clock_type=FakeClock, crowd_labels=False):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name) / "audit.jsonl"
@@ -75,7 +75,7 @@ class AuthSessionTests(unittest.TestCase):
             result = run_capture(config, 1, ui_factory is not None, log,
                                  source_factory=lambda **_: self.source, pipeline_factory=lambda _: pipeline,
                                  clock=self.clock, ui_factory=ui_factory,
-                                 authorization_clock_ms=authorization_clock_ms, test_case="live")
+                                 authorization_clock_ms=authorization_clock_ms, test_case="live", crowd_labels=crowd_labels)
         self.events = [json.loads(line) for line in self.path.read_text().splitlines()]
         self.frames = [event for event in self.events if event["event"] == "face_frame"]
         self.assertTrue(self.source.closed)
@@ -84,6 +84,29 @@ class AuthSessionTests(unittest.TestCase):
         self.assertEqual(result["protocol_status"], "NOT_CONFIGURED")
         self.assertTrue(all(event["decision"] == "DENY" for event in self.events))
         return result
+
+    def test_crowd_labels_are_logged_per_track_and_missing_temporal_never_looks_true(self):
+        result = self.run_auth(pipeline=PassedPipeline(outsider=True), crowd_labels=True)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['crowd']['observations']['TRUE'], 0)
+        self.assertGreater(result['crowd']['observations']['UNKNOWN'], 0)
+        self.assertTrue(all(len(frame['verdicts']) == 2 for frame in self.frames))
+        self.assertTrue(all(v['label'] == 'UNKNOWN' for frame in self.frames for v in frame['verdicts']))
+
+    def test_crowd_session_logs_true_and_false_independently_without_commands(self):
+        class TemporalFixture(PassedPipeline):
+            def process(self, frame):
+                analysis = super().process(frame)
+                lives = [replace(item, pad_temporal_status='LIVE', pad_valid_until_ms=frame.timestamp_ms + 500,
+                                 passive_status='LIVE', live_score=.99) for item in analysis.liveness]
+                identities = list(analysis.identities)
+                identities[1] = replace(identities[1], nonmember_stable_frames=5)
+                return replace(analysis, liveness=tuple(lives), identities=tuple(identities))
+        result = self.run_auth(pipeline=TemporalFixture(outsider=True), crowd_labels=True)
+        self.assertGreater(result['crowd']['observations']['TRUE'], 0)
+        self.assertGreater(result['crowd']['observations']['FALSE'], 0)
+        for frame in self.frames:
+            self.assertEqual({item['track_id']: item['label'] for item in frame['verdicts']}, {1: 'TRUE', 2: 'FALSE'})
 
     def test_real_policy_verifies_then_arms_member_and_cleanup_revokes(self):
         result = self.run_auth(pipeline=PassedPipeline(outsider=True))

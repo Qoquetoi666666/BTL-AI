@@ -1,5 +1,11 @@
 # BTL AI — Face Anti-Spoofing
 
+**Cập nhật 12/12/2026 — gallery và nhiều khuôn mặt:** đã publish gallery cục bộ
+ba thành viên được xác nhận, 40 template E/người. Chạy `bash scripts/crowd.sh --seconds 90`
+để hiển thị TRUE/FALSE/SPOOF riêng từng track, giữ PENDING/UNKNOWN và challenge.
+671 kiểm thử phần mềm PASS; chưa nghiệm thu đám đông thật hoặc đo false accept outsider.
+[Cách chạy, ý nghĩa nhãn và kịch bản thử](docs/crowd-gallery-20261212.md).
+
 **Hồ sơ trình bày phần PAD:** đã tạo tám slide PowerPoint/PDF, lời dẫn và câu
 hỏi bảo vệ, kèm video cục bộ 66 giây. [Danh sách file và cách dùng](docs/pad-submission-20261210.md).
 Năm test builder PASS; PPTX đã mở bằng LibreOffice và kiểm tra đủ tám trang.

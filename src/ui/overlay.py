@@ -145,6 +145,7 @@ class OverlayUI:
         if analysis is not None:
             width = image.shape[1]
             identity_by_track = {identity.track_id: identity for identity in analysis.identities}
+            verdict_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.verdicts}
             liveness_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.liveness}
             for track in analysis.tracks:
                 x1, y1, x2, y2 = track.bbox
@@ -164,11 +165,16 @@ class OverlayUI:
                     auth_status = "LOCKED"
                 if (track.track_id, track.continuity_epoch) in verified_keys:
                     color = (0, 200, 0)
-                cv2.rectangle(image, pt1, pt2, color, 2)
                 name = result.identity if matched else ("UNCERTAIN" if uncertain else "UNKNOWN")
                 label = f"ID {track.track_id} | {name} | {auth_status}"
                 if result is not None and result.score is not None:
                     label += f" {result.score:.2f}"
+                verdict = verdict_by_key.get((track.track_id, track.continuity_epoch))
+                if verdict is not None:
+                    label = f'ID {track.track_id} | {verdict.label}'
+                    color = ((0, 200, 0) if verdict.label == 'TRUE' and (track.track_id, track.continuity_epoch) in verified_keys
+                             else (0, 0, 255) if verdict.label in ('FALSE', 'SPOOF') else (0, 165, 255))
+                cv2.rectangle(image, pt1, pt2, color, 2)
                 cv2.putText(image, label, (pt1[0], max(16, pt1[1] - 8)),
                             cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1, cv2.LINE_AA)
                 live = liveness_by_key.get((track.track_id, track.continuity_epoch))
@@ -176,6 +182,10 @@ class OverlayUI:
                     live_label = f"PAD {live.passive_status} | Liveness {live.status} | {auth_status}"
                     if live.live_score is not None:
                         live_label += f" {live.live_score:.2f}"
+                    if verdict is not None:
+                        live_label = f'PAD {live.passive_status}'
+                        if live.live_score is not None:
+                            live_label += f' {live.live_score:.2f}'
                     cv2.putText(image, live_label, (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
                                 cv2.FONT_HERSHEY_SIMPLEX, .4,
                                 (0, 0, 255) if live.status == "SPOOF" else (0, 165, 255), 1, cv2.LINE_AA)
@@ -204,6 +214,10 @@ class OverlayUI:
             if analysis.stage >= 3:
                 prompts = []
                 for live in analysis.liveness:
+                    verdict = verdict_by_key.get((live.track_id, live.continuity_epoch))
+                    if verdict is not None and verdict.label in ('TRUE', 'FALSE', 'SPOOF') and not live.prompt:
+                        prompts.append(f'ID {live.track_id} | {verdict.label}')
+                        continue
                     if live.prompt:
                         direction = live.prompt
                         if self.mirror and direction in {"LEFT", "RIGHT"}:
@@ -235,13 +249,26 @@ class OverlayUI:
                 # Keep collection instructions readable on the 640px webcam.
                 line_width = max(24, (image.shape[1] - 20) // 9)
                 lines[0:0] = wrap(analysis.enrollment_message, width=line_width)
+        text_x = 10
+        if analysis is not None and analysis.verdicts:
+            # Keep instructions outside the camera picture when several people
+            # are present. This changes display only, never model inputs/crops.
+            import numpy as np
+            lines.extend(f'ID {item.track_id}: {item.label} {item.identity} | {item.reason}' for item in analysis.verdicts)
+            lines = [part for line in lines for part in wrap(line, width=44)]
+            lines.extend(['TRUE: verified member', 'FALSE: stable gallery nonmatch',
+                          'SPOOF: sustained PAD evidence', 'PENDING / UNKNOWN: not accepted'])
+            height, width = image.shape[:2]
+            panel = np.full((max(height, 30 + 26 * len(lines)), width + 420, 3), 24, np.uint8)
+            panel[:height, :width] = image
+            image, text_x = panel, width + 10
         for index, line in enumerate(lines):
             line_color = (0, 215, 255)
             if line.startswith("LOCKED"):
                 line_color = (0, 0, 255)
             elif analysis is not None and analysis.stage == 4 and line.startswith(("VERIFIED |", "ARMED |")):
                 line_color = (0, 200, 0)
-            cv2.putText(image, line, (10, 24 + 26 * index), cv2.FONT_HERSHEY_SIMPLEX,
+            cv2.putText(image, line, (text_x, 24 + 26 * index), cv2.FONT_HERSHEY_SIMPLEX,
                         0.5, line_color, 1, cv2.LINE_AA)
         cv2.imshow(self.title, image)
         key = cv2.waitKey(1) & 0xFF
