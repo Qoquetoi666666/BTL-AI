@@ -34,9 +34,12 @@ def replay_log(path, config):
     counts = {name: dict(labels=Counter(), auth=Counter(), true_by_track=Counter(), controllable_by_track=Counter())
               for name in policies}
     clocks = Counter()
-    frames = mismatch = changed = 0
+    frames = mismatch = changed = recorded_mismatch = 0
+    recorded_policy = 'baseline'
     for line in Path(path).read_text().splitlines():
         r = json.loads(line)
+        if r.get('event') == 'authorization_initialized':
+            recorded_policy = 'candidate' if r.get('isolate_confirmed_spoof_candidate') is True else 'baseline'
         if r.get('event') != 'face_frame':
             continue
         if r.get('stage') != 4:
@@ -69,12 +72,14 @@ def replay_log(path, config):
             counts[name]['controllable_by_track'].update(str(a.track_id) for a in auth if a.can_control)
         logged = [(v['track_id'], v['continuity_epoch'], v['label']) for v in r['verdicts']]
         mismatch += decisions['baseline'] != logged
+        recorded_mismatch += decisions[recorded_policy] != logged
         changed += decisions['baseline'] != decisions['candidate']
         frames += 1
     if not frames:
         raise ValueError('No stage 4 frames to replay')
     return dict(source=str(path), sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest(), frames=frames,
                 clock_sources=dict(clocks), baseline_label_mismatch_frames=mismatch,
+                recorded_policy=recorded_policy, recorded_policy_label_mismatch_frames=recorded_mismatch,
                 candidate_changed_label_frames=changed, results=counts,
                 scope='Same recorded upstream identity/PAD/challenge evidence; no inference, ground-truth change or official accuracy')
 

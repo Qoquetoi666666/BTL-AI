@@ -10,7 +10,9 @@ lúc, đám đông thật hoặc đo false accept outsider.
 
 Candidate riêng: `bash scripts/crowd_candidate.sh --seconds 60` cho phép thử
 tách track SPOOF tin cậy khỏi trùng danh tính; không đổi model/ngưỡng hoặc
-chế độ mặc định. [693 regression và ablation, chưa nghiệm thu camera mới](docs/crowd-labels-isolation-20261212.md).
+chế độ mặc định. [693 regression và ablation](docs/crowd-labels-isolation-20261212.md).
+Đã [đo một phiên camera: TRUE mặt thật và SPOOF ảnh đồng thời](docs/crowd-isolation-camera-20261212.md)
+ở 148/654 frame, 10,897 FPS; FALSE outsider và đám đông thật chưa được đo.
 
 **Hồ sơ trình bày phần PAD:** đã tạo tám slide PowerPoint/PDF, lời dẫn và câu
 hỏi bảo vệ, kèm video cục bộ 66 giây. [Danh sách file và cách dùng](docs/pad-submission-20261210.md).

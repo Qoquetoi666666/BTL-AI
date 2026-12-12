@@ -1,8 +1,10 @@
 # TRUE / FALSE / SPOOF theo từng mặt: candidate tách claim giả mạo
 
 Đã thêm chế độ thử nghiệm riêng để track ảnh có bằng chứng SPOOF tin cậy
-không chặn nhầm track người thật cùng danh tính. **Chưa nghiệm thu webcam của
-candidate, chưa thay chế độ mặc định.** Không ép UNKNOWN/PENDING thành một trong
+không chặn nhầm track người thật cùng danh tính. **Đã có một phiên webcam mặt
+thật và ảnh tĩnh, chưa nghiệm thu outsider/đám đông và chưa thay mặc định.**
+[Kết quả camera: 148 frame TRUE và SPOOF đồng thời](crowd-isolation-camera-20261212.md).
+Không ép UNKNOWN/PENDING thành một trong
 ba nhãn để làm đẹp màn hình. Nhãn chuẩn là SPOOF, không phải SNOOF.
 
 | Nhãn | Ý nghĩa |
@@ -96,10 +98,11 @@ hoặc sửa nhãn. [Replay baseline/candidate ban đầu](evidence/crowd-isolat
 
 ## Còn phải kiểm chứng
 
-Chưa có capture mới với candidate, người ngoài gallery, video giả mạo hoặc
-nhiều người thật đổi chỗ. Chưa có FPS/latency webcam của candidate; replay
-không thay thế phép đo này. Không báo APCER/BPCER/APNRR/BPNRR hay FAR từ các
-session mixed vì thiếu ground truth độc lập và protocol phù hợp.
+Đã có một capture candidate với mặt thật và ảnh tĩnh, 10,897 FPS, còn UNKNOWN
+và kết thúc UNKNOWN; báo cáo riêng ở liên kết đầu tài liệu. Chưa có người ngoài
+gallery, video giả mạo hoặc nhiều người thật đổi chỗ. Replay không thay phép
+đo camera. Không báo APCER/BPCER/APNRR/BPNRR hay FAR từ các session mixed vì
+thiếu ground truth độc lập và protocol phù hợp.
 
 Crop 2,7/min2,0, chất lượng và checkpoint MiniFASNetV2/SFace/YuNet giữ nguyên.
 Các lỗi [crop hai mặt](crowd-mixed-20261212.md) vẫn có thể khiến cả hai UNKNOWN.

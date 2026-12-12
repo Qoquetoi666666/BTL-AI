@@ -48,6 +48,21 @@ class CrowdAuthorizationReplayTests(unittest.TestCase):
             self.assertEqual(replay_log(path, config)['clock_sources'],
                              {'APPROXIMATE_LATEST_PER_TRACK_DECISION': 1})
 
+    def test_candidate_recording_compares_against_its_recorded_policy(self):
+        config, record = self.record()
+        data = fixture.SpoofIsolationTests()
+        data.setUp()
+        _, verdicts = data.evaluate(candidate=True)
+        record['verdicts'] = [asdict(v) for v in verdicts]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)/'candidate.jsonl'
+            path.write_text(json.dumps(dict(event='authorization_initialized', isolate_confirmed_spoof_candidate=True))
+                            +'\n'+json.dumps(record)+'\n')
+            result = replay_log(path, config)
+            self.assertEqual(result['recorded_policy'], 'candidate')
+            self.assertEqual(result['recorded_policy_label_mismatch_frames'], 0)
+            self.assertEqual(result['baseline_label_mismatch_frames'], 1)
+
     def test_no_auth_frames_are_not_reported_as_successful_ablation(self):
         config, record = self.record()
         with tempfile.TemporaryDirectory() as d:
