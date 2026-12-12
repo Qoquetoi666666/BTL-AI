@@ -75,6 +75,20 @@ lại PAD rồi coi là kết quả camera gốc. Chưa lưu thêm bất kỳ �
 
 ## Cách đo tiếp
 
+Cập nhật lượt sau: phiên `20261212T055143-8901df0c` không mở được camera, thu
+0 frame. Kiểm tra thấy OBS giữ `/dev/video0`; không tự dừng tiến trình. Sau
+khi người dùng xác nhận đóng OBS, phiên `20261212T055325-70eeee50` mở được
+camera và hoàn tất 695 frame: 334 frame một mặt, 361 frame hai mặt, vẫn 0 frame
+hai mặt cùng GOOD. Cả hai lượt và log lỗi đều giữ nguyên.
+
+Mặt nhỏ có bbox trung vị 18,28×23,36 px; 360/361 quan sát SMALL_FACE, 242/361
+LOW_CONFIDENCE (các reason có thể đồng thời, không cộng làm mẫu số). Người
+dùng xác nhận khung nhỏ bám đúng mặt trên điện thoại; đây là tự báo cáo, không
+có bản ghi pixel để kiểm tra độc lập. Bước chỉnh nguồn cụ thể là phóng mặt
+trong ảnh khoảng ba lần so với bố trí này, còn đủ trán/cằm. Vượt min 48 px
+chưa bảo đảm GOOD, PAD hợp lệ hoặc TRUE. Không hạ min_face_size để bù nguồn nhỏ.
+[Số liệu và hash hai lượt tiếp](evidence/crowd-framing-20261212-followup.json).
+
 1. Giảm độ sáng điện thoại đến khi còn rõ mắt, mũi, miệng thay vì vùng trắng;
    phóng ảnh toàn màn hình, giữ điện thoại cố định cùng tầm với mặt thật, ảnh
    còn trọn, tránh phản sáng. Điều chỉnh nguồn ảnh trước khi thay ngưỡng.
