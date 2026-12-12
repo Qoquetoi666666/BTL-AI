@@ -13,7 +13,9 @@ from src.core.types import TrackVerdict
 LABELS = ('TRUE', 'FALSE', 'SPOOF', 'PENDING', 'UNKNOWN')
 
 
-def classify_frame(frame, analysis, config, *, now_ms):
+def classify_frame(frame, analysis, config, *, now_ms, isolate_confirmed_spoof=False):
+    if type(isolate_confirmed_spoof) is not bool:
+        raise ValueError('isolate_confirmed_spoof must be boolean')
     if analysis.stage != 4 or config.stage != 4:
         raise ValueError('Crowd verdicts require the per-track authorization stage')
     if type(now_ms) is not int or type(frame.timestamp_ms) is not int:
@@ -24,8 +26,13 @@ def classify_frame(frame, analysis, config, *, now_ms):
     duplicates = {key for group in keys for key, count in Counter(group).items() if count > 1}
     maps = [{key: item for key, item in zip(group_keys, group)} for group_keys, group in zip(keys, groups)]
     _, identities, lives, authorizations = maps
+    isolated = frozenset()
+    if isolate_confirmed_spoof:
+        from src.auth.negative_evidence import current_spoof_keys
+        isolated = current_spoof_keys(analysis, config, timestamp_ms=frame.timestamp_ms, now_ms=now_ms)
     matched = Counter(item.identity for item in analysis.identities
-                      if item.identity in config.recognition.allowed_member_ids)
+                      if item.identity in config.recognition.allowed_member_ids
+                      and (item.track_id, item.continuity_epoch) not in isolated)
     boxes = Counter(track.bbox for track in analysis.tracks if track.tracking_status == 'ACTIVE')
     results = []
 

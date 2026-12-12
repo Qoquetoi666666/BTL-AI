@@ -28,8 +28,10 @@ class CrowdPipelineTests(unittest.TestCase):
         self.encoder = Mock()
         self.encoder.encode.side_effect = lambda image, face: np.eye(128, dtype=np.float32)[{60.: 0, 300.: 2, 530.: 1}[face.bbox[0]]]
         pad = Mock()
+        self.pad = pad
         pad.check.side_effect = lambda image, face: PADResult('SPOOF', .01, 'EXAMPLE_ONLY') if face.bbox[0] == 530 else PADResult('LIVE', .99, 'EXAMPLE_ONLY')
         challenge = Mock()
+        self.challenge = challenge
         challenge.observe.return_value = SimpleNamespace(status='PASSED', valid_until_ms=10000,
             prompt='', step_index=7, total_steps=7, reason='EXAMPLE_ONLY_CHALLENGE')
         checker = TrackLivenessChecker(self.config, self.opt, pad=pad,
@@ -43,13 +45,43 @@ class CrowdPipelineTests(unittest.TestCase):
             self.addCleanup(handle.stop)
         self.pipeline = FacePipeline(self.config, optimization=self.opt)
         self.policy = AuthorizationPolicy(self.config)
+        self.isolation = False
 
     def process(self):
         self.now += 100
         frame = Frame(self.now // 100, self.now, np.zeros((480, 640, 3), np.uint8))
         analysis = self.pipeline.process(frame)
         analysis = replace(analysis, authorizations=self.policy.evaluate(frame.frame_id, frame.timestamp_ms, analysis, now_ms=self.now))
-        return analysis, classify_frame(frame, analysis, self.config, now_ms=self.now)
+        return analysis, classify_frame(frame, analysis, self.config, now_ms=self.now,
+                                        isolate_confirmed_spoof=self.isolation)
+
+    def test_candidate_three_faces_real_member_outsider_and_same_identity_photo(self):
+        self.isolation = True
+        self.policy = AuthorizationPolicy(self.config, isolate_confirmed_spoof=True)
+        self.encoder.encode.side_effect = lambda image, face: np.eye(128, dtype=np.float32)[2 if face.bbox[0] == 300 else 0]
+        for _ in range(8):
+            analysis, verdicts = self.process()
+        labels = {track.bbox[0]: next(v.label for v in verdicts if v.track_id == track.track_id) for track in analysis.tracks}
+        self.assertEqual(labels, {60.: 'TRUE', 300.: 'FALSE', 530.: 'SPOOF'})
+        self.assertEqual([a.track_id for a in analysis.authorizations if a.can_control], [1])
+        # Loss of a reliable negative immediately restores the duplicate lock.
+        self.pad.check.side_effect = lambda image, face: PADResult('UNCERTAIN', None, 'LOW_QUALITY') if face.bbox[0] == 530 else PADResult('LIVE', .99, 'EXAMPLE_ONLY')
+        analysis, verdicts = self.process()
+        self.assertNotIn('TRUE', [v.label for v in verdicts])
+        self.assertFalse(any(a.can_control for a in analysis.authorizations))
+        self.assertTrue(any(a.safe_stop_required for a in analysis.authorizations))
+
+    def test_candidate_real_leaves_photo_and_outsider_cannot_inherit_permission(self):
+        self.isolation = True
+        self.policy = AuthorizationPolicy(self.config, isolate_confirmed_spoof=True)
+        self.encoder.encode.side_effect = lambda image, face: np.eye(128, dtype=np.float32)[2 if face.bbox[0] == 300 else 0]
+        for _ in range(8):
+            self.process()
+        self.faces = self.faces[1:]
+        for _ in range(3):
+            analysis, verdicts = self.process()
+            self.assertNotIn('TRUE', [v.label for v in verdicts])
+            self.assertFalse(any(a.can_control for a in analysis.authorizations))
 
     def test_three_faces_keep_true_false_and_spoof_on_the_correct_boxes(self):
         for _ in range(7):

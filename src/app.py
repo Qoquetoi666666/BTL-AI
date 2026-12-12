@@ -21,6 +21,8 @@ def main(argv=None) -> int:
     parser.add_argument("--gallery", type=Path, help="Chọn gallery version đã review cho members/liveness/auth")
     parser.add_argument("--temporal-profile", help="Candidate realtime riêng track; chọn profile trong config/pad_optimization.yaml")
     parser.add_argument('--crowd-labels', action='store_true', help='TRUE/FALSE/SPOOF per face; requires auth and an explicit temporal profile')
+    parser.add_argument('--isolate-confirmed-spoof', action='store_true',
+                        help='Experimental: isolate only current sustained SPOOF from duplicate member claims; requires --crowd-labels')
     parser.add_argument('--rtsp-env',help='Tên biến môi trường chứa RTSP URI; URI không ghi vào log')
     parser.add_argument('--latest-frame',action='store_true',help='Adapter capture một slot, báo lỗi khi timeout/stale')
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
@@ -54,6 +56,8 @@ def main(argv=None) -> int:
             raise ConfigError("--case chỉ dùng trong chế độ liveness/auth")
         if args.crowd_labels and (args.mode != 'auth' or not args.temporal_profile):
             raise ConfigError('--crowd-labels cần auth và --temporal-profile')
+        if args.isolate_confirmed_spoof and not args.crowd_labels:
+            raise ConfigError('--isolate-confirmed-spoof cần --crowd-labels, auth và temporal profile')
         if args.crowd_labels and not config.recognition.database_path.is_file():
             raise ConfigError('Gallery đã review chưa tồn tại; không chạy crowd với gallery trống')
         if args.crowd_labels:
@@ -97,6 +101,7 @@ def main(argv=None) -> int:
                                  log, test_case=args.test_case, capture_directory=capture_directory,
                                  **({'pipeline_factory':pipeline_factory} if pipeline_factory is not None else {}),
                                  **({'crowd_labels':True} if args.crowd_labels else {}),
+                                 **({'isolate_confirmed_spoof':True} if args.isolate_confirmed_spoof else {}),
                                  **({'source_factory':source_factory} if source_factory is not None else {}))
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"

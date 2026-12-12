@@ -51,7 +51,7 @@ class PassedPipeline:
 
 class AuthSessionTests(unittest.TestCase):
     def run_auth(self, *, pipeline=None, source_options=None, ui_factory=None, source_type=AuthSource,
-                 clock_fail_after=None, fps_clock_type=FakeClock, crowd_labels=False):
+                 clock_fail_after=None, fps_clock_type=FakeClock, crowd_labels=False, isolate_confirmed_spoof=False):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name) / "audit.jsonl"
@@ -75,7 +75,8 @@ class AuthSessionTests(unittest.TestCase):
             result = run_capture(config, 1, ui_factory is not None, log,
                                  source_factory=lambda **_: self.source, pipeline_factory=lambda _: pipeline,
                                  clock=self.clock, ui_factory=ui_factory,
-                                 authorization_clock_ms=authorization_clock_ms, test_case="live", crowd_labels=crowd_labels)
+                                 authorization_clock_ms=authorization_clock_ms, test_case="live", crowd_labels=crowd_labels,
+                                 isolate_confirmed_spoof=isolate_confirmed_spoof)
         self.events = [json.loads(line) for line in self.path.read_text().splitlines()]
         self.frames = [event for event in self.events if event["event"] == "face_frame"]
         self.assertTrue(self.source.closed)
@@ -84,6 +85,13 @@ class AuthSessionTests(unittest.TestCase):
         self.assertEqual(result["protocol_status"], "NOT_CONFIGURED")
         self.assertTrue(all(event["decision"] == "DENY" for event in self.events))
         return result
+
+    def test_candidate_session_records_flag_clock_and_cannot_bypass_missing_temporal(self):
+        result = self.run_auth(crowd_labels=True, isolate_confirmed_spoof=True)
+        self.assertTrue(result['crowd']['isolate_confirmed_spoof_candidate'])
+        self.assertEqual(result['crowd']['observations']['TRUE'], 0)
+        self.assertFalse(result['authorization']['ever_armed'])
+        self.assertTrue(all(type(r['authorization_timestamp_ms']) is int for r in self.frames))
 
     def test_crowd_labels_are_logged_per_track_and_missing_temporal_never_looks_true(self):
         result = self.run_auth(pipeline=PassedPipeline(outsider=True), crowd_labels=True)

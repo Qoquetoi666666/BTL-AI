@@ -40,6 +40,7 @@ def run_capture(
     policy_factory: Callable | None = None,
     authorization_clock_ms: Callable | None = None,
     crowd_labels: bool = False,
+    isolate_confirmed_spoof: bool = False,
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
@@ -49,6 +50,8 @@ def run_capture(
         raise ValueError("Private capture cần stage 3 và nhãn test_case rõ ràng")
     if type(crowd_labels) is not bool or crowd_labels and config.stage != 4:
         raise ValueError("Crowd labels require stage 4 authorization")
+    if type(isolate_confirmed_spoof) is not bool or isolate_confirmed_spoof and not crowd_labels:
+        raise ValueError('Confirmed spoof isolation requires explicit crowd labels')
     summary = {
         "stage": config.stage,
         "mode": ({1: "faces", 2: "members", 3: "liveness", 4: "auth"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
@@ -107,6 +110,7 @@ def run_capture(
         summary['crowd'] = dict(observations={label: 0 for label in LABELS},
             scope='Per-face labels; FALSE is a stable gallery nonmatch, not proof of outsider ground truth',
             physical_crowd_test='OPERATOR_CONFIRMATION_REQUIRED')
+        summary['crowd']['isolate_confirmed_spoof_candidate'] = isolate_confirmed_spoof
     if capture_directory is not None:
         summary["private_capture"] = {"enabled": True, "directory": str(capture_directory),
                                       "frames_saved": 0, "state": "NOT_STARTED"}
@@ -157,8 +161,10 @@ def run_capture(
             if policy_factory is None:
                 from src.auth.policy import AuthorizationPolicy
                 policy_factory = AuthorizationPolicy
-            policy = policy_factory(config)
+            policy = (policy_factory(config, isolate_confirmed_spoof=True)
+                      if isolate_confirmed_spoof else policy_factory(config))
             log.write("authorization_initialized", policy_config=asdict(config.authorization),
+                      isolate_confirmed_spoof_candidate=isolate_confirmed_spoof,
                       command_status="NO_GESTURE_COMMAND", commands_emitted=0)
         if capture_directory is not None:
             if capture_factory is None:
@@ -200,10 +206,12 @@ def run_capture(
                     record_authorizations(authorizations, frame_id=frame.frame_id)
                     summary["auth_status"] = _authorization_status(authorizations)
                     auth_fields = {"authorizations": [asdict(item) for item in authorizations],
+                                   "authorization_timestamp_ms": policy_now_ms,
                                    "auth_status": summary["auth_status"], "reason": "NO_GESTURE_COMMAND"}
                     if crowd_labels:
                         from src.vision.crowd_verdict import classify_frame
-                        verdicts = classify_frame(frame, analysis, config, now_ms=policy_now_ms)
+                        verdicts = classify_frame(frame, analysis, config, now_ms=policy_now_ms,
+                                                 isolate_confirmed_spoof=isolate_confirmed_spoof)
                         analysis = replace(analysis, verdicts=verdicts)
                         auth_fields['verdicts'] = [asdict(item) for item in verdicts]
                         for verdict in verdicts:

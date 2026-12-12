@@ -8,6 +8,10 @@ người thật và SPOOF với ảnh điện thoại riêng; chưa nghiệm thu
 lúc, đám đông thật hoặc đo false accept outsider.
 [Cách chạy, ý nghĩa nhãn và kịch bản thử](docs/crowd-gallery-20261212.md).
 
+Candidate riêng: `bash scripts/crowd_candidate.sh --seconds 60` cho phép thử
+tách track SPOOF tin cậy khỏi trùng danh tính; không đổi model/ngưỡng hoặc
+chế độ mặc định. [693 regression và ablation, chưa nghiệm thu camera mới](docs/crowd-labels-isolation-20261212.md).
+
 **Hồ sơ trình bày phần PAD:** đã tạo tám slide PowerPoint/PDF, lời dẫn và câu
 hỏi bảo vệ, kèm video cục bộ 66 giây. [Danh sách file và cách dùng](docs/pad-submission-20261210.md).
 Năm test builder PASS; PPTX đã mở bằng LibreOffice và kiểm tra đủ tám trang.

@@ -83,9 +83,12 @@ class AuthorizationPolicy:
     cannot hide a required safe stop. No gesture, byte or transport is emitted.
     """
 
-    def __init__(self, config: AppConfig):
+    def __init__(self, config: AppConfig, *, isolate_confirmed_spoof=False):
         self._validate_config(config)
+        if type(isolate_confirmed_spoof) is not bool:
+            raise ValueError('isolate_confirmed_spoof must be boolean')
         self.config = config
+        self.isolate_confirmed_spoof = isolate_confirmed_spoof
         self._states = {}
         self._blocked = {}
         self._pending = {}
@@ -251,6 +254,12 @@ class AuthorizationPolicy:
             self._retire(state, reason, queue=True)
         self._states = {}
 
+    def _isolated_claims(self, analysis, timestamp_ms, now_ms):
+        if not self.isolate_confirmed_spoof:
+            return frozenset()
+        from src.auth.negative_evidence import current_spoof_keys
+        return current_spoof_keys(analysis, self.config, timestamp_ms=timestamp_ms, now_ms=now_ms)
+
     def _reason(self, track, timestamp_ms, detections, identity, live, collisions, box_claims, now_ms):
         if track.tracking_status != "ACTIVE":
             return "TRACK_" + track.tracking_status
@@ -276,6 +285,11 @@ class AuthorizationPolicy:
             return "LIVENESS_NOT_CONFIRMED"
         if live.passive_status != "LIVE" or live.live_score is None or live.live_score < self.config.pad.live_threshold:
             return "PAD_NOT_LIVE"
+        if self.isolate_confirmed_spoof and (
+                live.pad_temporal_status != 'LIVE' or live.pad_spoof_veto is not False
+                or type(live.pad_valid_until_ms) is not int
+                or not now_ms < live.pad_valid_until_ms <= now_ms + self.config.authorization.max_observation_gap_ms):
+            return 'PAD_NOT_CURRENT_LIVE'
         steps = 2 * self.config.challenge.turns + 1
         if (live.status == "UNCERTAIN" and live.challenge_status == "ACTIVE" and live.valid_until_ms is None
                 and live.total_steps == steps and live.step_index < steps and live.prompt in ("CENTER", "LEFT", "RIGHT")):
@@ -311,9 +325,10 @@ class AuthorizationPolicy:
         for key, state in previous.items():
             if key not in tracks:
                 results[key] = self._retire(state, "TRACK_LOST")
+        isolated = self._isolated_claims(analysis, timestamp_ms, now_ms)
         matches = Counter(identity.identity for key, identity in identities.items()
                           if tracks[key].tracking_status == "ACTIVE" and identity.reason == "MATCHED"
-                          and identity.identity in self.config.recognition.allowed_member_ids)
+                          and identity.identity in self.config.recognition.allowed_member_ids and key not in isolated)
         collisions = {identity for identity, count in matches.items() if count > 1}
         box_claims = Counter(tuple(track.bbox) for track in tracks.values() if track.tracking_status == "ACTIVE")
         for key, track in tracks.items():

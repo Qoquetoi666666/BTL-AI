@@ -18,6 +18,11 @@ TRUE ở phiên người thật và SPOOF ở phiên ảnh điện thoại; ca m
 chưa nghiệm thu vì detection ảnh chưa ổn định.
 [Log, giới hạn và ablation ID hiển thị](crowd-framing-20261212.md).
 
+Đã có [candidate tách claim SPOOF hiện tại](crowd-labels-isolation-20261212.md)
+để thử riêng TRUE người thật cạnh ảnh cùng danh tính. Chạy
+`bash scripts/crowd_candidate.sh --seconds 60`; mặc định dưới đây giữ nguyên.
+693 regression PASS; chưa dùng test giả lập hoặc replay làm nghiệm thu webcam.
+
 ## Chạy trên webcam laptop
 
 Từ terminal ở thư mục gốc dự án:

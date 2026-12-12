@@ -12,6 +12,28 @@ from src.config import DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, load_config
 
 
 class AppCaptureTests(unittest.TestCase):
+    def test_spoof_isolation_cli_requires_explicit_crowd_mode(self):
+        for args in (['auth', '--isolate-confirmed-spoof'],
+                     ['faces', '--isolate-confirmed-spoof'],
+                     ['auth', '--crowd-labels', '--isolate-confirmed-spoof']):
+            with patch('sys.stderr', new_callable=io.StringIO), patch('src.session.run_capture') as run:
+                self.assertEqual(main(args), 2)
+                run.assert_not_called()
+
+    def test_spoof_isolation_candidate_is_forwarded_without_media_capture(self):
+        from src.config import ROOT
+        with tempfile.TemporaryDirectory() as directory:
+            cfg = replace(load_config(ROOT / 'config/crowd_auth.yaml'), log_directory=Path(directory))
+            with patch('src.app.load_config', return_value=cfg), \
+                 patch('src.vision.face_recognizer.load_gallery', return_value={'EXAMPLE': object()}), \
+                 patch('src.app.environment_report', return_value={}), \
+                 patch('src.session.run_capture', return_value={'status': 'completed', 'camera': None}) as run, \
+                 patch('sys.stdout', new_callable=io.StringIO):
+                self.assertEqual(main(['auth', '--crowd-labels', '--temporal-profile', 'temporal_negative_latch',
+                                       '--isolate-confirmed-spoof', '--headless', '--seconds', '1']), 0)
+                self.assertTrue(run.call_args.kwargs['isolate_confirmed_spoof'])
+                self.assertIsNone(run.call_args.kwargs['capture_directory'])
+
     def test_crowd_cli_rejects_non_auth_or_missing_explicit_temporal_profile(self):
         for args in (['auth', '--crowd-labels'], ['liveness', '--crowd-labels', '--temporal-profile', 'temporal_negative_latch']):
             with patch('sys.stderr', new_callable=io.StringIO), patch('src.session.run_capture') as run:
