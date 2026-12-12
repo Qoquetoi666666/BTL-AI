@@ -237,7 +237,8 @@ class OverlayUI:
                             prompts.append(f"ID {live.track_id} | {feedback}")
                     else:
                         guidance = {
-                            "INSUFFICIENT_CONTEXT": "LUI RA XA; GIU DAU O GIUA HINH",
+                            "INSUFFICIENT_CONTEXT": "THU NHO MAT; CHUA VUNG QUANH MAT",
+                            "PAD_CROP_OTHER_FACE": "TACH XA HAI MAT",
                             "LOW_QUALITY": "TANG ANH SANG DEU; GIU MAT YEN; THU LAI",
                             "IDENTITY_NOT_CONFIRMED": "Waiting for member match",
                             "PAD_STABILIZING": "Hold still; checking PAD",
@@ -255,6 +256,11 @@ class OverlayUI:
             # are present. This changes display only, never model inputs/crops.
             import numpy as np
             lines.extend(f'ID {item.track_id}: {item.label} {item.identity} | {item.reason}' for item in analysis.verdicts)
+            lines.extend(
+                f'ID {track.track_id}: mat {track.bbox[2] - track.bbox[0]:.0f}x'
+                f'{track.bbox[3] - track.bbox[1]:.0f} px | {track.tracking_status}'
+                for track in analysis.tracks
+            )
             lines = [part for line in lines for part in wrap(line, width=44)]
             lines.extend(['TRUE: verified member', 'FALSE: stable gallery nonmatch',
                           'SPOOF: sustained PAD evidence', 'PENDING / UNKNOWN: not accepted'])

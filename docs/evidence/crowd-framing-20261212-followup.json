@@ -52,5 +52,22 @@
     "Not an accuracy or PAD trial",
     "No successful simultaneous two-good-face framing observed",
     "Cannot estimate spoof rejection from this preview"
-  ]
+  ],
+  "next_improved_preview": {
+    "session_id": "20261212T055601-cffc749d",
+    "frames": 667,
+    "measured_seconds": 30.0076,
+    "fps": 22.228,
+    "detected_face_counts": {
+      "1": 99,
+      "2": 568
+    },
+    "two_good": 550,
+    "media_saved": false,
+    "scope": "FRAMING_ONLY_NOT_PAD_TRIAL",
+    "raw_sha256": {
+      "logs/private/20261212T055601-cffc749d.json": "c942ff2c3841ffebf23888e89181390f72eea283ecdde03d3d725221bbc78d69",
+      "logs/private/20261212T055601-cffc749d.jsonl": "2bce0b05f44c15fd06996ce3c002f23f6ba2582088407a9c6209b060ede22da4"
+    }
+  }
 }

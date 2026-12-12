@@ -40,6 +40,7 @@ class OverlayUITest(unittest.TestCase):
         labels = [call.args[1] for call in self.cv2.putText.call_args_list]
         for label in ('ID 1 | TRUE', 'ID 2 | FALSE', 'ID 3 | SPOOF'):
             self.assertIn(label, labels)
+        self.assertIn('ID 1: mat 50x80 px | ACTIVE', labels)
         self.assertEqual([call.args[3] for call in self.cv2.rectangle.call_args_list], [(0, 200, 0), (0, 0, 255), (0, 0, 255)])
         self.assertEqual(self.cv2.imshow.call_args.args[1].shape[1], 1060)
         self.assertFalse(raw.any())
@@ -378,7 +379,8 @@ class OverlayUITest(unittest.TestCase):
         ui = OverlayUI("Liveness", False)
         self.addCleanup(ui.close)
         for reason, guidance in (
-            ("INSUFFICIENT_CONTEXT", "LUI RA XA; GIU DAU O GIUA HINH"),
+            ("INSUFFICIENT_CONTEXT", "THU NHO MAT; CHUA VUNG QUANH MAT"),
+            ("PAD_CROP_OTHER_FACE", "TACH XA HAI MAT"),
             ("LOW_QUALITY", "TANG ANH SANG DEU; GIU MAT YEN; THU LAI"),
         ):
             with self.subTest(reason=reason):

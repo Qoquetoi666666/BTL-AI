@@ -89,6 +89,12 @@ trong ảnh khoảng ba lần so với bố trí này, còn đủ trán/cằm. V
 chưa bảo đảm GOOD, PAD hợp lệ hoặc TRUE. Không hạ min_face_size để bù nguồn nhỏ.
 [Số liệu và hash hai lượt tiếp](evidence/crowd-framing-20261212-followup.json).
 
+Lượt phóng ảnh tiếp theo đã có 550/667 frame hai mặt cùng GOOD; lượt auth hai
+mặt sau đó giữ ổn định ID 1/2 nhưng bị chặn do crop và trùng danh tính.
+[Báo cáo riêng và mẫu số từng track](crowd-mixed-20261212.md). Điều này không
+thay kết quả của các preview kém chất lượng bên trên hoặc chứng minh ca mixed
+đã đạt yêu cầu xác thực.
+
 1. Giảm độ sáng điện thoại đến khi còn rõ mắt, mũi, miệng thay vì vùng trắng;
    phóng ảnh toàn màn hình, giữ điện thoại cố định cùng tầm với mặt thật, ảnh
    còn trọn, tránh phản sáng. Điều chỉnh nguồn ảnh trước khi thay ngưỡng.
