@@ -13,7 +13,10 @@ Không chuyển kết quả PAD 80 lượt thành accuracy của luồng nhận 
 
 Cập nhật sau hai lượt webcam người thật: đã tái lập và sửa lệch mốc deadline
 giữa challenge và policy, [báo cáo và 676 regression](crowd-clock-fix-20261212.md).
-Hai lượt trước sửa chưa có TRUE và được giữ nguyên; cần thử lại bản sửa.
+Hai lượt trước sửa chưa có TRUE và được giữ nguyên. Trên bản sửa đã quan sát
+TRUE ở phiên người thật và SPOOF ở phiên ảnh điện thoại; ca mặt thật cạnh ảnh
+chưa nghiệm thu vì detection ảnh chưa ổn định.
+[Log, giới hạn và ablation ID hiển thị](crowd-framing-20261212.md).
 
 ## Chạy trên webcam laptop
 
