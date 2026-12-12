@@ -9,7 +9,7 @@ import time
 from types import SimpleNamespace
 from src.core.types import TrackLiveness,PADResult
 from src.vision.passive_pad import PassivePAD
-from src.vision.active_challenge import ActiveChallenge
+from src.vision.active_challenge import ActiveChallenge,ChallengeResult
 from src.vision.temporal_decision import TemporalDecision,TemporalConfig
 from src.vision.face_detector import VisionError
 
@@ -90,11 +90,22 @@ class TrackLivenessChecker:
             elif frame.timestamp_ms>=self._cooldowns.get(key,0):
                 if state['challenge'] is None and passive.status=='LIVE':state['challenge']=self.factory(self.config.challenge)
                 if state['challenge'] is not None:
-                    challenge=state['challenge'].observe(face,now)
+                    # Challenge TTL is anchored to this observation's host
+                    # arrival, matching AuthorizationPolicy's source deadline.
+                    # Inference time is still checked separately by age/now.
+                    challenge=state['challenge'].observe(face,frame.timestamp_ms)
                     if challenge.status in ('FAILED','EXPIRED'):
                         self._cooldowns[key]=now+self.config.challenge.retry_cooldown_ms;state['challenge']=None
-            if challenge is not None and challenge.status=='PASSED' and (type(challenge.valid_until_ms) is not int or now>=challenge.valid_until_ms):
-                raise VisionError('Challenge passed without current validity')
+            if challenge is not None and challenge.status=='PASSED':
+                if type(challenge.valid_until_ms) is not int:
+                    raise VisionError('Challenge passed without current validity')
+                if now>=challenge.valid_until_ms:
+                    # A valid source observation can expire during inference.
+                    # Publish expiry and revoke; never refresh its deadline.
+                    challenge=ChallengeResult('EXPIRED','','VALIDITY_EXPIRED',
+                        challenge.step_index,challenge.total_steps,None)
+                    self._cooldowns[key]=now+self.config.challenge.retry_cooldown_ms
+                    state['challenge']=None
             passed=challenge is not None and challenge.status=='PASSED' and current.current_live_allowed and confirmed and not blocked
             why=(reason or ('IDENTITY_NOT_CONFIRMED' if not confirmed else
                 'PAD_AND_CHALLENGE_PASSED' if passed else current.reason if not current.current_live_allowed else
@@ -110,6 +121,8 @@ class TrackLivenessChecker:
                 pad_valid_until_ms=current.valid_until_ms))
             diags.append(dict(track_id=track.track_id,continuity_epoch=track.continuity_epoch,identity=member,
                 raw_pad=asdict(passive),temporal=asdict(current),challenge_reset_reason=why if blocked else None,
-                decision_timestamp_ms=now,evidence_age_ms=age,authorization='NOT_MEASURED_IN_THIS_MODULE'))
+                decision_timestamp_ms=now,evidence_age_ms=age,
+                challenge_observation_timestamp_ms=frame.timestamp_ms,
+                authorization='NOT_MEASURED_IN_THIS_MODULE'))
         self._diagnostics=dict(profile=self.optimization,tracks=diags)
         return tuple(results)
