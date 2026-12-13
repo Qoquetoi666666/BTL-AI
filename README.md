@@ -11,6 +11,12 @@ Chế độ này chỉ hiển thị, quyền điều khiển luôn khóa. [716 k
 giới hạn phép đo](docs/crowd-huan-auto-20261213.md). Chế độ có challenge bên dưới
 vẫn dùng TRUE theo nghĩa xác thực đầy đủ.
 
+**Giao diện ba nhãn và bám ID:** TRUE xanh, FALSE/SPOOF đỏ; giữ kết quả
+`DA GHI NHAN` riêng với trạng thái hiện tại `TAM KHOA`. UNKNOWN/PENDING vẫn
+có trong log, không biến thành accepted LIVE. [738 regression, camera/crop/UI
+ablation và lỗi đổi ID còn lại](docs/crowd-stability-20261213.md). Chưa nghiệm
+thu ba mặt hoặc cam kết ID không đổi khi mặt nhỏ, khuất hoặc giao nhau.
+
 **Cập nhật 12/12/2026 — gallery và nhiều khuôn mặt:** đã publish gallery cục bộ
 ba thành viên được xác nhận, 40 template E/người. Chạy `bash scripts/crowd.sh --seconds 90`
 để hiển thị TRUE/FALSE/SPOOF riêng từng track, giữ PENDING/UNKNOWN và challenge.

@@ -27,6 +27,8 @@ def main(argv=None) -> int:
                         help='Experimental: isolate only current sustained SPOOF from duplicate member claims; requires --crowd-labels')
     parser.add_argument('--rtsp-env',help='Tên biến môi trường chứa RTSP URI; URI không ghi vào log')
     parser.add_argument('--latest-frame',action='store_true',help='Adapter capture một slot, báo lỗi khi timeout/stale')
+    parser.add_argument('--webcam-format', choices=('MJPG', 'YUYV'),
+                        help='Định dạng native của webcam; không đổi ảnh đầu vào BGR của model')
     parser.add_argument("--seconds", type=float, help="Thời gian chạy > 0; mặc định từ YAML")
     parser.add_argument("--headless", action="store_true", help="Chạy faces/members/liveness/auth không mở cửa sổ")
     parser.add_argument("--case", dest="test_case", default="unspecified",
@@ -62,6 +64,8 @@ def main(argv=None) -> int:
             raise ConfigError('--automatic-crowd-labels cần --crowd-labels và temporal profile; chỉ hiển thị, không cấp quyền')
         if args.isolate_confirmed_spoof and not args.crowd_labels:
             raise ConfigError('--isolate-confirmed-spoof cần --crowd-labels, auth và temporal profile')
+        if args.webcam_format and args.rtsp_env:
+            raise ConfigError('--webcam-format chỉ áp dụng webcam, không áp dụng RTSP')
         if args.crowd_labels and not config.recognition.database_path.is_file():
             raise ConfigError('Gallery đã review chưa tồn tại; không chạy crowd với gallery trống')
         if args.crowd_labels:
@@ -72,7 +76,7 @@ def main(argv=None) -> int:
         from src.session import run_capture
         pipeline_factory = None
         source_factory = None
-        if args.rtsp_env or args.latest_frame:
+        if args.rtsp_env or args.latest_frame or args.webcam_format:
             def source_factory(**camera):
                 if args.rtsp_env:
                     from src.camera.rtsp import RTSPSource
@@ -81,7 +85,7 @@ def main(argv=None) -> int:
                     source=RTSPSource(uri,width=camera['width'],height=camera['height'],fps=camera['fps'])
                 else:
                     from src.camera.webcam import WebcamSource
-                    source=WebcamSource(**camera)
+                    source=WebcamSource(**camera, **({'pixel_format': args.webcam_format} if args.webcam_format else {}))
                 if args.latest_frame:
                     from src.camera.latest import LatestFrameSource
                     source=LatestFrameSource(source)

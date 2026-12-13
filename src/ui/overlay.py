@@ -111,6 +111,9 @@ class OverlayUI:
         self.cv2 = cv2
         self.title = title
         self.mirror = mirror
+        self.show_crop_context = False
+        from src.ui.crowd_labels import CrowdLabelPresentation
+        self.crowd_presentation = CrowdLabelPresentation()
         self.opened = False
         cv2.namedWindow(title, cv2.WINDOW_NORMAL)
         self.opened = True
@@ -123,6 +126,7 @@ class OverlayUI:
         authorization_by_key = {}
         verified_keys = set()
         overall_auth = "LOCKED"
+        automatic = False
         if analysis is not None and analysis.stage == 4:
             current_tracks = {(track.track_id, track.continuity_epoch): track for track in analysis.tracks}
             current_identities = {(item.track_id, item.continuity_epoch): item for item in analysis.identities}
@@ -148,6 +152,21 @@ class OverlayUI:
                                  for identity in analysis.identities}
             verdict_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.verdicts}
             liveness_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.liveness}
+            automatic = analysis.crowd_label_mode == 'automatic_passive'
+            display_by_key = (self.crowd_presentation.update(frame.frame_id, frame.timestamp_ms,
+                              analysis.tracks, analysis.identities, analysis.verdicts) if automatic else {})
+            contexts_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.crop_contexts}
+            if self.show_crop_context:
+                for context in analysis.crop_contexts:
+                    if context.bbox is None:
+                        continue
+                    left, top, right, bottom = context.bbox
+                    if self.mirror:
+                        left, right = width - right, width - left
+                    crop_color = (0, 0, 255) if context.blocking_track_ids else (180, 180, 180)
+                    cv2.rectangle(image, (left, top), (right-1, bottom-1), crop_color, 1)
+                    cv2.putText(image, f'PAD CROP ID {context.track_id}', (left, max(16, top+16)),
+                                cv2.FONT_HERSHEY_SIMPLEX, .4, crop_color, 1, cv2.LINE_AA)
             for track in analysis.tracks:
                 x1, y1, x2, y2 = track.bbox
                 if self.mirror:
@@ -171,10 +190,21 @@ class OverlayUI:
                 if result is not None and result.score is not None:
                     label += f" {result.score:.2f}"
                 verdict = verdict_by_key.get((track.track_id, track.continuity_epoch))
-                if verdict is not None:
-                    label = f'ID {track.track_id} | {verdict.label}'
-                    color = ((0, 200, 0) if verdict.label == 'TRUE' and (track.track_id, track.continuity_epoch) in verified_keys
-                             else (0, 0, 255) if verdict.label in ('FALSE', 'SPOOF') else (0, 165, 255))
+                display = display_by_key.get((track.track_id, track.continuity_epoch))
+                suspended = False
+                if verdict is not None or display is not None:
+                    shown_label = (display.confirmed_label or display.label) if display is not None else verdict.label
+                    label = f'ID {track.track_id} | {shown_label}'
+                    current_label = display.label if display is not None else shown_label
+                    color = ((0, 200, 0) if current_label == 'TRUE' and (automatic or (track.track_id, track.continuity_epoch) in verified_keys)
+                             else (0, 0, 255) if shown_label in ('FALSE', 'SPOOF') else (0, 165, 255))
+                    if automatic and current_label != 'TRUE':
+                        color = (0, 0, 255)
+                    if display is not None and display.confirmed_label is not None:
+                        label += ' | DA GHI NHAN'
+                    suspended = display is not None and shown_label == 'TRUE' and current_label != 'TRUE'
+                    if suspended:
+                        label += ' | TAM KHOA'
                 cv2.rectangle(image, pt1, pt2, color, 2)
                 label_position = (max(0, min(pt1[0], width - 185)), max(18, pt1[1] - 8))
                 if verdict is not None:
@@ -183,9 +213,14 @@ class OverlayUI:
                                 cv2.FONT_HERSHEY_SIMPLEX, .55, (0, 0, 0), 4, cv2.LINE_AA)
                 cv2.putText(image, label, label_position,
                             cv2.FONT_HERSHEY_SIMPLEX, .55 if verdict is not None else .45,
-                            color, 2 if verdict is not None else 1, cv2.LINE_AA)
+                            (0, 200, 0) if automatic and shown_label == 'TRUE' else color,
+                            2 if verdict is not None else 1, cv2.LINE_AA)
+                if suspended:
+                    cv2.putText(image, 'HIEN TAI: KHONG CHAP NHAN',
+                                (pt1[0], min(image.shape[0]-8, pt2[1]+48)),
+                                cv2.FONT_HERSHEY_SIMPLEX, .4, (0, 0, 255), 1, cv2.LINE_AA)
                 if verdict is not None and matched:
-                    automatic_true = analysis.crowd_label_mode == 'automatic_passive' and verdict.label == 'TRUE'
+                    automatic_true = automatic and display is not None and display.label == 'TRUE'
                     member_line = result.identity + (' | PAD LIVE; NO CONTROL' if automatic_true else ' | DA XAC THUC' if verdict.label == 'TRUE'
                                                      and (track.track_id, track.continuity_epoch) in verified_keys
                                                      else ' | CHUA XAC THUC')
@@ -197,9 +232,11 @@ class OverlayUI:
                     if live.live_score is not None:
                         live_label += f" {live.live_score:.2f}"
                     if verdict is not None:
-                        live_label = f'PAD {live.passive_status}'
+                        live_label = 'PAD score:' if automatic else f'PAD {live.passive_status}'
                         if live.live_score is not None:
                             live_label += f' {live.live_score:.2f}'
+                        elif automatic:
+                            live_label = 'PAD: chua du chat luong'
                     cv2.putText(image, live_label, (pt1[0], min(image.shape[0] - 8, pt2[1] + 16)),
                                 cv2.FONT_HERSHEY_SIMPLEX, .4,
                                 (0, 0, 255) if live.status == "SPOOF" else (0, 165, 255), 1, cv2.LINE_AA)
@@ -276,15 +313,24 @@ class OverlayUI:
             lines = [('TU DONG: MEMBER + PAD; NO HEAD TURNS' if automatic else 'PER-FACE STATUS'),
                      f'Faces: {len(analysis.detections)} | Frame {frame.frame_id}',
                      f'{fps:.1f} FPS | Control: {overall_auth}',
-                     'Commands DENY | Q / ESC: quit']
+                     'Commands DENY | Q / ESC: quit',
+                     'C: hien/an vung PAD de canh khung']
             for track in analysis.tracks:
                 key = (track.track_id, track.continuity_epoch)
                 verdict = verdict_by_key.get(key)
                 identity = identity_by_track.get(key)
                 live = liveness_by_key.get(key)
                 name = identity.identity if identity is not None else 'UNKNOWN'
-                label = verdict.label if verdict is not None else 'UNKNOWN'
+                display = display_by_key.get(key)
+                label = ((display.confirmed_label or display.label) if display is not None
+                         else verdict.label if verdict is not None else 'UNKNOWN')
+                if automatic and name == 'UNKNOWN':
+                    name = 'CHUA_DINH_DANH'
                 lines.append(f'ID {track.track_id} | {label} | {name}')
+                if display is not None and display.confirmed_label is not None:
+                    lines.append('Ket qua DA GHI NHAN cua track; khong phai quyen')
+                    if display.label != display.confirmed_label:
+                        lines.append('HIEN TAI: TAM KHOA - KHONG CHAP NHAN')
                 lines.append(f'ID {track.track_id}: mat {track.bbox[2] - track.bbox[0]:.0f}x'
                              f'{track.bbox[3] - track.bbox[1]:.0f} px | {track.tracking_status}')
                 if live is not None and live.prompt:
@@ -297,17 +343,32 @@ class OverlayUI:
                     if live.reason == 'HOLDING_POSE':
                         lines.append('DA DUNG HUONG - GIU YEN')
                 else:
-                    reason = live.reason if live is not None else verdict.reason if verdict is not None else 'NO_EVIDENCE'
+                    reason = (display.reason if display is not None and display.reason == 'DISPLAY_CONFIRMING_LIVE'
+                              else live.reason if live is not None else verdict.reason if verdict is not None else 'NO_EVIDENCE')
+                    context = contexts_by_key.get(key)
+                    if reason == 'PAD_CROP_OTHER_FACE' and context is not None and context.blocking_track_ids:
+                        ids = ','.join(str(i) for i in context.blocking_track_ids)
+                        lines.append(f'Crop ID {track.track_id} chua mat ID {ids}: TACH XA')
+                        continue
+                    if reason == 'INSUFFICIENT_CONTEXT' and context is not None:
+                        limit = (frame.image.shape[0]-1)/context.min_crop_scale
+                        lines.append(f'LUI RA: mat cao < {limit:.0f}px; nen 1/3 hinh')
+                        continue
                     lines.append({'PAD_CROP_OTHER_FACE': 'TACH XA CAC MAT; CROP CHUA MAT KHAC',
                                   'INSUFFICIENT_CONTEXT': 'LUI RA; CHUA VUNG QUANH MAT',
                                   'LOW_QUALITY': 'MAT MO/NHO/CHOI: CHINH ANH SANG',
                                   'IDENTITY_NOT_CONFIRMED': 'Chua khop gallery; dang kiem tra PAD',
+                                  'DISPLAY_CONFIRMING_LIVE': 'GIU YEN: dang xac nhan hien thi TRUE',
                                   'PASSIVE_LIVE_NO_CHALLENGE': 'PAD LIVE; NHAN TU DONG; NO CONTROL',
                                   'PAD_AND_CHALLENGE_PASSED': 'Da xac thuc thanh vien'}.get(reason, reason))
             lines = [part for line in lines for part in wrap(line, width=48)]
             lines.extend(['TRUE: member + passive PAD; no control' if automatic else 'TRUE: verified member',
-                          'FALSE: stable gallery nonmatch',
-                          'SPOOF: sustained PAD evidence', 'PENDING / UNKNOWN: not accepted'])
+                          'FALSE: chua du dieu kien chap nhan' if automatic else 'FALSE: stable gallery nonmatch',
+                          'SPOOF: sustained PAD evidence'])
+            if not automatic:
+                lines.append('PENDING / UNKNOWN: not accepted')
+            else:
+                lines.append('Khung do / TAM KHOA: bang chung hien tai chua du')
             line_spacing = 22
             height, width = image.shape[:2]
             panel = np.full((max(height, 30 + line_spacing * len(lines)), width + 420, 3), 24, np.uint8)
@@ -317,12 +378,21 @@ class OverlayUI:
             line_color = (0, 215, 255)
             if line.startswith("LOCKED"):
                 line_color = (0, 0, 255)
+            elif automatic:
+                if line.startswith('ID ') and ' | TRUE | ' in line:
+                    line_color = (0, 200, 0)
+                elif line.startswith('ID ') and (' | FALSE | ' in line or ' | SPOOF | ' in line):
+                    line_color = (0, 0, 255)
+                elif line.startswith('HIEN TAI: TAM KHOA'):
+                    line_color = (0, 0, 255)
             elif analysis is not None and analysis.stage == 4 and line.startswith(("VERIFIED |", "ARMED |")):
                 line_color = (0, 200, 0)
             cv2.putText(image, line, (text_x, 24 + line_spacing * index), cv2.FONT_HERSHEY_SIMPLEX,
                         0.5, line_color, 1, cv2.LINE_AA)
         cv2.imshow(self.title, image)
         key = cv2.waitKey(1) & 0xFF
+        if key in (ord('c'), ord('C')):
+            self.show_crop_context = not self.show_crop_context
         if key in (ord("q"), ord("Q"), 27):
             return False
         try:

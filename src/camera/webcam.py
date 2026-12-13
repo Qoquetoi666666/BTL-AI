@@ -44,6 +44,7 @@ class WebcamSource(VideoSource):
         backend: str = "auto",
         capture_factory: Callable[[int, int], Any] | None = None,
         clock_ns: Callable[[], int] = time.monotonic_ns,
+        pixel_format: str | None = None,
     ) -> None:
         for name, value, minimum in (
             ("device", device, 0),
@@ -65,12 +66,15 @@ class WebcamSource(VideoSource):
             raise ValueError("capture_factory must be callable")
         if not callable(clock_ns):
             raise ValueError("clock_ns must be callable")
+        if pixel_format not in (None, 'MJPG', 'YUYV'):
+            raise ValueError('pixel_format must be None, MJPG or YUYV')
 
         self.device = int(device)
         self.width = int(width)
         self.height = int(height)
         self.fps = float(fps)
         self.backend = backend
+        self.pixel_format = pixel_format
         self._capture_factory = capture_factory
         self._clock_ns = clock_ns
         self._capture: Any = None
@@ -80,13 +84,16 @@ class WebcamSource(VideoSource):
         self._metadata = self._initial_metadata()
 
     def _initial_metadata(self) -> dict[str, Any]:
-        return {
+        metadata = {
             "device": self.device,
             "backend": {"requested": self.backend, "reported": None},
             "requested": {"width": self.width, "height": self.height, "fps": self.fps},
             "reported": {"width": None, "height": None, "fps": None},
             "warnings": [],
         }
+        if self.pixel_format is not None:
+            metadata['pixel_format'] = dict(requested=self.pixel_format, reported=None)
+        return metadata
 
     @property
     def is_open(self) -> bool:
@@ -111,14 +118,22 @@ class WebcamSource(VideoSource):
             self._capture = factory(self.device, backend_id)
             if self._capture is None or not self._capture.isOpened():
                 raise CameraError(f"Cannot open webcam device {self.device} ({self.backend})")
+            if self.pixel_format is not None:
+                fourcc = sum(ord(char) << (8 * index) for index, char in enumerate(self.pixel_format))
+                if not self._capture.set(cv2.CAP_PROP_FOURCC, fourcc):
+                    raise CameraError(f'Driver rejected requested pixel format {self.pixel_format}')
 
-            for name, value, property_id in (
+            requested_properties = (
                 ("width", self.width, cv2.CAP_PROP_FRAME_WIDTH),
                 ("height", self.height, cv2.CAP_PROP_FRAME_HEIGHT),
                 ("fps", self.fps, cv2.CAP_PROP_FPS),
-            ):
+            )
+            for name, value, property_id in requested_properties:
                 if not self._capture.set(property_id, value):
                     self._metadata["warnings"].append(f"Driver rejected requested {name}={value}")
+            # Width/height negotiation is coupled: report only after all sets.
+            # Reading width before setting height can report the previous mode.
+            for name, value, property_id in requested_properties:
                 reported = float(self._capture.get(property_id))
                 if not math.isfinite(reported) or reported <= 0:
                     self._metadata["warnings"].append(f"Driver did not report valid {name}")
@@ -128,6 +143,14 @@ class WebcamSource(VideoSource):
                     self._metadata["warnings"].append(
                         f"Requested {name}={value}; driver reports {reported}"
                     )
+            if self.pixel_format is not None:
+                code = float(self._capture.get(cv2.CAP_PROP_FOURCC))
+                if not math.isfinite(code) or not code.is_integer() or not 0 <= code < 2**32:
+                    raise CameraError('Driver reported an invalid pixel format')
+                actual_format = ''.join(chr((int(code) >> (8 * index)) & 255) for index in range(4))
+                self._metadata['pixel_format']['reported'] = actual_format
+                if actual_format != self.pixel_format:
+                    raise CameraError(f'Driver did not negotiate requested pixel format {self.pixel_format}')
 
             backend_name = getattr(self._capture, "getBackendName", None)
             if backend_name is not None:

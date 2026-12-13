@@ -2,6 +2,36 @@
 
 from src.vision.passive_pad import PassivePAD
 from types import SimpleNamespace
+from src.core.types import FaceCropContext
+
+
+def describe_crop_contexts(observation, tracks, pad_config):
+    """Expose existing crop geometry to UI without altering any quality gate."""
+    if pad_config is None:
+        return ()
+    faces = observation['faces']
+    contexts = []
+    for track in tracks:
+        if track.tracking_status != 'ACTIVE':
+            continue
+        matching = [face for face in faces if tuple(face['bbox']) == tuple(track.bbox)]
+        if len(matching) != 1:
+            continue
+        face = matching[0]
+        crop = face['effective_crop_xyxy']
+        blockers = set()
+        if crop is not None:
+            for other in faces:
+                box = other['bbox']
+                if other is face or not (min(crop[2], box[2]) > max(crop[0], box[0])
+                                         and min(crop[3], box[3]) > max(crop[1], box[1])):
+                    continue
+                blockers.update(t.track_id for t in tracks if t.tracking_status == 'ACTIVE'
+                                and tuple(t.bbox) == tuple(box))
+        contexts.append(FaceCropContext(track.track_id, track.continuity_epoch,
+                                       None if crop is None else tuple(crop), tuple(sorted(blockers)),
+                                       pad_config.min_crop_scale))
+    return tuple(contexts)
 
 
 def describe_frame(frame, detections, pad_config=None):

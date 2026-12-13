@@ -1,5 +1,9 @@
 # Nhãn Huấn tự động, không yêu cầu quay đầu
 
+Cập nhật giao diện và giới hạn bám ID: [audit ba nhãn ngày 13/12](crowd-stability-20261213.md).
+TRUE hiện được tô xanh theo yêu cầu người dùng; nhãn `DA GHI NHAN` là lịch sử
+của track và có `TAM KHOA` khi hiện tại thiếu bằng chứng. Quyền vẫn luôn khóa.
+
 Theo yêu cầu mới, chế độ này hiển thị **TRUE khi khớp Huấn và passive PAD LIVE
 ổn định**, không chạy chuỗi quay đầu. FALSE vẫn cần nonmatch và PAD LIVE ổn
 định; SPOOF cần bằng chứng PAD âm đủ chắc. Chưa đủ chất lượng, mặt khuất,
@@ -20,8 +24,8 @@ Mỗi khi mất mặt, identity/PAD phải lập bằng chứng mới theo epoch
 Đây là **nhãn hiển thị tự động**, không phải VERIFIED/ARMED và chưa cấp quyền
 động cơ. `AuthorizationPolicy` không được tạo hoặc gọi trong chế độ này;
 mọi track được ghi LOCKED, `can_control=false`, không deadline quyền. Dòng
-`NO CONTROL` và `TU DONG ... NO HEAD TURNS` hiển thị trên giao diện; TRUE không
-được vẽ màu xanh VERIFIED. Không dùng nhãn này làm quyền toàn cục cho cử chỉ.
+`NO CONTROL` và `TU DONG ... NO HEAD TURNS` hiển thị trên giao diện. Màu xanh
+TRUE không thay thế VERIFIED/ARMED. Không dùng nhãn này làm quyền toàn cục cho cử chỉ.
 
 Chế độ cũ `scripts/crowd_huan_only.sh` giữ nguyên challenge + policy; TRUE ở
 chế độ cũ vẫn là xác thực đầy đủ. Log mới có `crowd_label_mode=automatic_passive`

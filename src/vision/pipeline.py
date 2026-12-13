@@ -118,8 +118,10 @@ class FacePipeline:
         liveness = ()
         if self.liveness_checker is not None:
             liveness = self.liveness_checker.evaluate(frame, detections, tracks, identities)
+        from src.vision.observation import describe_crop_contexts
         return FaceAnalysis(tuple(detections), tuple(tracks), tuple(identities),
-                            stage=self.config.stage, liveness=liveness)
+                            stage=self.config.stage, liveness=liveness,
+                            crop_contexts=describe_crop_contexts(self._diagnostics, tracks, self.config.pad))
 
     def diagnostics(self):
         from copy import deepcopy

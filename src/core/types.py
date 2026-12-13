@@ -118,6 +118,17 @@ class TrackAuthorization:
 
 
 @dataclass(frozen=True)
+class FaceCropContext:
+    """Display-only geometry from the configured PAD crop, never acceptance."""
+
+    track_id: int
+    continuity_epoch: int
+    bbox: tuple[int, int, int, int] | None
+    blocking_track_ids: tuple[int, ...]
+    min_crop_scale: float
+
+
+@dataclass(frozen=True)
 class FaceAnalysis:
     detections: tuple[FaceDetection, ...]
     tracks: tuple[FaceTrack, ...]
@@ -129,3 +140,4 @@ class FaceAnalysis:
     verdicts: tuple[TrackVerdict, ...] = ()
     # Display semantics only. Automatic PAD labels never grant motor authority.
     crowd_label_mode: str = 'verified'
+    crop_contexts: tuple[FaceCropContext, ...] = ()

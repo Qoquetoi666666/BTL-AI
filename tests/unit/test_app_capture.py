@@ -1,6 +1,6 @@
 """The CLI enables private images only with an explicit labeled liveness request."""
 
-from dataclasses import replace
+from dataclasses import replace, asdict
 import io
 from pathlib import Path
 import tempfile
@@ -12,6 +12,23 @@ from src.config import DEFAULT_LIVENESS_CONFIG, DEFAULT_AUTH_CONFIG, load_config
 
 
 class AppCaptureTests(unittest.TestCase):
+    def test_native_webcam_format_is_forwarded_to_source_adapter_only(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = replace(load_config(), log_directory=Path(directory))
+            with patch('src.app.load_config', return_value=config), \
+                    patch('src.app.environment_report', return_value={}), \
+                    patch('src.session.run_capture', return_value=dict(status='completed', camera=None)) as run, \
+                    patch('src.camera.webcam.WebcamSource') as source, \
+                    patch('sys.stdout', new_callable=io.StringIO):
+                self.assertEqual(main(['preview', '--webcam-format', 'MJPG', '--seconds', '1']), 0)
+                run.call_args.kwargs['source_factory'](**asdict(config.camera))
+                source.assert_called_once_with(**asdict(config.camera), pixel_format='MJPG')
+                self.assertIsNone(run.call_args.kwargs['capture_directory'])
+
+    def test_webcam_format_cannot_be_applied_to_rtsp(self):
+        with patch('sys.stderr', new_callable=io.StringIO), patch('src.session.run_capture') as run:
+            self.assertEqual(main(['auth', '--rtsp-env', 'CAMERA', '--webcam-format', 'MJPG']), 2)
+            run.assert_not_called()
     def test_spoof_isolation_cli_requires_explicit_crowd_mode(self):
         for args in (['auth', '--isolate-confirmed-spoof'],
                      ['faces', '--isolate-confirmed-spoof'],

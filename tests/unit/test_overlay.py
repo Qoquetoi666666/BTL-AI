@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.core import Frame
-from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness, TrackAuthorization, TrackVerdict
+from src.core.types import FaceAnalysis, FaceDetection, FaceTrack, TrackIdentity, TrackLiveness, TrackAuthorization, TrackVerdict, FaceCropContext
 from src.ui.overlay import OverlayUI, _configure_qt_environment
 
 
@@ -26,7 +26,25 @@ class FakeOpenCVError(Exception):
 
 
 class OverlayUITest(unittest.TestCase):
-    def test_automatic_true_is_clearly_display_only_and_has_no_verified_green(self):
+    def test_crop_blocker_guidance_and_optional_mirrored_boundary_preserve_raw_image(self):
+        ui = OverlayUI('Crop guide', True)
+        self.addCleanup(ui.close)
+        ui.show_crop_context = True
+        face = FaceDetection((100, 150, 200, 250), .99)
+        track = FaceTrack(1, face.bbox, .99, 'GOOD', (), 1000)
+        context = FaceCropContext(1, 0, (50, 80, 300, 350), (2,), 2.)
+        analysis = FaceAnalysis((face,), (track,), stage=4,
+                               liveness=(TrackLiveness(1, 0, reason='PAD_CROP_OTHER_FACE'),),
+                               verdicts=(TrackVerdict(1, 0, 'UNKNOWN'),), crop_contexts=(context,))
+        raw = np.zeros((480, 640, 3), np.uint8)
+        ui.show(Frame(1, 1000, raw), 20, analysis)
+        labels = [c.args[1] for c in self.cv2.putText.call_args_list]
+        self.assertIn('Crop ID 1 chua mat ID 2: TACH XA', labels)
+        self.assertIn('PAD CROP ID 1', labels)
+        self.assertEqual(self.cv2.rectangle.call_args_list[0].args[1:3], ((340, 80), (589, 349)))
+        self.assertFalse(raw.any())
+
+    def test_automatic_true_is_green_after_confirmation_but_clearly_has_no_control(self):
         ui = OverlayUI('Automatic', False)
         self.addCleanup(ui.close)
         face = FaceDetection((100, 150, 200, 250), .99)
@@ -35,12 +53,27 @@ class OverlayUITest(unittest.TestCase):
                                stage=4, verdicts=(TrackVerdict(1, 0, 'TRUE', 'xuan_huan'),),
                                crowd_label_mode='automatic_passive')
         ui.show(Frame(1, 1000, np.zeros((480, 640, 3), np.uint8)), 20, analysis)
+        self.assertIn('ID 1 | FALSE', [call.args[1] for call in self.cv2.putText.call_args_list])
+        self.cv2.putText.reset_mock()
+        for number in range(2, 7):
+            ui.show(Frame(number, 1000+(number-1)*100, np.zeros((480, 640, 3), np.uint8)), 20, analysis)
         labels = [call.args[1] for call in self.cv2.putText.call_args_list]
-        self.assertIn('ID 1 | TRUE', labels)
+        self.assertIn('ID 1 | TRUE | DA GHI NHAN', labels)
         self.assertIn('xuan_huan | PAD LIVE; NO CONTROL', labels)
         self.assertIn('TU DONG: MEMBER + PAD; NO HEAD TURNS', labels)
         self.assertFalse(any('DA XAC THUC' in label for label in labels))
-        self.assertTrue(all(call.args[3] != (0, 200, 0) for call in self.cv2.rectangle.call_args_list))
+        self.assertEqual(self.cv2.rectangle.call_args.args[3], (0, 200, 0))
+        self.assertIn('Control: LOCKED', ' '.join(labels))
+        self.cv2.putText.reset_mock()
+        uncertain = FaceAnalysis((face,), (track,), analysis.identities, stage=4,
+                                 verdicts=(TrackVerdict(1, 0, 'UNKNOWN', 'xuan_huan', 'LOW_QUALITY'),),
+                                 crowd_label_mode='automatic_passive')
+        ui.show(Frame(7, 1600, np.zeros((480, 640, 3), np.uint8)), 20, uncertain)
+        labels = [call.args[1] for call in self.cv2.putText.call_args_list]
+        self.assertIn('ID 1 | TRUE | DA GHI NHAN | TAM KHOA', labels)
+        self.assertIn('HIEN TAI: KHONG CHAP NHAN', labels)
+        self.assertEqual(self.cv2.rectangle.call_args.args[3], (0, 0, 255))
+        self.assertIn('Ket qua DA GHI NHAN cua track; khong phai quyen', labels)
     def test_five_face_panel_keeps_each_label_and_member_pending_visible(self):
         ui = OverlayUI('Five faces', False)
         self.addCleanup(ui.close)

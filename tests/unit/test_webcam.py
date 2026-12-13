@@ -20,6 +20,7 @@ CV2 = SimpleNamespace(
     CAP_PROP_FRAME_WIDTH=3,
     CAP_PROP_FRAME_HEIGHT=4,
     CAP_PROP_FPS=5,
+    CAP_PROP_FOURCC=6,
 )
 
 
@@ -57,6 +58,36 @@ class FakeCapture:
 
 
 class WebcamSourceTest(unittest.TestCase):
+    def test_pixel_format_precedes_coupled_size_negotiation_and_reports_final_mode(self):
+        class CoupledCapture(FakeCapture):
+            def set(self, key, value):
+                self.set_calls.append((key, value))
+                if key == 6:
+                    self.properties[6] = value
+                if key == 4 and value == 720:
+                    self.properties.update({3: 1280, 4: 720})
+                return True
+        source, capture = self.make_source(CoupledCapture(), width=1280, height=720, pixel_format='MJPG')
+        source.open()
+        self.assertEqual(capture.set_calls[0][0], 6)
+        self.assertEqual(source.info()['reported'], dict(width=1280., height=720., fps=30.))
+        self.assertEqual(source.info()['pixel_format'], dict(requested='MJPG', reported='MJPG'))
+        self.assertEqual(source.info()['warnings'], [])
+
+    def test_rejected_or_misreported_explicit_format_releases_camera(self):
+        for code in (0, float('nan'), sum(ord(c) << (8*i) for i, c in enumerate('YUYV'))):
+            source, capture = self.make_source(pixel_format='MJPG')
+            capture.properties[6] = code
+            with self.assertRaises(CameraError):
+                source.open()
+            self.assertFalse(source.is_open)
+            self.assertEqual(capture.release_count, 1)
+        source, capture = self.make_source(pixel_format='MJPG')
+        capture.set_result = False
+        with self.assertRaisesRegex(CameraError, 'rejected requested pixel format'):
+            source.open()
+        self.assertEqual(capture.release_count, 1)
+
     def setUp(self):
         self.import_patch = patch.dict("sys.modules", {"cv2": CV2})
         self.import_patch.start()
