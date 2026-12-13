@@ -1,0 +1,13 @@
+{
+  "run_id": "pad_test_20261210T080254_5c124bd3",
+  "run_dir": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/reports/pad_single_member_test_20261210T080253Z",
+  "packet": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z",
+  "scope": "COMPLETED_80_WITH_PROTOCOL_LIMITS",
+  "pilot": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/reports/pad_single_member_20261210T071701Z",
+  "phase": "test",
+  "completed_planned": 80,
+  "report": "docs/pad-solo-test-20261210.md",
+  "protocol_unverified_trial_ids": [
+    "T03_P01_018"
+  ]
+}

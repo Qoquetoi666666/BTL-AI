@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "slides": 8,
+  "scope": "Face-free presentation; not a new evaluation",
+  "source_sha256": {
+    "test": "d40a5a141c86da72b68f27b716855f23b98de3f5bebff6aa43f1decb36521ded",
+    "recorded": "0e54781db226b28ea9ae4401077ac1f19e6641cdf7f1e98047800192578443e8"
+  },
+  "builder_sha256": "b8742e0ce86f3aa427bfb42be2d9cc7da125b618a349309be37f386600a37640",
+  "files": {
+    "PAD_thuyet_trinh.pdf": "2b9d6b8796736e11b2aab63372fa5e4ea48dc596131fd5ffda904293aa2768a0",
+    "PAD_thuyet_trinh.pptx": "4446a5431dc6171d019f6384150b66106de4cd683cbcb0a623b053e258a259b9",
+    "slide_content.json": "b1f5159dd5967b315d63f671e5c013f88a790d1035aa196996d663c1df3ac0f4"
+  }
+}

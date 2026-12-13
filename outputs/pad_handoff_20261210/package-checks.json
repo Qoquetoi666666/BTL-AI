@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "archive": "pad_handoff_documents_20261210.zip",
+  "bytes": 125546,
+  "sha256": "9ee1fb77cd94c1d8cb6c9356d975cb8cc580229a45824e73308b875975650c6b",
+  "payload_files": 20,
+  "manifest_files_match": true,
+  "zip_crc_pass": true,
+  "all_payload_hashes_pass": true,
+  "original_trial_frame_hashes_unchanged": true,
+  "handoff_commit": "30b08099845b195fd84e10fe34ec4f8878a81c56",
+  "new_webcam_trials": 0
+}

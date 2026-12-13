@@ -1,0 +1,102 @@
+[
+  {
+    "lighting": "normal",
+    "distance_cm": 60,
+    "angle_deg": 0
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 60,
+    "angle_deg": 0
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 60,
+    "angle_deg": 0
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 60,
+    "angle_deg": 0
+  },
+  {
+    "lighting": "bright",
+    "distance_cm": 60,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "bright",
+    "distance_cm": 60,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "bright",
+    "distance_cm": 60,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "bright",
+    "distance_cm": 60,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "low",
+    "distance_cm": 60,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "low",
+    "distance_cm": 60,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "low",
+    "distance_cm": 60,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "low",
+    "distance_cm": 60,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 45,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 45,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 45,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 45,
+    "angle_deg": -15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 80,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 80,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 80,
+    "angle_deg": 15
+  },
+  {
+    "lighting": "normal",
+    "distance_cm": 80,
+    "angle_deg": 15
+  }
+]

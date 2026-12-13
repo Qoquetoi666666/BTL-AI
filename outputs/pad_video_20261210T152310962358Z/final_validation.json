@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "selected_recorded_trials": 4,
+  "pad_frames": 560,
+  "video_frames": 995,
+  "capture_fps": 15,
+  "aggregate_pad_fps": 17.43039488708117,
+  "duration_seconds": 66.333,
+  "original_test_and_previous_demo_hashes_unchanged": true,
+  "public_links_and_summary_privacy": "PASS",
+  "all_media_private_0600": true,
+  "raw_inference_source_config_model_policy_unchanged": true,
+  "all_original_video_frames_preserved_in_plain_and_captioned_exports": true
+}

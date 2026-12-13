@@ -1,0 +1,10 @@
+{
+  "first_three_decoded_frame_hashes_equal": true,
+  "frames_checked": 3,
+  "scope": "Stream-copy helper verification, not model evaluation or independent source",
+  "hashes": [
+    "377ef33cf8ba772db718985b9cca30c9",
+    "59e34296aaff23a6a1794f66cb9fc906",
+    "b9c1711def55c33c35c6619bc0ce9f71"
+  ]
+}

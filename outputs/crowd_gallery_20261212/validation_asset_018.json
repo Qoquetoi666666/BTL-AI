@@ -1,0 +1,18 @@
+{
+  "scope": "FILE_IDENTITY_DIAGNOSTICS; no PAD or direct-camera authentication",
+  "model_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "gallery_sha256": "809c7dc9fef6d80945d37a84eb63c1b02ce0ca2f7851249c2d2b38ef67920d6f",
+  "assets": 1,
+  "results": [
+    {
+      "sample_id": "b67f5ff58c5a15dd6f6a6d50d2d07834c4d31d2a75060db790a3255963bf6986",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "46d8c639e80d99b878f61e0907d651f2e13f15bcf4b21465a80d461960fe9b5d",
+      "sampled_frame_outcomes": {
+        "van_hoang": 36
+      }
+    }
+  ],
+  "limits": "Video frames are correlated; no recognition accuracy or authorization measured"
+}

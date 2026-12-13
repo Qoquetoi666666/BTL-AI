@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "archive": "pad_handoff_documents_20261210_after_demo.zip",
+  "bytes": 131501,
+  "sha256": "abc43bc66b66d6881e4ad0def899de995351a6e9f71319a9435cba6f7ce116dc",
+  "payload_files": 22,
+  "zip_crc_and_payload_hashes": "PASS",
+  "previous_archive_unchanged": true,
+  "demo_raw_input_hashes_unchanged": true,
+  "handoff_commit": "a41e9eec0fee334c488fb74b64a680cb2aadec54",
+  "test_and_demo_counts_kept_separate": true
+}

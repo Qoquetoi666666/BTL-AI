@@ -1,0 +1,26 @@
+[
+  {
+    "person_id": "xuan_huan",
+    "packet": "outputs/remote_collection_packets_20261209/xuan_huan.zip",
+    "sha256": "b07375092e72b56da689f89d1c02fb2a60fe0ad612073a5e332a30d578ca8db5",
+    "contains_face_data": false
+  },
+  {
+    "person_id": "anh_hao",
+    "packet": "outputs/remote_collection_packets_20261209/anh_hao.zip",
+    "sha256": "c7b811e945e20bdc8a0927336b46d2b6021cb9d3a6f98b0d0e221a82746a5c69",
+    "contains_face_data": false
+  },
+  {
+    "person_id": "van_hoang",
+    "packet": "outputs/remote_collection_packets_20261209/van_hoang.zip",
+    "sha256": "a75ff30aa949776a754d1e8c9b7e02751ecc126a0c45878bab45aeb36b94f221",
+    "contains_face_data": false
+  },
+  {
+    "person_id": "nhat_trung",
+    "packet": "outputs/remote_collection_packets_20261209/nhat_trung.zip",
+    "sha256": "a6e97ff72768af272c096b5dff32b53912b2fc83fa239f5c42e19dfac80e60df",
+    "contains_face_data": false
+  }
+]

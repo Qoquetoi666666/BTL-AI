@@ -1,0 +1,6 @@
+{
+  "status": "ABORTED_DIAGNOSTIC",
+  "reason": "Nominal WebM FPS=1000 caused under-sampling; retained; replaced by PTS-based v2 run",
+  "log": "/tmp/collection_review_20261210.log",
+  "no_source_or_pilot_changes": true
+}

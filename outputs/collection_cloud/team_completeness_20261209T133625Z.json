@@ -1,0 +1,319 @@
+{
+  "scope": "COLLECTION_COUNTS_AND_LOCAL_INTEGRITY_NOT_IDENTITY_OR_PAD_EVALUATION",
+  "observed_at": "2026-12-09T20:36:23.734083+07:00",
+  "remote_files": 76,
+  "members": {
+    "xuan_huan": {
+      "name": "Xuân Huấn",
+      "videos": 13,
+      "photos": 18,
+      "sessions": {
+        "E01": {
+          "videos": 2,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "E02": {
+          "videos": 2,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "V01": {
+          "videos": 3,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "V02": {
+          "videos": 2,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "T01": {
+          "videos": 2,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "T02": {
+          "videos": 2,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        }
+      },
+      "shortcomings": [],
+      "count_complete": true
+    },
+    "anh_hao": {
+      "name": "Anh Hào",
+      "videos": 6,
+      "photos": 0,
+      "sessions": {
+        "E01": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "E02": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "V01": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 1,
+            "photos": 2
+          },
+          "short_videos": []
+        },
+        "V02": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 1,
+            "photos": 2
+          },
+          "short_videos": []
+        },
+        "T01": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 1,
+            "photos": 2
+          },
+          "short_videos": []
+        },
+        "T02": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 1,
+            "photos": 2
+          },
+          "short_videos": []
+        }
+      },
+      "shortcomings": [
+        {
+          "session": "V01",
+          "videos": 1,
+          "photos": 2,
+          "short_videos": []
+        },
+        {
+          "session": "V02",
+          "videos": 1,
+          "photos": 2,
+          "short_videos": []
+        },
+        {
+          "session": "T01",
+          "videos": 1,
+          "photos": 2,
+          "short_videos": []
+        },
+        {
+          "session": "T02",
+          "videos": 1,
+          "photos": 2,
+          "short_videos": []
+        }
+      ],
+      "count_complete": false
+    },
+    "van_hoang": {
+      "name": "Văn Hoàng",
+      "videos": 23,
+      "photos": 12,
+      "sessions": {
+        "E01": {
+          "videos": 4,
+          "photos": 0,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "E02": {
+          "videos": 3,
+          "photos": 0,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "V01": {
+          "videos": 7,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "V02": {
+          "videos": 3,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "T01": {
+          "videos": 3,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "T02": {
+          "videos": 3,
+          "photos": 3,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        }
+      },
+      "shortcomings": [],
+      "count_complete": true
+    },
+    "nhat_trung": {
+      "name": "Nhật Trung",
+      "videos": 4,
+      "photos": 0,
+      "sessions": {
+        "E01": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "E02": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 0,
+            "photos": 0
+          },
+          "short_videos": []
+        },
+        "V01": {
+          "videos": 0,
+          "photos": 0,
+          "needs": {
+            "videos": 2,
+            "photos": 2
+          },
+          "short_videos": []
+        },
+        "V02": {
+          "videos": 0,
+          "photos": 0,
+          "needs": {
+            "videos": 2,
+            "photos": 2
+          },
+          "short_videos": []
+        },
+        "T01": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 1,
+            "photos": 2
+          },
+          "short_videos": []
+        },
+        "T02": {
+          "videos": 1,
+          "photos": 0,
+          "needs": {
+            "videos": 1,
+            "photos": 2
+          },
+          "short_videos": []
+        }
+      },
+      "shortcomings": [
+        {
+          "session": "V01",
+          "videos": 2,
+          "photos": 2,
+          "short_videos": []
+        },
+        {
+          "session": "V02",
+          "videos": 2,
+          "photos": 2,
+          "short_videos": []
+        },
+        {
+          "session": "T01",
+          "videos": 1,
+          "photos": 2,
+          "short_videos": []
+        },
+        {
+          "session": "T02",
+          "videos": 1,
+          "photos": 2,
+          "short_videos": []
+        }
+      ],
+      "count_complete": false
+    }
+  },
+  "missing_local": [],
+  "integrity_errors": [],
+  "sync_service": "active",
+  "free_disk_mib": 2073.7,
+  "limits": [
+    "Counts and durations use current cloud receipts.",
+    "Correct person, full-clip quality and context independence still require review.",
+    "No held-out test data used for tuning."
+  ],
+  "local_verified_files": 76
+}

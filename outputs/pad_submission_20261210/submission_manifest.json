@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-10T15:51:15.246635+00:00",
+  "commit": "6a695f56d871c014d44463b6202229d2e80c7b77",
+  "scope": "Local submission preparation; not sent or uploaded",
+  "slides": 8,
+  "video_seconds": 66.333,
+  "face_video_present_locally": true,
+  "face_video_excluded_from_zip": true,
+  "files": {
+    "PAD_thuyet_trinh.pptx": {
+      "sha256": "4446a5431dc6171d019f6384150b66106de4cd683cbcb0a623b053e258a259b9",
+      "bytes": 20938
+    },
+    "PAD_thuyet_trinh.pdf": {
+      "sha256": "2b9d6b8796736e11b2aab63372fa5e4ea48dc596131fd5ffda904293aa2768a0",
+      "bytes": 51654
+    },
+    "PAD_loi_trinh_bay.md": {
+      "sha256": "9f26c8f1173c9e4423e9b7f55dfd6f8fb94a56fffa8754496ffd4fd675c9d313",
+      "bytes": 6375
+    },
+    "PAD_demo_4_tinh_huong.mp4": {
+      "sha256": "7fe67554d97e893482a1a1f1b69a2db82845fcc39125ce6993c6d2c4d32c0f76",
+      "bytes": 21675860
+    },
+    "PAD_demo_4_tinh_huong.srt": {
+      "sha256": "7903e25ddc2320382f749f05811de939d323a38dc0102bd899fe7a613ef95d77",
+      "bytes": 1761
+    },
+    "README_TRUOC_KHI_NOP.txt": {
+      "sha256": "b488af94eb5ce52eb6c2fb1d91a1e463a69c8e03285bcf41e2a6e4e1e15f28f7",
+      "bytes": 963
+    },
+    "PAD_ho_so_khong_video.zip": {
+      "sha256": "05a45748e65371aa6e6f9589389d30fff6da22239f9737f162c668cb3cb2da65",
+      "bytes": 224310
+    },
+    "presentation_manifest.json": {
+      "sha256": "99387f9599e60fc5eb67e2670024807f8e0b505458aa968ebd81007f7f1e5c46",
+      "bytes": 681
+    }
+  }
+}

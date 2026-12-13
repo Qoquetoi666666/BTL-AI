@@ -1,0 +1,27 @@
+{
+  "run_id": "pad_pilot_20261210T150833_bdb9d10f",
+  "run_dir": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/reports/pad_demo_20261210T150833338105Z",
+  "purpose": "DEMO_ONLY; reused attack sources; not independent test accuracy",
+  "planned_manifest_trials": 20,
+  "selected_demo_trial_ids": [
+    "T01_P01_001",
+    "T02_P01_001",
+    "T03_P01_001",
+    "T04_P01_001"
+  ],
+  "completed_demo_trial_ids": [
+    "T01_P01_001",
+    "T02_P01_001",
+    "T03_P01_001",
+    "T04_P01_001"
+  ],
+  "source_test_run_id": "pad_test_20261210T080254_5c124bd3",
+  "profile": "temporal_negative_latch",
+  "measurement_commit": "30b08099845b195fd84e10fe34ec4f8878a81c56",
+  "raw_capture": false,
+  "next_trial_id": null,
+  "status": "SELECTED_4_TRIAL_DEMO_COMPLETED",
+  "unmeasured_manifest_trials": 16,
+  "report": "docs/pad-demo-20261210.md",
+  "replay_protocol_status": "OPERATOR_CONFIRMED"
+}

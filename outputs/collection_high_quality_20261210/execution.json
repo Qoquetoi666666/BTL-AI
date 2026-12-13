@@ -1,0 +1,9 @@
+{
+  "implementation_commit": "e856e18",
+  "regression_passed": 640,
+  "selection_report": "selection.json",
+  "source_review": "outputs/collection_review_20261210_v2/review.json",
+  "next_stage_sources": "outputs/pad_sources_20261210/index.json",
+  "training_performed": false,
+  "runtime_gallery_published": false
+}

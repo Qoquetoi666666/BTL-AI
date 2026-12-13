@@ -1,0 +1,750 @@
+{
+  "scope": "REMOTE_COLLECTION_COMPLETENESS_NOT_IDENTITY_OR_PAD_EVALUATION",
+  "observed_at": "2026-12-09T20:32:30.040085+07:00",
+  "remote_files": 76,
+  "members": {
+    "xuan_huan": {
+      "name": "Xuân Huấn",
+      "videos": 13,
+      "photos": 18,
+      "sessions": {
+        "E01": {
+          "videos": 2,
+          "photos": 3,
+          "durations_seconds": [
+            45.003,
+            45.005
+          ],
+          "session_ids": [
+            "xuan_huan_E01_20261209T091523715Z_323f2432"
+          ],
+          "missing": []
+        },
+        "E02": {
+          "videos": 2,
+          "photos": 3,
+          "durations_seconds": [
+            45.027,
+            45.004
+          ],
+          "session_ids": [
+            "xuan_huan_E02_20261209T092836669Z_d8caad7c"
+          ],
+          "missing": []
+        },
+        "V01": {
+          "videos": 3,
+          "photos": 3,
+          "durations_seconds": [
+            25.001,
+            25.002,
+            25.003
+          ],
+          "session_ids": [
+            "xuan_huan_V01_20261209T092348329Z_92307ec6"
+          ],
+          "missing": []
+        },
+        "V02": {
+          "videos": 2,
+          "photos": 3,
+          "durations_seconds": [
+            25.003,
+            25.003
+          ],
+          "session_ids": [
+            "xuan_huan_V02_20261209T093040983Z_ec22e20a"
+          ],
+          "missing": []
+        },
+        "T01": {
+          "videos": 2,
+          "photos": 3,
+          "durations_seconds": [
+            25.002,
+            25.004
+          ],
+          "session_ids": [
+            "xuan_huan_T01_20261209T092623257Z_6684f3b8"
+          ],
+          "missing": []
+        },
+        "T02": {
+          "videos": 2,
+          "photos": 3,
+          "durations_seconds": [
+            25.002,
+            25.003
+          ],
+          "session_ids": [
+            "xuan_huan_T02_20261209T093202574Z_41ac04a3"
+          ],
+          "missing": []
+        }
+      },
+      "shortcomings": [],
+      "count_complete": true
+    },
+    "anh_hao": {
+      "name": "Anh Hào",
+      "videos": 6,
+      "photos": 0,
+      "sessions": {
+        "E01": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            45.099
+          ],
+          "session_ids": [
+            "anh_hao_E01_20261209T095822951Z_592eb51b"
+          ],
+          "missing": []
+        },
+        "E02": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            45.117
+          ],
+          "session_ids": [
+            "anh_hao_E02_20261209T100905983Z_bf827d5d"
+          ],
+          "missing": []
+        },
+        "V01": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            25.172
+          ],
+          "session_ids": [
+            "anh_hao_V01_20261209T101108032Z_8afd1923"
+          ],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        "V02": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            25.045
+          ],
+          "session_ids": [
+            "anh_hao_V02_20261209T101242241Z_3a2f888b"
+          ],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        "T01": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            25.073
+          ],
+          "session_ids": [
+            "anh_hao_T01_20261209T101353796Z_c250a8ac"
+          ],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        "T02": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            25.052
+          ],
+          "session_ids": [
+            "anh_hao_T02_20261209T101539326Z_06dcee9e"
+          ],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        }
+      },
+      "shortcomings": [
+        {
+          "session": "V01",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        {
+          "session": "V02",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        {
+          "session": "T01",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        {
+          "session": "T02",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        }
+      ],
+      "count_complete": false
+    },
+    "van_hoang": {
+      "name": "Văn Hoàng",
+      "videos": 23,
+      "photos": 12,
+      "sessions": {
+        "E01": {
+          "videos": 4,
+          "photos": 0,
+          "durations_seconds": [
+            45.019,
+            45.008,
+            45.003,
+            45.004
+          ],
+          "session_ids": [
+            "van_hoang_E01_20261209T104856413Z_35c93b00",
+            "van_hoang_E01_20261209T105608977Z_832977c3"
+          ],
+          "missing": []
+        },
+        "E02": {
+          "videos": 3,
+          "photos": 0,
+          "durations_seconds": [
+            45.002,
+            45.012,
+            45.004
+          ],
+          "session_ids": [
+            "van_hoang_E02_20261209T130458975Z_8314f740"
+          ],
+          "missing": []
+        },
+        "V01": {
+          "videos": 7,
+          "photos": 3,
+          "durations_seconds": [
+            25.003,
+            25.01,
+            25.016,
+            25.002,
+            25.015,
+            25.006,
+            25.011
+          ],
+          "session_ids": [
+            "van_hoang_V01_20261209T110356611Z_2633caff",
+            "van_hoang_V01_20261209T114013733Z_b9fdaae5"
+          ],
+          "missing": []
+        },
+        "V02": {
+          "videos": 3,
+          "photos": 3,
+          "durations_seconds": [
+            25.005,
+            25.004,
+            25.011
+          ],
+          "session_ids": [
+            "van_hoang_V02_20261209T130919601Z_a266923a"
+          ],
+          "missing": []
+        },
+        "T01": {
+          "videos": 3,
+          "photos": 3,
+          "durations_seconds": [
+            25.005,
+            25.01,
+            25.013
+          ],
+          "session_ids": [
+            "van_hoang_T01_20261209T110954256Z_46c55fe1",
+            "van_hoang_T01_20261209T130834068Z_e3d34294"
+          ],
+          "missing": []
+        },
+        "T02": {
+          "videos": 3,
+          "photos": 3,
+          "durations_seconds": [
+            25.001,
+            25.005,
+            25.002
+          ],
+          "session_ids": [
+            "van_hoang_T02_20261209T131125927Z_192c2136"
+          ],
+          "missing": []
+        }
+      },
+      "shortcomings": [],
+      "count_complete": true
+    },
+    "nhat_trung": {
+      "name": "Nhật Trung",
+      "videos": 4,
+      "photos": 0,
+      "sessions": {
+        "E01": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            45.005
+          ],
+          "session_ids": [
+            "nhat_trung_E01_20261209T130756411Z_b925d6f4"
+          ],
+          "missing": []
+        },
+        "E02": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            45.03
+          ],
+          "session_ids": [
+            "nhat_trung_E02_20261209T131320335Z_98a803cc"
+          ],
+          "missing": []
+        },
+        "V01": {
+          "videos": 0,
+          "photos": 0,
+          "durations_seconds": [],
+          "session_ids": [],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 2
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        "V02": {
+          "videos": 0,
+          "photos": 0,
+          "durations_seconds": [],
+          "session_ids": [],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 2
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        "T01": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            25.013
+          ],
+          "session_ids": [
+            "nhat_trung_T01_20261209T132013687Z_8a696617"
+          ],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        "T02": {
+          "videos": 1,
+          "photos": 0,
+          "durations_seconds": [
+            25.006
+          ],
+          "session_ids": [
+            "nhat_trung_T02_20261209T132105585Z_c7070523"
+          ],
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        }
+      },
+      "shortcomings": [
+        {
+          "session": "V01",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 2
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        {
+          "session": "V02",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 2
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        {
+          "session": "T01",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        },
+        {
+          "session": "T02",
+          "missing": [
+            {
+              "type": "videos",
+              "needed": 1
+            },
+            {
+              "type": "photos",
+              "needed": 2
+            }
+          ]
+        }
+      ],
+      "count_complete": false
+    }
+  },
+  "missing_local_files": [
+    {
+      "person_id": "nhat_trung",
+      "session": "T01",
+      "file": "video_001.webm",
+      "bytes": 12884177
+    },
+    {
+      "person_id": "nhat_trung",
+      "session": "T02",
+      "file": "video_001.webm",
+      "bytes": 12870751
+    },
+    {
+      "person_id": "nhat_trung",
+      "session": "E01",
+      "file": "video_003.webm",
+      "bytes": 22827854
+    },
+    {
+      "person_id": "nhat_trung",
+      "session": "E02",
+      "file": "video_001.webm",
+      "bytes": 23071658
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T02",
+      "file": "photo_003.jpg",
+      "bytes": 352532
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V02",
+      "file": "video_005.webm",
+      "bytes": 12851255
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_004.webm",
+      "bytes": 12979854
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_003.webm",
+      "bytes": 12877099
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T02",
+      "file": "video_004.webm",
+      "bytes": 12882939
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E01",
+      "file": "video_002.webm",
+      "bytes": 23020059
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V02",
+      "file": "video_004.webm",
+      "bytes": 12814775
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_005.webm",
+      "bytes": 12960034
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "photo_002.jpg",
+      "bytes": 348227
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T01",
+      "file": "photo_002.jpg",
+      "bytes": 364938
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E02",
+      "file": "video_002.webm",
+      "bytes": 22791972
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "photo_003.jpg",
+      "bytes": 357801
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T01",
+      "file": "photo_003.jpg",
+      "bytes": 358789
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E01",
+      "file": "video_001.webm",
+      "bytes": 23217740
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V02",
+      "file": "photo_001.jpg",
+      "bytes": 357770
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E01",
+      "file": "video_001.webm",
+      "bytes": 23083416
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_002.webm",
+      "bytes": 12787944
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_004.webm",
+      "bytes": 12725762
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V02",
+      "file": "photo_003.jpg",
+      "bytes": 363685
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_001.webm",
+      "bytes": 12928653
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E02",
+      "file": "video_001.webm",
+      "bytes": 22905872
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T02",
+      "file": "photo_002.jpg",
+      "bytes": 339897
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T02",
+      "file": "photo_001.jpg",
+      "bytes": 358156
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "photo_001.jpg",
+      "bytes": 354187
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V01",
+      "file": "video_006.webm",
+      "bytes": 12827504
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T01",
+      "file": "video_001.webm",
+      "bytes": 12890841
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V02",
+      "file": "photo_002.jpg",
+      "bytes": 349640
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T02",
+      "file": "video_006.webm",
+      "bytes": 12848640
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "V02",
+      "file": "video_006.webm",
+      "bytes": 12809066
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T01",
+      "file": "video_002.webm",
+      "bytes": 12865253
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T02",
+      "file": "video_005.webm",
+      "bytes": 12831257
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T01",
+      "file": "photo_001.jpg",
+      "bytes": 353591
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "T01",
+      "file": "video_004.webm",
+      "bytes": 12882166
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E02",
+      "file": "video_003.webm",
+      "bytes": 22869933
+    },
+    {
+      "person_id": "van_hoang",
+      "session": "E01",
+      "file": "video_002.webm",
+      "bytes": 22824426
+    }
+  ],
+  "integrity_errors": [],
+  "duplicate_hashes": [],
+  "free_disk_bytes": 2617933824,
+  "missing_local_bytes": 442390113,
+  "local_verified_files": 37,
+  "limits": [
+    "Counts and durations use active cloud receipts.",
+    "No face inference or score tuning on held-out test data.",
+    "Independent sessions and correct identity still require review."
+  ]
+}

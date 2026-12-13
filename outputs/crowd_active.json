@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "gallery": "data/processed/gallery_crowd_v1/members.npz",
+  "config": "config/crowd_auth.yaml",
+  "report": "outputs/crowd_gallery_20261212/stage_summary.json",
+  "launch": "bash scripts/crowd.sh --seconds 90"
+}

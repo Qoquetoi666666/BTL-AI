@@ -1,0 +1,29 @@
+{
+  "run_id": "pad_pilot_20261210T152311_67933110",
+  "run_dir": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/reports/pad_video_20261210T152310962358Z",
+  "video_dir": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_video_20261210T152310962358Z",
+  "purpose": "RECORDED_DEMO_ONLY; reused attack assets; not independent test accuracy",
+  "profile": "temporal_negative_latch",
+  "measurement_commit": "a41e9eec0fee334c488fb74b64a680cb2aadec54",
+  "selected_trial_ids": [
+    "T01_P01_001",
+    "T02_P01_001",
+    "T03_P01_001",
+    "T04_P01_001"
+  ],
+  "completed_trial_ids": [
+    "T01_P01_001",
+    "T02_P01_001",
+    "T03_P01_001",
+    "T04_P01_001"
+  ],
+  "camera_video_saved": true,
+  "capture_scope": "PAD preview window only; no desktop or audio",
+  "capture_fps": 15,
+  "model_input_unchanged": true,
+  "status": "SELECTED_4_RECORDED_DEMO_COMPLETE",
+  "next_trial_id": null,
+  "combined_video": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_video_20261210T152310962358Z/PAD_demo_4_tinh_huong.mp4",
+  "report": "docs/pad-recorded-demo-20261210.md",
+  "captioned_video": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_video_20261210T152310962358Z/PAD_demo_4_tinh_huong_co_chu_thich.mp4"
+}

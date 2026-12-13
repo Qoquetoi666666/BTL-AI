@@ -1,0 +1,27 @@
+{
+  "scope": "DISPLAY_HELPER_ONLY_NOT_NEW_INDEPENDENT_SOURCE",
+  "original_source": "outputs/pad_sources_20261210/xuan_huan/video.webm",
+  "original_sha256": "d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+  "source_asset_id": "sha256_d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+  "derived_file": "outputs/pad_replay_continuous_20261210/video_120s.webm",
+  "derived_sha256": "c21364eebb44a26cc61076b6b699dd69c785990ba4cf7d6700a8652e05b1af28",
+  "method": "Indexed remux then stream-copy repeated VP8 packets; no re-encoding or model/preprocessing changes",
+  "duration_seconds": 120.017,
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "format": {
+      "duration": "120.017000"
+    }
+  },
+  "split": "validation",
+  "verification": "UNVERIFIED; participant label only",
+  "purpose": "Prevent a short source clip ending during the next fixed replay series; operator still must keep face outside and confirm continuous motion"
+}

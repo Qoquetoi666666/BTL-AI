@@ -1,0 +1,23 @@
+{
+  "face_identity": "anh_hao",
+  "verification": "UNVERIFIED",
+  "scope": "PAD_PRESENTATION_SOURCE_REVIEW_PENDING",
+  "split": "validation",
+  "video": {
+    "file": "video.webm",
+    "sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+    "original_file": "anh_hao/validation/anh_hao_V01_20261209T101108032Z_8afd1923/video_001.webm",
+    "source_asset_id": "sha256_8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+    "original_sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6"
+  },
+  "photo": {
+    "file": "photo.jpg",
+    "sha256": "1df531ee6cf97029f3e02c6058c413e5e6d9b7daccaf4af2fd449f0a7007078a",
+    "original_file": "anh_hao/validation/anh_hao_V01_20261209T101108032Z_8afd1923/video_001.webm",
+    "source_asset_id": "sha256_8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+    "original_sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+    "derived_from_video": true,
+    "timestamp_ms": 0
+  },
+  "limits": "Original video is not replay ground truth; webcam must record the actual screen presentation. Derived photo and video from same asset share source identity."
+}

@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "clip_name": "T01_P01_001.mkv",
+  "duration_seconds": 16.534,
+  "decoded_video_frames": 248,
+  "audio": false,
+  "file_mode": "0600",
+  "full_clip_decode": "PASS",
+  "pad_frames": 174,
+  "final_decision": "LIVE",
+  "raw_labels": {
+    "LIVE": 174
+  },
+  "temporal_labels": {
+    "UNKNOWN": 6,
+    "LIVE": 168
+  },
+  "recording_scope": "Unique PAD window only",
+  "capture_fps": 15,
+  "pad_fps": 21.71902148907768,
+  "note": "Video encoding frame rate is not PAD processing FPS; recording adds I/O load"
+}

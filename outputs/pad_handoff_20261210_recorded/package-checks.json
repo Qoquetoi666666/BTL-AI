@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "archive": "pad_handoff_documents_20261210_recorded.zip",
+  "sha256": "96f451b59dc1074387c8de41bc0cdbff7333ad39d4657ae5b25302a86cb9d133",
+  "bytes": 138997,
+  "payload_files": 24,
+  "all_payload_hashes_and_zip_crc": "PASS",
+  "face_media_in_archive": false,
+  "previous_archive_unchanged": true,
+  "handoff_commit": "3a56672ea0668bc2020d4e8fece6a7c24366c590"
+}

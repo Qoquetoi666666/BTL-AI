@@ -1,0 +1,131 @@
+{
+  "scope": "E01_SPARSE_SOURCE_QUALITY_CHECK_ONLY_NOT_IDENTITY_PAD_OR_FULL_CLIP_REVIEW",
+  "results": [
+    {
+      "file": "photo_002.jpg",
+      "samples": [
+        {
+          "requested_second": null,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 131.04,
+              "confidence": 0.936
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "photo_003.jpg",
+      "samples": [
+        {
+          "requested_second": null,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 129.65,
+              "confidence": 0.932
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "photo_005.jpg",
+      "samples": [
+        {
+          "requested_second": null,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 148.28,
+              "confidence": 0.935
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "video_001.webm",
+      "samples": [
+        {
+          "requested_second": 0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 116.78,
+              "confidence": 0.937
+            }
+          ]
+        },
+        {
+          "requested_second": 20,
+          "status": "DECODE_ERROR"
+        },
+        {
+          "requested_second": 40,
+          "status": "DECODE_ERROR"
+        }
+      ]
+    },
+    {
+      "file": "video_004.webm",
+      "samples": [
+        {
+          "requested_second": 0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 100.07,
+              "confidence": 0.932
+            }
+          ]
+        },
+        {
+          "requested_second": 20,
+          "status": "DECODE_ERROR"
+        },
+        {
+          "requested_second": 40,
+          "status": "DECODE_ERROR"
+        }
+      ]
+    }
+  ]
+}

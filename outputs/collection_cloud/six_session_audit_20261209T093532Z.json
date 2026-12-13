@@ -1,0 +1,918 @@
+{
+  "scope": "COLLECTION_COMPLETENESS_AND_FILE_INTEGRITY_NOT_PAD_OR_IDENTITY_EVALUATION",
+  "person_id": "xuan_huan",
+  "created_at": "2026-12-09T09:35:29.638390+00:00",
+  "sessions": {
+    "E01": {
+      "videos": 2,
+      "photos": 3,
+      "session_ids": [
+        "xuan_huan_E01_20261209T091523715Z_323f2432"
+      ],
+      "durations_seconds": [
+        45.061,
+        45.025
+      ],
+      "files": [
+        {
+          "name": "photo_002.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/photo_002.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_003.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/photo_003.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_005.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/photo_005.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "video_001.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/video_001.webm",
+          "declared_duration_seconds": 45.004700000000184,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 1350,
+          "packet_duration_seconds": 45.061
+        },
+        {
+          "name": "video_004.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/video_004.webm",
+          "declared_duration_seconds": 45.00270000000019,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 1349,
+          "packet_duration_seconds": 45.025
+        }
+      ]
+    },
+    "E02": {
+      "videos": 2,
+      "photos": 3,
+      "session_ids": [
+        "xuan_huan_E02_20261209T092836669Z_d8caad7c"
+      ],
+      "durations_seconds": [
+        45.045,
+        45.08
+      ],
+      "files": [
+        {
+          "name": "photo_003.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E02_20261209T092836669Z_d8caad7c/photo_003.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_004.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E02_20261209T092836669Z_d8caad7c/photo_004.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_005.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E02_20261209T092836669Z_d8caad7c/photo_005.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "video_001.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E02_20261209T092836669Z_d8caad7c/video_001.webm",
+          "declared_duration_seconds": 45.00440000000037,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 1099,
+          "packet_duration_seconds": 45.045
+        },
+        {
+          "name": "video_002.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/enroll/xuan_huan_E02_20261209T092836669Z_d8caad7c/video_002.webm",
+          "declared_duration_seconds": 45.02679999999982,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 749,
+          "packet_duration_seconds": 45.08
+        }
+      ]
+    },
+    "T01": {
+      "videos": 2,
+      "photos": 3,
+      "session_ids": [
+        "xuan_huan_T01_20261209T092623257Z_6684f3b8"
+      ],
+      "durations_seconds": [
+        25.041,
+        25.077
+      ],
+      "files": [
+        {
+          "name": "photo_003.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/photo_003.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_004.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/photo_004.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_005.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/photo_005.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "video_001.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/video_001.webm",
+          "declared_duration_seconds": 25.00389999999944,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 751,
+          "packet_duration_seconds": 25.041
+        },
+        {
+          "name": "video_002.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/video_002.webm",
+          "declared_duration_seconds": 25.002,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 751,
+          "packet_duration_seconds": 25.077
+        }
+      ]
+    },
+    "T02": {
+      "videos": 2,
+      "photos": 3,
+      "session_ids": [
+        "xuan_huan_T02_20261209T093202574Z_41ac04a3"
+      ],
+      "durations_seconds": [
+        25.04,
+        25.04
+      ],
+      "files": [
+        {
+          "name": "photo_003.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T02_20261209T093202574Z_41ac04a3/photo_003.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_004.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T02_20261209T093202574Z_41ac04a3/photo_004.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_005.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T02_20261209T093202574Z_41ac04a3/photo_005.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "video_001.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T02_20261209T093202574Z_41ac04a3/video_001.webm",
+          "declared_duration_seconds": 25.00210000000056,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 416,
+          "packet_duration_seconds": 25.04
+        },
+        {
+          "name": "video_002.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T02_20261209T093202574Z_41ac04a3/video_002.webm",
+          "declared_duration_seconds": 25.0035,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 416,
+          "packet_duration_seconds": 25.04
+        }
+      ]
+    },
+    "V01": {
+      "videos": 3,
+      "photos": 3,
+      "session_ids": [
+        "xuan_huan_V01_20261209T092348329Z_92307ec6"
+      ],
+      "durations_seconds": [
+        25.012,
+        25.041,
+        25.073
+      ],
+      "files": [
+        {
+          "name": "photo_004.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/photo_004.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_005.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/photo_005.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_006.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/photo_006.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "video_001.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/video_001.webm",
+          "declared_duration_seconds": 25.00189999999944,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 750,
+          "packet_duration_seconds": 25.012
+        },
+        {
+          "name": "video_002.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/video_002.webm",
+          "declared_duration_seconds": 25.001299999999812,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 750,
+          "packet_duration_seconds": 25.041
+        },
+        {
+          "name": "video_003.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/video_003.webm",
+          "declared_duration_seconds": 25.003200000000188,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 751,
+          "packet_duration_seconds": 25.073
+        }
+      ]
+    },
+    "V02": {
+      "videos": 2,
+      "photos": 3,
+      "session_ids": [
+        "xuan_huan_V02_20261209T093040983Z_ec22e20a"
+      ],
+      "durations_seconds": [
+        25.036,
+        25.096
+      ],
+      "files": [
+        {
+          "name": "photo_003.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V02_20261209T093040983Z_ec22e20a/photo_003.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_004.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V02_20261209T093040983Z_ec22e20a/photo_004.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "photo_005.jpg",
+          "kind": "photo",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V02_20261209T093040983Z_ec22e20a/photo_005.jpg",
+          "declared_duration_seconds": null,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "decodable": true,
+          "dimensions": [
+            1280,
+            720
+          ]
+        },
+        {
+          "name": "video_001.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V02_20261209T093040983Z_ec22e20a/video_001.webm",
+          "declared_duration_seconds": 25.00260000000056,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 416,
+          "packet_duration_seconds": 25.036
+        },
+        {
+          "name": "video_002.webm",
+          "kind": "video",
+          "path": "data/raw/collection_cloud_v2/xuan_huan/validation/xuan_huan_V02_20261209T093040983Z_ec22e20a/video_002.webm",
+          "declared_duration_seconds": 25.002900000000373,
+          "client_quality_passed": true,
+          "hash_matches": true,
+          "size_matches": true,
+          "video_streams": [
+            {
+              "codec_name": "vp8",
+              "width": 1280,
+              "height": 720,
+              "disposition": {
+                "default": 1,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+              },
+              "tags": {
+                "language": "eng",
+                "alpha_mode": "1"
+              }
+            }
+          ],
+          "packets": 417,
+          "packet_duration_seconds": 25.096
+        }
+      ]
+    }
+  },
+  "issues": [],
+  "files": 31,
+  "videos": 13,
+  "photos": 18,
+  "capture_date_range": [
+    "2026-12-09T09:15:23.715Z",
+    "2026-12-09T09:32:02.574Z"
+  ],
+  "complete_by_counts_and_container_metadata": true,
+  "test_content_used_for_tuning": false,
+  "verification": "UNVERIFIED_PENDING_GROUP_REVIEW",
+  "limits": [
+    "Packet timestamps do not establish full-frame quality.",
+    "All sessions captured on one day; true context diversity not established by metadata.",
+    "No PAD or identity accuracy measured.",
+    "No test-image face inference or test-score tuning performed."
+  ],
+  "latest_manifest": {
+    "path": "data/processed/collection_cloud/manifest_20261209T093335638561Z.json",
+    "validated_assets": 31
+  }
+}

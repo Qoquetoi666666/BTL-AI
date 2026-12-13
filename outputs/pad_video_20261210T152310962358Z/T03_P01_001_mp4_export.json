@@ -1,0 +1,8 @@
+{
+  "source": "T03_P01_001.mkv",
+  "source_sha256": "047c3e2dfc6db493dd66d0b9ba8595395c237afa9ac0d1c3fcc00a5ea885b9db",
+  "output": "T03_P01_001.mp4",
+  "sha256": "bf0856c1a3b9c30540717f06ba953c930d2faca840e010bdb1dbfda638182336",
+  "method": "H264 stream copy to MP4; no re-encoding, no audio",
+  "duration_seconds": 16.6
+}

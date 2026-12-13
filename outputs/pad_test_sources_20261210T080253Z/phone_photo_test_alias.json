@@ -1,0 +1,10 @@
+{
+  "file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/photo_TEST_T01.jpg",
+  "sha256": "5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+  "original_copy": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/photo.jpg",
+  "source_asset_id": "sha256_5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+  "split": "test",
+  "method": "Exact byte copy; no decoding, resizing or preprocessing",
+  "verification": "UNVERIFIED; operator must confirm own face on phone",
+  "purpose": "Avoid confusing test photo with validation photo.jpg"
+}

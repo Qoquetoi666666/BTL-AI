@@ -1,0 +1,40 @@
+{
+  "recorded_at_utc": "2026-12-10T11:52:34.694705+00:00",
+  "scope": "DISPLAY_HELPER_ONLY_NOT_NEW_SOURCE",
+  "original_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/video.webm",
+  "original_sha256": "263e6cbaf92fb6727fb5f4d369032abdb17d4458971dd7e8451b5dcc5db59420",
+  "derived_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/video_TEST_T01_120s.webm",
+  "derived_sha256": "244a3afe8ac88b36f2167385a820a5de217efdbc5c625ec5e6329aca2dae0162",
+  "source_asset_id": "sha256_263e6cbaf92fb6727fb5f4d369032abdb17d4458971dd7e8451b5dcc5db59420",
+  "split": "test",
+  "method": "Indexed remux then repeat packets with stream copy to120seconds; no re-encoding/resize, audio omitted",
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp8",
+        "width": 1280,
+        "height": 720
+      }
+    ],
+    "format": {
+      "duration": "120.017000"
+    }
+  },
+  "first_three_encoded_video_packet_hashes_match": true,
+  "checked_packets": [
+    {
+      "data_hash": "SHA256:ea4f89f872380f59eb2d5437aed6ef72cbbf24e31c8887051c0da02d10498575"
+    },
+    {
+      "data_hash": "SHA256:b9eab2c6fc8ecafbcb92dd72108a5278ac04fdc5806258a4715bd5c17c50b3f3"
+    },
+    {
+      "data_hash": "SHA256:9ff28551b16f57570d8a8619d0eab4b10e4b57621cc6b3ab65b8662b6b35faa2"
+    }
+  ],
+  "frames_decoded": 0,
+  "pad_inference_performed": false,
+  "limits": "Same original source repeated, no new independent samples. Operator must copy correct test helper to phone and confirm continuous playback and no real face before replay trials. Not the old validation video_120s.webm."
+}

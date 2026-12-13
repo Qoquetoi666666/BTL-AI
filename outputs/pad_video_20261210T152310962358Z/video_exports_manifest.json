@@ -1,0 +1,98 @@
+{
+  "plain_combined": {
+    "file_name": "PAD_demo_4_tinh_huong.mp4",
+    "sha256": "2b0621fc62e527310d4439d52b1dbeb2bde7e27b95dd134b62278a26e7cb3b07",
+    "duration_seconds": 66.333,
+    "decoded_video_frames": 995,
+    "method": "Concatenate all four complete original clips in order; H264 stream copy, no cuts/re-encoding/audio",
+    "decoded_frame_md5_sequence_matches_all_source_clips": true
+  },
+  "captioned_export": {
+    "file_name": "PAD_demo_4_tinh_huong_co_chu_thich.mp4",
+    "sha256": "7fe67554d97e893482a1a1f1b69a2db82845fcc39125ce6993c6d2c4d32c0f76",
+    "subtitle_file": "PAD_demo_4_tinh_huong.srt",
+    "subtitle_sha256": "7903e25ddc2320382f749f05811de939d323a38dc0102bd899fe7a613ef95d77",
+    "duration_seconds": 66.333,
+    "method": "Original H264 copied unchanged; optional Vietnamese soft subtitle track added; no audio",
+    "decoded_video_frame_md5_sequence_matches_plain_combined": true
+  },
+  "source_clips": [
+    {
+      "trial_id": "T01_P01_001",
+      "source_clip": "T01_P01_001.mkv",
+      "source_sha256": "04972ea7fb0ac7df1a16409fb39b762a78579e607efa7b793d306b797c00a529",
+      "mp4": "T01_P01_001.mp4",
+      "mp4_sha256": "3129ad0a92528653f0ccfe67a3e1f90306313d84c15c58b32aac6d68aaec7ccc",
+      "duration_seconds": 16.534,
+      "decoded_video_frames": 248,
+      "codec": "h264",
+      "size": [
+        960,
+        826
+      ],
+      "audio": false,
+      "mode": "0600",
+      "record_started_before_measurement": true,
+      "helper_sha256": "e9986afa658641cb7069ec0cbb292e63707c6842e935202556c7c6def7c6dcb4",
+      "child_sha256": "e2dbe33b30ca10343a2c8b9e58a1bf1d8ca705e1fb3fa7c093bb23ebd02ad7e2"
+    },
+    {
+      "trial_id": "T02_P01_001",
+      "source_clip": "T02_P01_001.mkv",
+      "source_sha256": "ef9adf5e91b07881304d38a4a8a07f5aabb295fffbdaebd1c63920ca95deccd4",
+      "mp4": "T02_P01_001.mp4",
+      "mp4_sha256": "ae37662ff157ca25433ae77f45d1be58014bd66c01dcdbc95e293be35e9ebed2",
+      "duration_seconds": 16.6,
+      "decoded_video_frames": 249,
+      "codec": "h264",
+      "size": [
+        960,
+        826
+      ],
+      "audio": false,
+      "mode": "0600",
+      "record_started_before_measurement": true,
+      "helper_sha256": "e9986afa658641cb7069ec0cbb292e63707c6842e935202556c7c6def7c6dcb4",
+      "child_sha256": "e2dbe33b30ca10343a2c8b9e58a1bf1d8ca705e1fb3fa7c093bb23ebd02ad7e2"
+    },
+    {
+      "trial_id": "T03_P01_001",
+      "source_clip": "T03_P01_001.mkv",
+      "source_sha256": "047c3e2dfc6db493dd66d0b9ba8595395c237afa9ac0d1c3fcc00a5ea885b9db",
+      "mp4": "T03_P01_001.mp4",
+      "mp4_sha256": "bf0856c1a3b9c30540717f06ba953c930d2faca840e010bdb1dbfda638182336",
+      "duration_seconds": 16.6,
+      "decoded_video_frames": 249,
+      "codec": "h264",
+      "size": [
+        960,
+        826
+      ],
+      "audio": false,
+      "mode": "0600",
+      "record_started_before_measurement": true,
+      "helper_sha256": "e9986afa658641cb7069ec0cbb292e63707c6842e935202556c7c6def7c6dcb4",
+      "child_sha256": "e2dbe33b30ca10343a2c8b9e58a1bf1d8ca705e1fb3fa7c093bb23ebd02ad7e2"
+    },
+    {
+      "trial_id": "T04_P01_001",
+      "source_clip": "T04_P01_001.mkv",
+      "source_sha256": "b854e6ddc29448fa3955588b213879041cf69f3a83689536d62731a9966b2734",
+      "mp4": "T04_P01_001.mp4",
+      "mp4_sha256": "6c3701e2ba2db8219d618b2204706125a8de1e031a0309e259c6bf93eff8642a",
+      "duration_seconds": 16.6,
+      "decoded_video_frames": 249,
+      "codec": "h264",
+      "size": [
+        960,
+        826
+      ],
+      "audio": false,
+      "mode": "0600",
+      "record_started_before_measurement": true,
+      "helper_sha256": "e9986afa658641cb7069ec0cbb292e63707c6842e935202556c7c6def7c6dcb4",
+      "child_sha256": "e2dbe33b30ca10343a2c8b9e58a1bf1d8ca705e1fb3fa7c093bb23ebd02ad7e2"
+    }
+  ],
+  "privacy": "Local only; user consent recorded; do not include face media in public Git or documentation ZIP"
+}

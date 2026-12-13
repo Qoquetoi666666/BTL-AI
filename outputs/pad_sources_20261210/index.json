@@ -1,0 +1,71 @@
+{
+  "xuan_huan": {
+    "face_identity": "xuan_huan",
+    "verification": "UNVERIFIED",
+    "scope": "PAD_PRESENTATION_SOURCE_REVIEW_PENDING",
+    "split": "validation",
+    "video": {
+      "file": "video.webm",
+      "sha256": "d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+      "original_file": "xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/video_002.webm",
+      "source_asset_id": "sha256_d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+      "original_sha256": "d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757"
+    },
+    "photo": {
+      "file": "photo.jpg",
+      "sha256": "24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+      "original_file": "xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/photo_006.jpg",
+      "source_asset_id": "sha256_24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+      "original_sha256": "24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+      "derived_from_video": false,
+      "timestamp_ms": null
+    },
+    "limits": "Original video is not replay ground truth; webcam must record the actual screen presentation. Derived photo and video from same asset share source identity."
+  },
+  "anh_hao": {
+    "face_identity": "anh_hao",
+    "verification": "UNVERIFIED",
+    "scope": "PAD_PRESENTATION_SOURCE_REVIEW_PENDING",
+    "split": "validation",
+    "video": {
+      "file": "video.webm",
+      "sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+      "original_file": "anh_hao/validation/anh_hao_V01_20261209T101108032Z_8afd1923/video_001.webm",
+      "source_asset_id": "sha256_8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+      "original_sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6"
+    },
+    "photo": {
+      "file": "photo.jpg",
+      "sha256": "1df531ee6cf97029f3e02c6058c413e5e6d9b7daccaf4af2fd449f0a7007078a",
+      "original_file": "anh_hao/validation/anh_hao_V01_20261209T101108032Z_8afd1923/video_001.webm",
+      "source_asset_id": "sha256_8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+      "original_sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+      "derived_from_video": true,
+      "timestamp_ms": 0
+    },
+    "limits": "Original video is not replay ground truth; webcam must record the actual screen presentation. Derived photo and video from same asset share source identity."
+  },
+  "van_hoang": {
+    "face_identity": "van_hoang",
+    "verification": "UNVERIFIED",
+    "scope": "PAD_PRESENTATION_SOURCE_REVIEW_PENDING",
+    "split": "validation",
+    "video": {
+      "file": "video.webm",
+      "sha256": "29c565683f3f668df4f0708967cae43a6c8d4c16a25a51de2fc236fdadc7ba7e",
+      "original_file": "van_hoang/validation/van_hoang_V01_20261209T110356611Z_2633caff/video_003.webm",
+      "source_asset_id": "sha256_29c565683f3f668df4f0708967cae43a6c8d4c16a25a51de2fc236fdadc7ba7e",
+      "original_sha256": "29c565683f3f668df4f0708967cae43a6c8d4c16a25a51de2fc236fdadc7ba7e"
+    },
+    "photo": {
+      "file": "photo.jpg",
+      "sha256": "358bf4133fa8a65b052a7dac0f1e4b137a5d466128ee6e02483545dad5041643",
+      "original_file": "van_hoang/validation/van_hoang_V01_20261209T114013733Z_b9fdaae5/photo_002.jpg",
+      "source_asset_id": "sha256_358bf4133fa8a65b052a7dac0f1e4b137a5d466128ee6e02483545dad5041643",
+      "original_sha256": "358bf4133fa8a65b052a7dac0f1e4b137a5d466128ee6e02483545dad5041643",
+      "derived_from_video": false,
+      "timestamp_ms": null
+    },
+    "limits": "Original video is not replay ground truth; webcam must record the actual screen presentation. Derived photo and video from same asset share source identity."
+  }
+}

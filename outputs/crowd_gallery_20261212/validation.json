@@ -1,0 +1,279 @@
+{
+  "scope": "V_ONLY_FILE_IDENTITY_DIAGNOSTICS_NOT_CROWD_OR_PAD_ACCURACY",
+  "assets": 29,
+  "gallery_sha256": "809c7dc9fef6d80945d37a84eb63c1b02ce0ca2f7851249c2d2b38ef67920d6f",
+  "model_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "results": [
+    {
+      "sample_id": "0001978ac7fb9b3e5afbf2871e493e6b2c171cf248331fb3f2640032de34c99a",
+      "expected_identity": "anh_hao",
+      "split": "validation",
+      "file_sha256": "86a8dc1ad0c583e2aecc71157e4cc37da8675346595de376f325daff0166be1a",
+      "sampled_frame_outcomes": {
+        "anh_hao": 34,
+        "LOW_QUALITY": 1
+      }
+    },
+    {
+      "sample_id": "3ab43c6c39bba3892a79b7d07f4183374c4858cc0f1e0dfcf95040ee6bbf5a37",
+      "expected_identity": "anh_hao",
+      "split": "validation",
+      "file_sha256": "8e8342a3a73546c524b1a3affab27a3ce439b9a1cc8156470992a9e657f138c6",
+      "sampled_frame_outcomes": {
+        "anh_hao": 36
+      }
+    },
+    {
+      "sample_id": "0673713308e16e35f25615d886880bb5861b105bd0c99b461126e9f5359df981",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "665806743a6fb9fd9670b81892bce3323757482794e7c6ce1406809d7f0de574",
+      "sampled_frame_outcomes": {
+        "van_hoang": 31,
+        "LOW_QUALITY": 5
+      }
+    },
+    {
+      "sample_id": "06a21c5a9af7b3c4e6d0f7862aefc38788fea1b35e192f3d32a8d7ee7bafdf53",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "d81700ddefac4c3e50db3200c2e4d39d9c38e6cdf09aaab7887a06feb9018590",
+      "sampled_frame_outcomes": {
+        "van_hoang": 36
+      }
+    },
+    {
+      "sample_id": "0e2fb65f57a2982f16d8c209f6300056dae8ce0d8af9f0d3422e0b222c6c3243",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "29c565683f3f668df4f0708967cae43a6c8d4c16a25a51de2fc236fdadc7ba7e",
+      "sampled_frame_outcomes": {
+        "van_hoang": 32,
+        "LOW_QUALITY": 4
+      }
+    },
+    {
+      "sample_id": "400d331393a020bfdf21f1147759aadda76c7d9e020821c5b1c933057f181700",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "d460b3e5c2e87b8270de8f219c612e2610dc88493a05c9a6dea8c53b2ef8bc21",
+      "sampled_frame_outcomes": {
+        "van_hoang": 33,
+        "LOW_QUALITY": 3
+      }
+    },
+    {
+      "sample_id": "428f3bf23bb47a591c3670877c77fa6cf7ae3e1101fc060b003ef14452d7097d",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "07dc75754e2d51088e035b3ca49a61c02fa79521368f83b78b6d2bc5237c918b",
+      "sampled_frame_outcomes": {
+        "van_hoang": 30,
+        "LOW_QUALITY": 6
+      }
+    },
+    {
+      "sample_id": "45d055de2db6ee905ddb6ce6658ea8c757f0776ad80d40843ba7ee07bdcc45ef",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "358bf4133fa8a65b052a7dac0f1e4b137a5d466128ee6e02483545dad5041643",
+      "sampled_frame_outcomes": {
+        "van_hoang": 1
+      }
+    },
+    {
+      "sample_id": "54547912d8a7290d459139342d26958def4cdfa05d9855815c3155f0cc29a5ba",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "1acb6972fa3b7b7f630a0be31bf3534a6c09cb7c8e51a31cd6f4fe389ae681c3",
+      "sampled_frame_outcomes": {
+        "van_hoang": 1
+      }
+    },
+    {
+      "sample_id": "5f01ada71f1b0542f903e61455dfaf1c0c39e381c75e13f58d4e871f9eef7bf1",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "c0b883c2aba8909dedd77f6dd0165056fa858f4ebb13c4d7c93f39b881f1af71",
+      "sampled_frame_outcomes": {
+        "van_hoang": 1
+      }
+    },
+    {
+      "sample_id": "6ac59d915dbb7c86f3bf5134f96fa29cc69dd0affba2bd55580ee87bd0f8fa63",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "5be39649c4d6e1e17403e6a4e208396b48d202f323ef554bb2671f81f7c7d4e2",
+      "sampled_frame_outcomes": {
+        "van_hoang": 34,
+        "LOW_QUALITY": 2
+      }
+    },
+    {
+      "sample_id": "6c40427600ca931018a2e464a0ff4cedf208d5e2b81c854d600817a3b02598ba",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "8d9174615ffbfba14d270586d5a43e30453d40d3c38ada45f1c20490b580d79a",
+      "sampled_frame_outcomes": {
+        "van_hoang": 36
+      }
+    },
+    {
+      "sample_id": "74aceb4c20f525e809f98d423ef3132a48d5987460f4a5ff9c6ec37c101f23d5",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "d0081b500466b879d84086fc5dd91585de0cdc76bbabf752f40f9e66a1b1f4e5",
+      "sampled_frame_outcomes": {
+        "van_hoang": 1
+      }
+    },
+    {
+      "sample_id": "7ca53cdd87e0a92bf0cca12becba2d07b45f5958f67c4b3d85c20e9670b7b6d9",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "94c87ed82aa356afa0d2537a06b12f81d56c1ced6ffb5799eb634c8eacdf8a71",
+      "sampled_frame_outcomes": {
+        "van_hoang": 35,
+        "LOW_QUALITY": 1
+      }
+    },
+    {
+      "sample_id": "996b1cd3524f43a0d4d212d4262ef04a53d447a932b37d8de5be9bd4589caf7e",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "e0a54d57acd5fed2636824aaa01a811c82fe71b6019ec9e3602cc3a2bb2e391d",
+      "sampled_frame_outcomes": {
+        "van_hoang": 1
+      }
+    },
+    {
+      "sample_id": "a26829a326013ae5eaee5c8dccd834ffff328c7d786b924eae912cb004002fb2",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "920f7a721bdc052172f9ef4d5874328a3db99ebac882ffe4c5bfa622f632d22f",
+      "sampled_frame_outcomes": {
+        "van_hoang": 32,
+        "LOW_QUALITY": 4
+      }
+    },
+    {
+      "sample_id": "ab0ab28272936c9ad6515b55f9e6f2a7588554b09566e5d5c28a5b23afba02e0",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "b2d7bb54f5592b206eb6588de9d6208c91cccd90a4042afe6beef5388f736ae2",
+      "sampled_frame_outcomes": {
+        "van_hoang": 1
+      }
+    },
+    {
+      "sample_id": "b67f5ff58c5a15dd6f6a6d50d2d07834c4d31d2a75060db790a3255963bf6986",
+      "expected_identity": "van_hoang",
+      "split": "validation",
+      "file_sha256": "46d8c639e80d99b878f61e0907d651f2e13f15bcf4b21465a80d461960fe9b5d",
+      "sampled_frame_outcomes": {
+        "van_hoang": 36
+      }
+    },
+    {
+      "sample_id": "01ead1916920cd9b4df31f689485d31951754c5fd5730964fef9698efea6c5a4",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 35
+      }
+    },
+    {
+      "sample_id": "0c3ec219a319f373e8f8032391c3d6b4512d5650d86e8b2297b23f3164c5b553",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "a487e272d0f7852051b10fb6188fce58fa7ddc65837377b8ddaf4c32f459b3dd",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 1
+      }
+    },
+    {
+      "sample_id": "0d08f12d00fcd0207542040300a6d061d212c9b8a952249f3c2caa173ee78a79",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "1e9eff0678aa567951a0f42a250b114f3edab2bb5054849280f860b827dad055",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 1
+      }
+    },
+    {
+      "sample_id": "0fcda7372a41829d4d1c62af8af5787b128d2844669d0699151cb3fc72e13046",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 1
+      }
+    },
+    {
+      "sample_id": "1abd8797375be47f6692e748d49973f5b06ac87c19a171a0af07153f59baa7b6",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "afc20ad6627d367e4e447002c4f8e76ba84a53ea23db6705c34cf51459ad8e23",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 35
+      }
+    },
+    {
+      "sample_id": "2e6ce3f0a547b49f3a61624b6631a51c5a03e9d4a3cc180a6da74dde4bef3584",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "b859c32e143243f730799464f029182146c2268aa31b6e7eaa9341f152ce0546",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 1
+      }
+    },
+    {
+      "sample_id": "438ef3fe1000d23ec61366479e735926abb4c289e82633798dd3bf4de9ffe64c",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "420048b8cb8430ea2d4fed11b8bd6311c503a661856e90d51463fbd631683f55",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 35
+      }
+    },
+    {
+      "sample_id": "46c9eec3bf93502f0e51796326e584fb5b8ff59e921ea4e028c1c33961b73682",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "71dc94e0eba511e8321a6c980f2d5455a9ae2b67f0622665fce91ca0ab402616",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 1
+      }
+    },
+    {
+      "sample_id": "4bd7790fad0621c81e410acf0c609e24475c91ffdbc1d7451e11c1af4a5560c4",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "cef1adbe32263078c3dbc10968eed0d70e76e306646cd937e04dce773f09fff9",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 1
+      }
+    },
+    {
+      "sample_id": "e1c3b2098f1e8db91d31f1ee7ec805b59b6bff18dbbd2e12c8ca0280db37c3ff",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "10daef1f821d617e1018f121eb95ba9db45b234ef916a88bdd9ebf89065006ab",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 35
+      }
+    },
+    {
+      "sample_id": "f62a37bb5e8df857e0ff4e604adfe28126752a7994ef9c1b6c167602e59b3356",
+      "expected_identity": "xuan_huan",
+      "split": "validation",
+      "file_sha256": "62e0cadfa80037d2bc6279ac345f14e1ee7faede73e8af95a3ea0d7e1c6775ff",
+      "sampled_frame_outcomes": {
+        "xuan_huan": 35
+      }
+    }
+  ],
+  "limits": "Correlated file samples; no outsider false accept or direct-camera crowd measurement",
+  "test_decoded": 0
+}

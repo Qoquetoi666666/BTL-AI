@@ -1,0 +1,14 @@
+{
+  "data/processed/members.npz": "bd48219269c1546884308d0847d4b3b4d4112a896cc7222ee735fee227c4d42e",
+  "config/liveness.yaml": "3d9224d605d402e328b973501c8a3bbd10aede69affd6d1ff005eb2b331a9ec6",
+  "config/pad_optimization.yaml": "f952033d065ee65ca8ae808dff3008d568ccf3211a184dd74d34875be567a7c2",
+  "config/team_members.yaml": "7b774016be841355261e0d4d0ce0082cbc1731bd97ae4b60a52998d9bf02c890",
+  "config/team_auth.yaml": "eeb25c994e8e8a096e33ff2d774dde13f14cf9ab1baa82fc383cd34ff673d7da",
+  "models/public_models/MiniFASNetV2.onnx": "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907",
+  "models/public_models/face_detection_yunet_2023mar.onnx": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "models/public_models/face_recognition_sface_2021dec.onnx": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "reports/pad_single_member_test_20261210T080253Z/trials.csv": "d238fa99c8e7f8e66b9b5ac2d70a343a99f4ba760025f6d562ebf72e5982a1e2",
+  "reports/pad_single_member_test_20261210T080253Z/frame_predictions.csv": "1db83ab4580b0d59dd74d36ecfb72f65861b82996805937d14bc3fc150181745",
+  "outputs/collection_high_quality_20261210/sources.json": "8aab956315ffc9b59761a3cc57ad027f582a35f0e3c1eef6291680b3a99db021",
+  "outputs/collection_high_quality_20261210/selection.json": "a96a4301a334897c1bcb4cb7a88f566115426094e652678f9fc2413c38433a63"
+}

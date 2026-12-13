@@ -1,0 +1,11 @@
+{
+  "trial_id": "T01_P01_001",
+  "record_video_local": true,
+  "consent_answer": "Đồng ý lưu video cục bộ, đã sẵn sàng quay LIVE",
+  "consent_scope": "Local PAD window video containing face; no microphone, desktop capture or upload",
+  "only_real_face_declared": true,
+  "lighting": "normal",
+  "distance_cm_approx": 60,
+  "angle_deg_approx": 0,
+  "declared_at_utc": "2026-12-10T15:23:11.643415+00:00"
+}

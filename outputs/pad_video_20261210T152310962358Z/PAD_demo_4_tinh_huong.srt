@@ -1,0 +1,56 @@
+1
+00:00:00,000 --> 00:00:07,500
+1/4 — NGƯỜI THẬT
+GT là nhãn khai trước; PAD/Temporal mới là dự đoán của hệ thống.
+
+2
+00:00:07,500 --> 00:00:14,333
+Giữ nguyên cả những đoạn UNKNOWN; chưa đủ bằng chứng thì chưa chấp nhận LIVE.
+
+3
+00:00:14,333 --> 00:00:16,533
+Kết quả cuối theo log: LIVE.
+Demo một người, nguồn đã thử; không phải đánh giá độc lập mới.
+
+4
+00:00:16,533 --> 00:00:24,033
+2/4 — ẢNH IN
+GT là nhãn khai trước; PAD/Temporal mới là dự đoán của hệ thống.
+
+5
+00:00:24,033 --> 00:00:30,933
+Giữ nguyên cả những đoạn UNKNOWN; chưa đủ bằng chứng thì chưa chấp nhận LIVE.
+
+6
+00:00:30,933 --> 00:00:33,133
+Kết quả cuối theo log: SPOOF.
+Demo một người, nguồn đã thử; không phải đánh giá độc lập mới.
+
+7
+00:00:33,133 --> 00:00:40,633
+3/4 — ẢNH TĨNH TRÊN ĐIỆN THOẠI
+GT là nhãn khai trước; PAD/Temporal mới là dự đoán của hệ thống.
+
+8
+00:00:40,633 --> 00:00:47,533
+Giữ nguyên cả những đoạn UNKNOWN; chưa đủ bằng chứng thì chưa chấp nhận LIVE.
+
+9
+00:00:47,533 --> 00:00:49,733
+Kết quả cuối theo log: SPOOF.
+Demo một người, nguồn đã thử; không phải đánh giá độc lập mới.
+
+10
+00:00:49,733 --> 00:00:57,233
+4/4 — VIDEO PHÁT LẠI TRÊN ĐIỆN THOẠI
+GT là nhãn khai trước; PAD/Temporal mới là dự đoán của hệ thống.
+
+11
+00:00:57,233 --> 00:01:04,133
+Giữ nguyên cả những đoạn UNKNOWN; chưa đủ bằng chứng thì chưa chấp nhận LIVE.
+
+12
+00:01:04,133 --> 00:01:06,333
+Kết quả cuối theo log: SPOOF.
+Demo một người, nguồn đã thử; không phải đánh giá độc lập mới.
+

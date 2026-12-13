@@ -1,0 +1,23 @@
+{
+  "face_identity": "xuan_huan",
+  "verification": "UNVERIFIED",
+  "scope": "PAD_PRESENTATION_SOURCE_REVIEW_PENDING",
+  "split": "validation",
+  "video": {
+    "file": "video.webm",
+    "sha256": "d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+    "original_file": "xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/video_002.webm",
+    "source_asset_id": "sha256_d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+    "original_sha256": "d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757"
+  },
+  "photo": {
+    "file": "photo.jpg",
+    "sha256": "24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+    "original_file": "xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/photo_006.jpg",
+    "source_asset_id": "sha256_24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+    "original_sha256": "24ec9bd024833278482b3b9d3928faf2a874fa240d89cc8fc178440e8cfcc60e",
+    "derived_from_video": false,
+    "timestamp_ms": null
+  },
+  "limits": "Original video is not replay ground truth; webcam must record the actual screen presentation. Derived photo and video from same asset share source identity."
+}

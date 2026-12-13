@@ -1,0 +1,199 @@
+{
+  "scope": "E01_SPARSE_SOURCE_QUALITY_CHECK_ONLY_NOT_IDENTITY_PAD_OR_FULL_CLIP_REVIEW",
+  "method": "SEQUENTIAL_DECODE; MediaRecorder WebM may lack a seek index",
+  "supersedes": "e01_quality_snapshot_20261209T092906Z.json; failed random access does not establish corrupt video",
+  "results": [
+    {
+      "file": "photo_002.jpg",
+      "last_decoded_timestamp_seconds": null,
+      "samples": [
+        {
+          "requested_second": null,
+          "actual_second": null,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 131.04,
+              "confidence": 0.936
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "photo_003.jpg",
+      "last_decoded_timestamp_seconds": null,
+      "samples": [
+        {
+          "requested_second": null,
+          "actual_second": null,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 129.65,
+              "confidence": 0.932
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "photo_005.jpg",
+      "last_decoded_timestamp_seconds": null,
+      "samples": [
+        {
+          "requested_second": null,
+          "actual_second": null,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 148.28,
+              "confidence": 0.935
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "video_001.webm",
+      "last_decoded_timestamp_seconds": 45.028,
+      "samples": [
+        {
+          "requested_second": 0.0,
+          "actual_second": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 116.78,
+              "confidence": 0.937
+            }
+          ]
+        },
+        {
+          "requested_second": 20.0,
+          "actual_second": 20.02,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 115.79,
+              "confidence": 0.934
+            }
+          ]
+        },
+        {
+          "requested_second": 40.0,
+          "actual_second": 40.008,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 123.07,
+              "confidence": 0.928
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "video_004.webm",
+      "last_decoded_timestamp_seconds": 44.992000000000004,
+      "samples": [
+        {
+          "requested_second": 0.0,
+          "actual_second": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 100.07,
+              "confidence": 0.932
+            }
+          ]
+        },
+        {
+          "requested_second": 20.0,
+          "actual_second": 20.02,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 116.54,
+              "confidence": 0.933
+            }
+          ]
+        },
+        {
+          "requested_second": 40.0,
+          "actual_second": 40.004,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "face_count": 1,
+          "quality": [
+            {
+              "status": "GOOD",
+              "reasons": [],
+              "blur": 119.16,
+              "confidence": 0.929
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

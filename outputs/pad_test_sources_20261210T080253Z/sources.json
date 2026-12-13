@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "HELD_OUT_ORIGINAL_MEDIA_PREPARED_NOT_PAD_RESULTS",
+  "selection": "Lexicographically first T01 original image and video; no quality/PAD inference used for selection",
+  "sources": {
+    "photo": {
+      "sample_id": "76d8807a02040a13f364ac5439f74974feaa08932dceeed519f52dbaa3c1169d",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_T01_20261209T092623257Z_6684f3b8",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_IMAGE",
+      "source_asset_id": "sha256_5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+      "display_device": "NONE",
+      "split": "test",
+      "file_path": "xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/photo_003.jpg",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED",
+      "resolved_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/photo_003.jpg",
+      "file_sha256": "5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+      "prepared_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/photo.jpg"
+    },
+    "video": {
+      "sample_id": "b8aa84829fc6cf01d592a7b4c6a4b95b344b438362f641d1562c247d39022d78",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_T01_20261209T092623257Z_6684f3b8",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_VIDEO",
+      "source_asset_id": "sha256_263e6cbaf92fb6727fb5f4d369032abdb17d4458971dd7e8451b5dcc5db59420",
+      "display_device": "NONE",
+      "split": "test",
+      "file_path": "xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/video_001.webm",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED",
+      "resolved_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/data/raw/collection_cloud_v2/xuan_huan/test/xuan_huan_T01_20261209T092623257Z_6684f3b8/video_001.webm",
+      "file_sha256": "263e6cbaf92fb6727fb5f4d369032abdb17d4458971dd7e8451b5dcc5db59420",
+      "prepared_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/video.webm"
+    }
+  },
+  "held_out_assets_in_inventory": 10,
+  "test_frames_decoded": 0,
+  "origin_manifest": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/data/processed/collection_cloud/manifest_20261210T065111449653Z.json",
+  "origin_manifest_sha256": "6a28d5fd950bcbb15b27e02020229fc3039e8542be71555adf643f3f655080a8",
+  "all_split_content_source_session_checks": "PASS",
+  "verification": "UNVERIFIED; participant must confirm own media before presentation",
+  "print": {
+    "operator_reply": "Có ảnh in mới, chưa dùng",
+    "status": "OPERATOR_DECLARED_NEW_PHYSICAL_SOURCE",
+    "original_file": null,
+    "sha256": null,
+    "independence": "No original paper source file/hash; independence not independently verified"
+  },
+  "limits": "Only P01; one photo/video source repeated, correlated presentations; raw original video is not a replay attack observation"
+}
