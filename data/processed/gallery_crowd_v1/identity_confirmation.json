@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "confirmed_at_utc": "2026-12-12T00:54:22.079031+00:00",
+  "confirmation_source": "User explicitly confirmed all three identities and consent in this chat on 2026-12-12",
+  "selection_sha256": "a96a4301a334897c1bcb4cb7a88f566115426094e652678f9fc2413c38433a63",
+  "source_manifest_sha256": "8aab956315ffc9b59761a3cc57ad027f582a35f0e3c1eef6291680b3a99db021",
+  "members": {
+    "xuan_huan": {
+      "identity_confirmed": true,
+      "consent_to_local_project_use": true
+    },
+    "anh_hao": {
+      "identity_confirmed": true,
+      "consent_to_local_project_use": true
+    },
+    "van_hoang": {
+      "identity_confirmed": true,
+      "consent_to_local_project_use": true
+    }
+  }
+}

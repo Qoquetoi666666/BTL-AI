@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "samples": [
+    {
+      "sample_id": "91b116daf2fe206ca5d562b44ca7ed9be1b50f87704fb3e643824279665887ce",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_E01_20261209T091523715Z_323f2432",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_VIDEO",
+      "source_asset_id": "sha256_2b5ad41d06891f04d0958ee125e3e1a3405b2deb1b2873450dbfd55d4a0b5b89",
+      "display_device": "NONE",
+      "split": "enroll",
+      "file_path": "xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/video_001.webm",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    }
+  ]
+}

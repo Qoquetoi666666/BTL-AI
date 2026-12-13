@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "samples": [
+    {
+      "sample_id": "438ef3fe1000d23ec61366479e735926abb4c289e82633798dd3bf4de9ffe64c",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_V01_20261209T092348329Z_92307ec6",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_VIDEO",
+      "source_asset_id": "sha256_420048b8cb8430ea2d4fed11b8bd6311c503a661856e90d51463fbd631683f55",
+      "display_device": "NONE",
+      "split": "validation",
+      "file_path": "xuan_huan/validation/xuan_huan_V01_20261209T092348329Z_92307ec6/video_001.webm",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "sample_id": "4727f053c1a91a251130b5a5703f8d6ae7d7fc149ff9d7ea1b35330332fa9e56",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_E01_20261209T091523715Z_323f2432",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_IMAGE",
+      "source_asset_id": "sha256_37a50a2ef960e3a0e152683908c1b45f9130e5ffbae621d4c56453cd0c6d00da",
+      "display_device": "NONE",
+      "split": "enroll",
+      "file_path": "xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/photo_002.jpg",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "sample_id": "8de939ec70f5ec0205ad5d2d7f02477c210e66aac32deb99409091683bf01c94",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_E01_20261209T091523715Z_323f2432",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_VIDEO",
+      "source_asset_id": "sha256_e3770a7303801450f390a63343c30f459a95b2e4074f68ed551873eded9eaddb",
+      "display_device": "NONE",
+      "split": "enroll",
+      "file_path": "xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/video_004.webm",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "sample_id": "91b116daf2fe206ca5d562b44ca7ed9be1b50f87704fb3e643824279665887ce",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_E01_20261209T091523715Z_323f2432",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_VIDEO",
+      "source_asset_id": "sha256_2b5ad41d06891f04d0958ee125e3e1a3405b2deb1b2873450dbfd55d4a0b5b89",
+      "display_device": "NONE",
+      "split": "enroll",
+      "file_path": "xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/video_001.webm",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "sample_id": "93588cbef5753a58246b546361941184228ec0c817fc8f3309233322c7122fc2",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_E01_20261209T091523715Z_323f2432",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_IMAGE",
+      "source_asset_id": "sha256_c951492d84c705d7111bfec142a4f3e07c4651d23aa6926e7935c541f50cfb65",
+      "display_device": "NONE",
+      "split": "enroll",
+      "file_path": "xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/photo_005.jpg",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    },
+    {
+      "sample_id": "ab479971461cd33905aeaf84c6a98b8cdb3f2934821d0b13e72d0140bfb5ae8e",
+      "face_identity": "xuan_huan",
+      "presenter_id": "xuan_huan",
+      "session_id": "xuan_huan_E01_20261209T091523715Z_323f2432",
+      "capture_camera": "webcam của Huấn",
+      "presentation_type": "ORIGINAL_IMAGE",
+      "source_asset_id": "sha256_d182bfad84f6568755458185864a8d006501ddcc1074bb4419aa4c4e7ce65c47",
+      "display_device": "NONE",
+      "split": "enroll",
+      "file_path": "xuan_huan/enroll/xuan_huan_E01_20261209T091523715Z_323f2432/photo_003.jpg",
+      "notes": "Cloud collection, group review required; not PAD ground truth",
+      "verification": "UNVERIFIED"
+    }
+  ]
+}

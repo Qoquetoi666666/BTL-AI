@@ -1,0 +1,13 @@
+{
+  "person_id": "van_hoang",
+  "display_name": "Văn Hoàng",
+  "session_id": "van_hoang_E01",
+  "split": "enroll",
+  "capture_camera": "UNKNOWN",
+  "recorded_at": "TO_FILL",
+  "lighting": "TO_FILL",
+  "notes": "",
+  "identity_confirmed": false,
+  "consent_to_local_project_use": false,
+  "presentation_type": "ORIGINAL_VIDEO"
+}

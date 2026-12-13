@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-13T04:36:45.651765+00:00",
+  "scope": "HUAN_ONLY_TEST_GALLERY_NOT_CHANGE_TO_REAL_GROUP_MEMBERSHIP",
+  "allowed_member_ids": [
+    "xuan_huan"
+  ],
+  "unregistered_for_this_test": [
+    "anh_hao",
+    "van_hoang",
+    "nhat_trung"
+  ],
+  "source_gallery": "data/processed/gallery_crowd_v1/members.npz",
+  "source_gallery_sha256": "809c7dc9fef6d80945d37a84eb63c1b02ce0ca2f7851249c2d2b38ef67920d6f",
+  "source_gallery_unchanged": true,
+  "output_gallery_sha256": "db78e14636e50c27fb083a0cf4b2167c145278e9cb7af6cdbfaae94b2a8a8a76",
+  "templates": 40,
+  "model_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "max_abs_vector_delta": 0.0,
+  "model_threshold_pad_changes": false,
+  "operator_instruction": "User requested treating the other three participants as unregistered, only Huan may authenticate",
+  "diagnostics_enrollment_only_not_accuracy": {
+    "anh_hao": {
+      "BELOW_THRESHOLD": 40
+    },
+    "van_hoang": {
+      "BELOW_THRESHOLD": 40
+    },
+    "xuan_huan": {
+      "MATCHED": 40
+    }
+  }
+}
