@@ -449,5 +449,95 @@
     "BPNRR": "NOT_MEASURED_NO_NEW_ANNOTATED_PHYSICAL_TEST",
     "FAR": "NOT_MEASURED_NO_NEW_ANNOTATED_PHYSICAL_TEST"
   },
-  "privacy": "No new images or video stored in this stage"
+  "privacy": "No new images or video stored in this stage",
+  "live_retry": {
+    "session": "20261213T055454-225c8d4d",
+    "scope": "AD_HOC_AUTOMATIC_PASSIVE_LABELS_REAL_CAMERA_TWO_PEOPLE_NOT_CONTROL",
+    "frames": 1053,
+    "seconds": 90.013849,
+    "fps": 11.698,
+    "labels": {
+      "TRUE": 327,
+      "FALSE": 382,
+      "SPOOF": 0,
+      "PENDING": 22,
+      "UNKNOWN": 1238
+    },
+    "track_observations": 1969,
+    "detected_face_histogram": {
+      "2": 537,
+      "3": 173,
+      "1": 343
+    },
+    "first_true_host_arrival_delta_ms": 339,
+    "simultaneous_true_false_frames": 198,
+    "huan_track_2": {
+      "active_frames": 1053,
+      "continuity_epochs": [
+        0
+      ],
+      "labels": {
+        "UNKNOWN": 708,
+        "TRUE": 327,
+        "PENDING": 18
+      },
+      "reasons": {
+        "IDENTITY_NOT_CONFIRMED": 26,
+        "LIVE_STABILIZING": 61,
+        "AUTOMATIC_MEMBER_PAD_LIVE_NO_CONTROL": 327,
+        "IDENTITY_STABILIZING": 18,
+        "PAD_CROP_OTHER_FACE": 176,
+        "LOW_QUALITY": 13,
+        "INSUFFICIENT_CONTEXT": 431,
+        "INCONCLUSIVE_SCORE": 1
+      }
+    },
+    "unique_display_ids": 8,
+    "processing_latency_ms": {
+      "p50": 61.57534499925532,
+      "p95": 93.69024179977714
+    },
+    "read_latency_ms": {
+      "p50": 0.646272000267345,
+      "p95": 1.1166436002895352
+    },
+    "final_verdicts": [
+      {
+        "track_id": 2,
+        "continuity_epoch": 0,
+        "label": "UNKNOWN",
+        "identity": "xuan_huan",
+        "reason": "INSUFFICIENT_CONTEXT"
+      }
+    ],
+    "all_control_locked": true,
+    "no_head_turn_prompts": true,
+    "active_challenge_enabled_in_any_frame": false,
+    "commands_emitted": 0,
+    "camera_closed": true,
+    "errors": [],
+    "projection_replay": {
+      "frames": 1053,
+      "mismatch_frames": 0,
+      "clock": "Exact logged authorization clock; only label projection replayed, no temporal/model rerun"
+    },
+    "source_config_model_gallery_hashes_unchanged": true,
+    "raw_log_sha256": "a376378b6f55eac04a1da7bde5fe5a7d9fe960bfca6fff6486c49e6ca1e55c36",
+    "operator_review": {
+      "true_track_2_confirmed_real_huan": true,
+      "no_head_turn_sequence_required_confirmed": true,
+      "real_people_declared": 2,
+      "phone_present_declared": false,
+      "exact_statement_true": "Đúng, TRUE bám Huấn và không cần quay đầu",
+      "exact_statement_composition": "Chỉ Huấn và một người thật khác",
+      "per_frame_outsider_track_mapping": "NOT_INDEPENDENTLY_CONFIRMED"
+    },
+    "limitations": [
+      "No new spoof presentation tested",
+      "Only two real people, not a four-person acceptance test",
+      "Third detection in 173 frames requires investigation; no diagnostic pixels were stored",
+      "Observation counts are correlated, not independent trials",
+      "716 regression tests reused: no runtime source changes in this stage"
+    ]
+  }
 }

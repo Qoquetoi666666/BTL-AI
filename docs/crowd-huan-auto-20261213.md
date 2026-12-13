@@ -54,8 +54,48 @@ thuộc một người/một nguồn đã dùng; chưa chứng minh chống mọ
 Lượt webcam mới `20261213T053608-4720aa47` đo 90 giây nhưng **2.702/2.702 frame
 không phát hiện mặt**. Không có nhãn track hoặc quyền; lỗi runtime 0, camera
 đóng sạch. Không dùng lượt này làm minh chứng TRUE/FALSE/SPOOF hoặc tính accuracy.
-Người dùng đã được nhắc trở lại webcam; chưa có lượt có người được xác nhận
-trên bản automatic tại thời điểm lập báo cáo.
+Lượt này được giữ nguyên và tách khỏi lần đo lại có người dưới đây.
+
+## Đo lại trực tiếp: đã có TRUE không quay đầu
+
+Run `20261213T055454-225c8d4d`, cùng source `f3c4711`, không đổi runtime,
+model, config hoặc gallery trong lúc đo. Người dùng xác nhận đã trở lại webcam,
+sau đó xác nhận **TRUE ở ID 2 bám đúng Huấn, không cần chuỗi quay đầu; chỉ có
+Huấn và một người thật khác**, không trình diện ảnh điện thoại trong lượt này.
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Frame / thời gian đo | 1.053 / 90,014 giây |
+| FPS | 11,698 |
+| TRUE / FALSE / SPOOF | 327 / 382 / 0 quan sát track |
+| PENDING / UNKNOWN | 22 / 1.238 quan sát track |
+| Cùng TRUE và FALSE trong một frame | 198 / 1.053 frame |
+| TRUE đầu từ frame đo đầu | 339 ms theo host arrival |
+| Pipeline p50 / p95 | 61,575 / 93,690 ms |
+
+Tổng 1.969 quan sát track có thể nhiều hơn số frame; không gọi 327 TRUE là
+327 phép thử độc lập. Pipeline không gồm acquisition/UI/I/O, không là độ trễ
+camera-to-command. Toàn bộ authorizations LOCKED, `can_control=false`, không
+deadline hoặc lệnh; không có prompt, step hoặc challenge PASSED. Camera đóng
+sạch, lỗi runtime 0. Replay phép chiếu nhãn bằng clock policy được log chính
+xác khớp **1.053/1.053 frame**; không suy luận ảnh hoặc chạy lại temporal.
+
+ID 2 ACTIVE đủ 1.053 frame, epoch 0, không nhảy ID. Tuy nhiên Huấn còn 708
+UNKNOWN và 18 PENDING: 431 quan sát `INSUFFICIENT_CONTEXT`, 176
+`PAD_CROP_OTHER_FACE`, 13 `LOW_QUALITY`, 61 `LIVE_STABILIZING` và các nguyên
+nhân khác được giữ đủ trong JSON. Cuối lượt vẫn UNKNOWN do thiếu context.
+Không kết luận TRUE liên tục hoặc mọi vấn đề chất lượng đã được sửa.
+
+Detector trả ba mặt ở 173 frame dù người dùng khai hai người thật; không có
+ảnh chẩn đoán của lượt này để xác minh mặt thứ ba. Tổng tám display ID không
+đồng nghĩa tám người. TRUE ID 2 được người dùng đối chiếu; mapping mọi frame
+FALSE của các ID khác chưa được kiểm chứng độc lập. Chưa đo cảnh bốn người
+hoặc tấn công giả mạo mới trên bản automatic. Regression 716 được kế thừa vì
+không sửa runtime trong lần đo; bằng chứng mới là camera và replay log.
+
+Log, setup hash, xác nhận và review riêng tư:
+`reports/crowd_huan_auto_retry_20261213T055453871143Z/` và
+`logs/private/20261213T055454-225c8d4d.jsonl`. Không lưu ảnh/video.
 
 [JSON nguồn, hash, toàn bộ bảy replay và giới hạn](evidence/crowd-huan-auto-20261213-summary.json).
 Chưa tính APCER, BPCER, APNRR, BPNRR hoặc FAR mới; không đánh tráo no-face thành
