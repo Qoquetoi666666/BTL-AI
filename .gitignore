@@ -8,10 +8,11 @@ data/raw/
 data/processed/
 models/private/
 models/public_models/*.part
-logs/
-outputs/
-reports/
+/logs/
+/outputs/
+/reports/
 .env
 .env.*
 .DS_Store
-web/face-collection/dist/server/
+web/face-collection/dist/server/*
+!web/face-collection/dist/server/index.js

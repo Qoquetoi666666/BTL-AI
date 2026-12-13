@@ -13,16 +13,20 @@ Repository chứa toàn bộ mã nguồn dự án đang được quản lý, g�
   nguồn và giấy phép. Không có template khuôn mặt của thành viên trong đây.
 - [Mã helper ghi video demo nguyên vẹn](../tools/recorded_demo_snapshot/README.md)
   được lấy ra khỏi thư mục output bị ignore, để không bỏ sót mã nguồn.
+- [Snapshot mã thử nghiệm/báo cáo ngày 13/12](../tools/experiment_snapshots_20261213/README.md),
+  kèm manifest đối chiếu SHA-256 đủ 19 file mã tìm thấy trong output/report.
+  Ba script báo cáo và hai HTML chưa có bản trước đó được giữ nguyên byte.
+  Các file web/demo trùng đã có bản canonical được ghi rõ đường dẫn.
 
 Những phần sau được giữ cục bộ theo quy định dữ liệu của dự án: ảnh/video
 khuôn mặt, gallery/template, bản ghi camera, khóa truy cập, `.env`, nhật ký
 riêng tư và gói dữ liệu thu từ thành viên. Không đưa thư mục `.venv/`, cache
 hoặc runtime của tiện ích IDE vào repo; đây là phụ thuộc/môi trường cài đặt.
 
-`web/face-collection/dist/server/index.js` là file build tự sinh từ
-`build.mjs`, `worker.mjs` và các file frontend đã có đủ trong repo. Các HTML
-xem dữ liệu dưới `outputs/` là báo cáo được tạo bởi mã công cụ, không phải
-phần nghiệp vụ bị giấu. Để tạo lại server bundle:
+`web/face-collection/dist/server/index.js` là file build tự sinh dạng văn bản
+và hiện cũng được quản lý trong Git, cùng `build.mjs`, `worker.mjs` và đầy đủ
+frontend. Hai HTML xem dữ liệu dưới `outputs/` cũng có snapshot mã; các file
+ảnh/video mà HTML tham chiếu vẫn giữ riêng. Để tạo lại server bundle:
 
 ```bash
 node web/face-collection/build.mjs
