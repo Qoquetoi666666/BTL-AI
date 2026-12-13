@@ -1,5 +1,9 @@
 # BTL AI — Face Anti-Spoofing
 
+**Mã nguồn GitHub:** [Qoquetoi666666/BTL-AI](https://github.com/Qoquetoi666666/BTL-AI).
+Repo gồm mã AI, web frontend/backend, công cụ, kiểm thử và ba checkpoint công
+khai có giấy phép. [Danh mục nội dung và dữ liệu giữ riêng](docs/github-repository-contents.md).
+
 **Cập nhật 12/12/2026 — gallery và nhiều khuôn mặt:** đã publish gallery cục bộ
 ba thành viên được xác nhận, 40 template E/người. Chạy `bash scripts/crowd.sh --seconds 90`
 để hiển thị TRUE/FALSE/SPOOF riêng từng track, giữ PENDING/UNKNOWN và challenge.
