@@ -26,6 +26,33 @@ class FakeOpenCVError(Exception):
 
 
 class OverlayUITest(unittest.TestCase):
+    def test_five_face_panel_keeps_each_label_and_member_pending_visible(self):
+        ui = OverlayUI('Five faces', False)
+        self.addCleanup(ui.close)
+        faces = tuple(FaceDetection((x, 150, x+50, 230), .99) for x in (10, 140, 270, 400, 530))
+        tracks = tuple(FaceTrack(i, f.bbox, .99, 'GOOD', (), 1000) for i, f in enumerate(faces, 1))
+        identities = tuple(TrackIdentity(i, 0, 'xuan_huan' if i == 1 else 'UNKNOWN') for i in range(1, 6))
+        verdicts = tuple(TrackVerdict(i, 0, label, identities[i-1].identity)
+                         for i, label in enumerate(('PENDING', 'FALSE', 'FALSE', 'FALSE', 'SPOOF'), 1))
+        ui.show(Frame(1, 1000, np.zeros((480, 640, 3), np.uint8)), 12,
+                FaceAnalysis(faces, tracks, identities, stage=4, verdicts=verdicts))
+        labels = [call.args[1] for call in self.cv2.putText.call_args_list]
+        self.assertIn('xuan_huan | CHUA XAC THUC', labels)
+        for item in verdicts:
+            self.assertIn(f'ID {item.track_id} | {item.label}', labels)
+        self.assertTrue(all(call.args[3] != (0, 200, 0) for call in self.cv2.rectangle.call_args_list))
+        self.assertLess(self.cv2.imshow.call_args.args[1].shape[0], 800)
+
+    def test_old_identity_epoch_is_not_drawn_as_current_member(self):
+        ui = OverlayUI('Epoch', False)
+        self.addCleanup(ui.close)
+        face = FaceDetection((100, 150, 200, 250), .99)
+        track = FaceTrack(1, face.bbox, .99, 'GOOD', (), 1000, continuity_epoch=1)
+        ui.show(Frame(1, 1000, np.zeros((480, 640, 3), np.uint8)), 20,
+                FaceAnalysis((face,), (track,), (TrackIdentity(1, 0, 'xuan_huan'),), stage=4,
+                             verdicts=(TrackVerdict(1, 1, 'UNKNOWN'),)))
+        self.assertFalse(any('xuan_huan' in call.args[1] for call in self.cv2.putText.call_args_list))
+
     def test_crowd_labels_and_colors_are_per_face_with_instructions_outside_camera(self):
         ui = OverlayUI('Crowd', False)
         self.addCleanup(ui.close)

@@ -144,7 +144,8 @@ class OverlayUI:
                     break
         if analysis is not None:
             width = image.shape[1]
-            identity_by_track = {identity.track_id: identity for identity in analysis.identities}
+            identity_by_track = {(identity.track_id, identity.continuity_epoch): identity
+                                 for identity in analysis.identities}
             verdict_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.verdicts}
             liveness_by_key = {(item.track_id, item.continuity_epoch): item for item in analysis.liveness}
             for track in analysis.tracks:
@@ -155,7 +156,7 @@ class OverlayUI:
                 pt2 = (min(width - 1, int(x2)), min(image.shape[0] - 1, int(y2)))
                 uncertain = track.quality_status != "GOOD" or track.tracking_status != "ACTIVE"
                 color = (0, 165, 255) if uncertain else (0, 0, 255)
-                result = identity_by_track.get(track.track_id)
+                result = identity_by_track.get((track.track_id, track.continuity_epoch))
                 matched = result is not None and result.identity != "UNKNOWN"
                 if matched:
                     color = (0, 215, 255)  # Face match is still waiting for liveness.
@@ -175,8 +176,20 @@ class OverlayUI:
                     color = ((0, 200, 0) if verdict.label == 'TRUE' and (track.track_id, track.continuity_epoch) in verified_keys
                              else (0, 0, 255) if verdict.label in ('FALSE', 'SPOOF') else (0, 165, 255))
                 cv2.rectangle(image, pt1, pt2, color, 2)
-                cv2.putText(image, label, (pt1[0], max(16, pt1[1] - 8)),
-                            cv2.FONT_HERSHEY_SIMPLEX, .45, color, 1, cv2.LINE_AA)
+                label_position = (max(0, min(pt1[0], width - 185)), max(18, pt1[1] - 8))
+                if verdict is not None:
+                    # Dark outline remains readable on a bright phone or shirt.
+                    cv2.putText(image, label, label_position,
+                                cv2.FONT_HERSHEY_SIMPLEX, .55, (0, 0, 0), 4, cv2.LINE_AA)
+                cv2.putText(image, label, label_position,
+                            cv2.FONT_HERSHEY_SIMPLEX, .55 if verdict is not None else .45,
+                            color, 2 if verdict is not None else 1, cv2.LINE_AA)
+                if verdict is not None and matched:
+                    member_line = result.identity + (' | DA XAC THUC' if verdict.label == 'TRUE'
+                                                     and (track.track_id, track.continuity_epoch) in verified_keys
+                                                     else ' | CHUA XAC THUC')
+                    cv2.putText(image, member_line, (pt1[0], min(image.shape[0] - 8, pt1[1] + 16)),
+                                cv2.FONT_HERSHEY_SIMPLEX, .4, color, 1, cv2.LINE_AA)
                 live = liveness_by_key.get((track.track_id, track.continuity_epoch))
                 if live is not None:
                     live_label = f"PAD {live.passive_status} | Liveness {live.status} | {auth_status}"
@@ -251,21 +264,48 @@ class OverlayUI:
                 line_width = max(24, (image.shape[1] - 20) // 9)
                 lines[0:0] = wrap(analysis.enrollment_message, width=line_width)
         text_x = 10
+        line_spacing = 26
         if analysis is not None and analysis.verdicts:
             # Keep instructions outside the camera picture when several people
             # are present. This changes display only, never model inputs/crops.
             import numpy as np
-            lines.extend(f'ID {item.track_id}: {item.label} {item.identity} | {item.reason}' for item in analysis.verdicts)
-            lines.extend(
-                f'ID {track.track_id}: mat {track.bbox[2] - track.bbox[0]:.0f}x'
-                f'{track.bbox[3] - track.bbox[1]:.0f} px | {track.tracking_status}'
-                for track in analysis.tracks
-            )
-            lines = [part for line in lines for part in wrap(line, width=44)]
+            # Compact per-track cards keep four or more faces and instructions
+            # readable, instead of repeating all evidence below a long header.
+            lines = [f'PER-FACE STATUS | Faces: {len(analysis.detections)}',
+                     f'Frame {frame.frame_id} | {fps:.1f} FPS | {overall_auth}',
+                     'Commands DENY | Q / ESC: quit']
+            for track in analysis.tracks:
+                key = (track.track_id, track.continuity_epoch)
+                verdict = verdict_by_key.get(key)
+                identity = identity_by_track.get(key)
+                live = liveness_by_key.get(key)
+                name = identity.identity if identity is not None else 'UNKNOWN'
+                label = verdict.label if verdict is not None else 'UNKNOWN'
+                lines.append(f'ID {track.track_id} | {label} | {name}')
+                lines.append(f'ID {track.track_id}: mat {track.bbox[2] - track.bbox[0]:.0f}x'
+                             f'{track.bbox[3] - track.bbox[1]:.0f} px | {track.tracking_status}')
+                if live is not None and live.prompt:
+                    direction = live.prompt
+                    if self.mirror and direction in ('LEFT', 'RIGHT'):
+                        direction = 'RIGHT' if direction == 'LEFT' else 'LEFT'
+                    instruction = {'CENTER': 'NHIN THANG', 'LEFT': 'QUAY TRAI TREN HINH',
+                                   'RIGHT': 'QUAY PHAI TREN HINH'}.get(direction, direction)
+                    lines.append(f'Buoc {live.step_index + 1}/{live.total_steps}: {instruction}')
+                    if live.reason == 'HOLDING_POSE':
+                        lines.append('DA DUNG HUONG - GIU YEN')
+                else:
+                    reason = live.reason if live is not None else verdict.reason if verdict is not None else 'NO_EVIDENCE'
+                    lines.append({'PAD_CROP_OTHER_FACE': 'TACH XA CAC MAT; CROP CHUA MAT KHAC',
+                                  'INSUFFICIENT_CONTEXT': 'LUI RA; CHUA VUNG QUANH MAT',
+                                  'LOW_QUALITY': 'MAT MO/NHO/CHOI: CHINH ANH SANG',
+                                  'IDENTITY_NOT_CONFIRMED': 'Chua khop gallery; dang kiem tra PAD',
+                                  'PAD_AND_CHALLENGE_PASSED': 'Da xac thuc thanh vien'}.get(reason, reason))
+            lines = [part for line in lines for part in wrap(line, width=48)]
             lines.extend(['TRUE: verified member', 'FALSE: stable gallery nonmatch',
                           'SPOOF: sustained PAD evidence', 'PENDING / UNKNOWN: not accepted'])
+            line_spacing = 22
             height, width = image.shape[:2]
-            panel = np.full((max(height, 30 + 26 * len(lines)), width + 420, 3), 24, np.uint8)
+            panel = np.full((max(height, 30 + line_spacing * len(lines)), width + 420, 3), 24, np.uint8)
             panel[:height, :width] = image
             image, text_x = panel, width + 10
         for index, line in enumerate(lines):
@@ -274,7 +314,7 @@ class OverlayUI:
                 line_color = (0, 0, 255)
             elif analysis is not None and analysis.stage == 4 and line.startswith(("VERIFIED |", "ARMED |")):
                 line_color = (0, 200, 0)
-            cv2.putText(image, line, (text_x, 24 + 26 * index), cv2.FONT_HERSHEY_SIMPLEX,
+            cv2.putText(image, line, (text_x, 24 + line_spacing * index), cv2.FONT_HERSHEY_SIMPLEX,
                         0.5, line_color, 1, cv2.LINE_AA)
         cv2.imshow(self.title, image)
         key = cv2.waitKey(1) & 0xFF

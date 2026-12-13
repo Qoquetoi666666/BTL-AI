@@ -13,6 +13,7 @@ from src.core.types import FaceDetection, Frame, PADResult
 from src.vision.crowd_verdict import classify_frame
 from src.vision.pipeline import FacePipeline
 from src.vision.track_liveness import TrackLivenessChecker
+from src.vision.tracker import FaceTracker
 
 
 class CrowdPipelineTests(unittest.TestCase):
@@ -70,6 +71,51 @@ class CrowdPipelineTests(unittest.TestCase):
         self.assertNotIn('TRUE', [v.label for v in verdicts])
         self.assertFalse(any(a.can_control for a in analysis.authorizations))
         self.assertTrue(any(a.safe_stop_required for a in analysis.authorizations))
+
+    def test_four_real_faces_plus_member_photo_never_share_permission(self):
+        self.isolation = True
+        self.policy = AuthorizationPolicy(self.config, isolate_confirmed_spoof=True)
+        positions = (10., 140., 270., 400., 530.)
+        self.faces = [replace(self.faces[0], bbox=(x, 150., x+50, 210.)) for x in positions]
+        self.encoder.encode.side_effect = lambda image, face: np.eye(128, dtype=np.float32)[
+            0 if face.bbox[0] in (10., 530.) else positions.index(face.bbox[0])+1]
+        for _ in range(8):
+            analysis, verdicts = self.process()
+        labels = {track.bbox[0]: next(v.label for v in verdicts if v.track_id == track.track_id)
+                  for track in analysis.tracks}
+        self.assertEqual(labels, {10.: 'TRUE', 140.: 'FALSE', 270.: 'FALSE', 400.: 'FALSE', 530.: 'SPOOF'})
+        self.assertEqual(len([a for a in analysis.authorizations if a.can_control]), 1)
+        # Uncertain photo evidence must restore the duplicate-claim lock.
+        self.pad.check.side_effect = lambda image, face: PADResult('UNCERTAIN', None, 'LOW_QUALITY') \
+            if face.bbox[0] == 530 else PADResult('LIVE', .99, 'EXAMPLE_ONLY')
+        analysis, verdicts = self.process()
+        self.assertNotIn('TRUE', [v.label for v in verdicts])
+        self.assertFalse(any(a.can_control for a in analysis.authorizations))
+
+    def test_500ms_display_recovery_cannot_transfer_member_permission_to_outsider(self):
+        self.pipeline.tracker = FaceTracker(replace(self.config.tracker, reacquire_max_ms=500))
+        self.faces = self.faces[:1]
+        for _ in range(8):
+            analysis, verdicts = self.process()
+        self.assertEqual(verdicts[0].label, 'TRUE')
+        original = analysis.tracks[0]
+        face = self.faces[0]
+        self.faces = []
+        analysis, verdicts = self.process()
+        self.assertTrue(any(a.safe_stop_required for a in analysis.authorizations))
+        self.now += 200  # Return 400ms after last seen, outside the old 300ms recovery.
+        self.faces = [face]
+        self.encoder.encode.side_effect = lambda image, detection: np.eye(128, dtype=np.float32)[2]
+        analysis, verdicts = self.process()
+        recovered = analysis.tracks[0]
+        self.assertEqual(recovered.track_id, original.track_id)
+        self.assertEqual(recovered.continuity_epoch, original.continuity_epoch+1)
+        self.assertEqual(recovered.tracking_status, 'REACQUIRED')
+        for _ in range(8):
+            analysis, verdicts = self.process()
+            self.assertNotIn('TRUE', [v.label for v in verdicts])
+            self.assertFalse(any(a.can_control for a in analysis.authorizations))
+        self.assertEqual(verdicts[0].label, 'FALSE')
 
     def test_candidate_real_leaves_photo_and_outsider_cannot_inherit_permission(self):
         self.isolation = True
