@@ -1,0 +1,18 @@
+{
+  "status": "SELECTED_4_DEMO_TRIALS_COMPLETE",
+  "selected_ids": [
+    "T01_P01_001",
+    "T02_P01_001",
+    "T03_P01_001",
+    "T04_P01_001"
+  ],
+  "planned_pilot_ids": 20,
+  "unmeasured_pilot_ids": 16,
+  "replay_operator_confirmed": true,
+  "raw_input_hashes": {
+    "trials.csv": "aea788b4f6f90e25ed126328dca4481f07742eac36151877521952099786a68a",
+    "frame_predictions.csv": "4211edb197826ca886795671e11ed78ef36912ba2aaeb54e1003462b32dc8e4a"
+  },
+  "measurement_commit": "30b08099845b195fd84e10fe34ec4f8878a81c56",
+  "meaning": "Selected demo complete; not a 20-trial pilot freeze or independent accuracy pass"
+}

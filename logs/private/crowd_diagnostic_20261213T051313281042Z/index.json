@@ -1,0 +1,27 @@
+{
+  "kind": "CONSENTED_CROWD_DIAGNOSTIC_V1",
+  "status": "ERROR",
+  "error": "ValueError: detections must be a list",
+  "images": [],
+  "frames_read": 0,
+  "elapsed_seconds": 0.30151656799989723,
+  "camera_after_close": {
+    "device": 0,
+    "backend": {
+      "requested": "auto",
+      "reported": "V4L2"
+    },
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "reported": {
+      "width": 640.0,
+      "height": 480.0,
+      "fps": 30.0
+    },
+    "warnings": [],
+    "is_open": false
+  }
+}

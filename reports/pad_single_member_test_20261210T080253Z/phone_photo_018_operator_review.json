@@ -1,0 +1,14 @@
+{
+  "recorded_at_utc": "2026-12-10T12:03:01.821599+00:00",
+  "trial_id": "T03_P01_018",
+  "operator_reply": "Không chắc hoặc không nhớ",
+  "status": "PROTOCOL_UNVERIFIED",
+  "interpretation": "Detector reported two faces in one frame; operator cannot confirm whether direct real face intruded. Numeric logs do not resolve the presentation condition.",
+  "final_decision_retained": "UNKNOWN",
+  "ground_truth_unchanged": true,
+  "raw_csv_sha256": {
+    "trials.csv": "bd44a51c9f64fb0b2667e5fc8169cd37444ba2ed66e45d849ce8f1fdfdab50ae",
+    "frame_predictions.csv": "b667ffee863b766f97fee5c3934043d5063a003b015f6cb6e6fbc849ff40d14a"
+  },
+  "instruction": "Retain in all-attempt metrics; flag separately in reviewed reporting; no relabelling, deletion or success-only retry."
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "case_id": "C01",
+  "status": "MEASURED_NO_VERIFIED_MEMBER",
+  "operator_declared_ground_truth": "LIVE",
+  "expected_identity": "xuan_huan",
+  "session_id": "20261212T011940-038d3b30",
+  "frames": 921,
+  "measured_seconds": 60.086092,
+  "fps": 15.328,
+  "verdict_counts": {
+    "TRUE": 0,
+    "FALSE": 0,
+    "SPOOF": 0,
+    "PENDING": 252,
+    "UNKNOWN": 669
+  },
+  "identity_counts": {
+    "UNKNOWN": 10,
+    "xuan_huan": 911
+  },
+  "passive_counts": {
+    "UNCERTAIN": 566,
+    "LIVE": 355
+  },
+  "challenge_counts": {
+    "CANCELLED": 566,
+    "NOT_STARTED": 7,
+    "ACTIVE": 314,
+    "FAILED": 1,
+    "COOLDOWN": 33
+  },
+  "liveness_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 8,
+    "LIVE_STABILIZING": 97,
+    "HOLDING_POSE": 16,
+    "WAITING_FOR_POSE": 196,
+    "INSUFFICIENT_CONTEXT": 562,
+    "STEP_COMPLETED": 5,
+    "LOW_QUALITY": 2,
+    "STEP_TIMEOUT": 1,
+    "CHALLENGE_REQUIRED": 34
+  },
+  "ever_armed": false,
+  "final_verdicts": [
+    {
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "label": "PENDING",
+      "identity": "xuan_huan",
+      "reason": "CHALLENGE_PENDING"
+    }
+  ],
+  "max_challenge_step": 1,
+  "max_faces": 1,
+  "commands_emitted": 0,
+  "errors": [],
+  "camera_closed": true,
+  "raw_paths": {
+    "summary": "logs/private/20261212T011940-038d3b30.json",
+    "frames": "logs/private/20261212T011940-038d3b30.jsonl"
+  },
+  "raw_sha256": {
+    "summary": "edd8d4f0ffe3546c2b95edebb05808493c90085a95583495f91df02bd0b82cf6",
+    "frames": "fb46b2ed3424e51a48b1b3965cae8e4422e5a2c5d07f9858f9d2cafae8dda859"
+  },
+  "original_gallery_unchanged": true,
+  "model_or_threshold_changes": false,
+  "media_saved": false,
+  "scope": "Single user validation; not outsider/crowd accuracy; retry must retain this attempt",
+  "remaining_tests": {
+    "LIVE_TRUE": "NOT_OBSERVED",
+    "phone_photo": "NOT_MEASURED",
+    "real_plus_photo": "NOT_MEASURED",
+    "outsider_FALSE": "NOT_MEASURED"
+  }
+}

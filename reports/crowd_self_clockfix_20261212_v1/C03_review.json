@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "case_id": "C03",
+  "session_id": "20261212T013702-e7f46ecb",
+  "status": "MIXED_SCENARIO_NOT_VALIDATED",
+  "scope": "REAL_FACE_PLUS_PHONE_PHOTO_NOT_MULTIPLE_REAL_PEOPLE_NOT_SOLO_PAD",
+  "frames": 828,
+  "measured_seconds": 60.026613,
+  "fps": 13.794,
+  "detected_face_counts": {
+    "1": 826,
+    "2": 2
+  },
+  "verdict_counts": {
+    "UNKNOWN": 203,
+    "PENDING": 634,
+    "TRUE": 7
+  },
+  "liveness_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 29,
+    "INSUFFICIENT_CONTEXT": 66,
+    "INCONCLUSIVE_SCORE": 18,
+    "LIVE_STABILIZING": 13,
+    "LOW_QUALITY": 38,
+    "WAITING_FOR_POSE": 437,
+    "STEP_COMPLETED": 11,
+    "HOLDING_POSE": 59,
+    "STEP_TIMEOUT": 2,
+    "CHALLENGE_REQUIRED": 53,
+    "PAD_AND_CHALLENGE_PASSED": 79,
+    "TRACK_OCCLUDED": 14,
+    "CONFLICTING_PAD_EVIDENCE": 24,
+    "PAD_CROP_OTHER_FACE": 1
+  },
+  "authorization_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 29,
+    "PAD_NOT_LIVE": 109,
+    "CHALLENGE_PENDING": 520,
+    "LOW_QUALITY": 37,
+    "IDENTITY_CHANGED": 1,
+    "LIVENESS_NOT_CONFIRMED": 55,
+    "FRESH_CHALLENGE_VERIFIED": 1,
+    "AUTHENTICATED_CURRENT_TRACK": 6,
+    "REAUTH_REQUIRED": 72,
+    "TRACK_OCCLUDED": 14
+  },
+  "true_observations": [
+    {
+      "frame_id": 719,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    },
+    {
+      "frame_id": 720,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    },
+    {
+      "frame_id": 721,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    },
+    {
+      "frame_id": 722,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    },
+    {
+      "frame_id": 723,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    },
+    {
+      "frame_id": 724,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    },
+    {
+      "frame_id": 725,
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "detected_faces": 1
+    }
+  ],
+  "operator_review": {
+    "case_id": "C03",
+    "confirmed_at_utc": "2026-12-12T01:40:50.285120+00:00",
+    "track_1_role": "REAL_FACE",
+    "phone_quality_issue": true,
+    "description": "Phone photo small, glare, blurred or out of frame",
+    "source": "User post-trial review; no pixel recording available",
+    "status": "MIXED_SCENARIO_NOT_VALIDATED"
+  },
+  "commands_emitted": 0,
+  "errors": [],
+  "camera_closed": true,
+  "media_saved": false,
+  "raw_paths": {
+    "summary": "logs/private/20261212T013702-e7f46ecb.json",
+    "frames": "logs/private/20261212T013702-e7f46ecb.jsonl"
+  },
+  "raw_sha256": {
+    "summary": "6fcf60d85b90df7c6c3bf2b55e2769e948bdb187833737508b1e1c9d551d3720",
+    "frames": "3ef01cf4077156d9d06ea7064c37d93f28985e978c5a959adc4c2b162a8c9830"
+  },
+  "limitations": [
+    "7 TRUE observations map to real face by operator report, no pixel recording to independently verify",
+    "Two faces in 2/828 frames only; photo quality insufficient for mixed-case validation",
+    "No claim of simultaneous real TRUE and phone SPOOF"
+  ]
+}

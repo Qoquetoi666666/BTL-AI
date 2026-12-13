@@ -1,0 +1,190 @@
+{
+  "schema_version": 2,
+  "run_id": "pad_pilot_20261210T152311_67933110",
+  "phase": "pilot",
+  "subjects": [
+    "P01"
+  ],
+  "planned_per_group": 5,
+  "duration_seconds": 8.0,
+  "fingerprint": {
+    "acceptance_scope": "PASSIVE_TEMPORAL_CLASSIFIER_ONLY; sticky any current temporal LIVE; not authorization",
+    "active_challenge": "NOT_MEASURED: existing seven-step challenge needs a separate longer protocol",
+    "camera": {
+      "backend": "auto",
+      "device": 0,
+      "fps": 30.0,
+      "height": 480,
+      "width": 640
+    },
+    "commit": "a41e9eec0fee334c488fb74b64a680cb2aadec54",
+    "config_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/config/liveness.yaml",
+    "config_sha256": "3d9224d605d402e328b973501c8a3bbd10aede69affd6d1ff005eb2b331a9ec6",
+    "cpu_logical_count": 8,
+    "decision_definition": "Causal quality-gated sustained evidence; any reliable SPOOF vetoes LIVE; conflicting evidence => UNKNOWN; no-face, age and track continuity gates; final negative-only trial latch if explicitly configured; any error => ERROR",
+    "decision_policy": "temporal_v2",
+    "face_detector": {
+      "min_blur_variance": 40.0,
+      "min_face_size": 48,
+      "min_quality_score": 0.9,
+      "model_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/face_detection_yunet_2023mar.onnx",
+      "model_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "nms_threshold": 0.3,
+      "score_threshold": 0.8,
+      "top_k": 5000
+    },
+    "machine": "x86_64",
+    "models": {
+      "face_detector": {
+        "path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/face_detection_yunet_2023mar.onnx",
+        "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+      },
+      "pad": {
+        "path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/MiniFASNetV2.onnx",
+        "sha256": "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907"
+      }
+    },
+    "numpy": "2.4.2",
+    "opencv": "4.13.0",
+    "optimization": {
+      "path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/config/pad_optimization.yaml",
+      "profile": "temporal_negative_latch",
+      "settings": {
+        "decision_policy": "temporal_v2",
+        "profile": "temporal_negative_latch",
+        "quality": {
+          "max_retry_pixels": 8000000,
+          "merge_iou": 0.5,
+          "multiscale_retry": false,
+          "retry_scales": [
+            1.5,
+            2.0
+          ]
+        },
+        "temporal": {
+          "final_negative_latch": true,
+          "hold_spoof": true,
+          "keep_scored_gray": true,
+          "max_gap_ms": 500,
+          "min_live_frames": 3,
+          "min_live_ms": 250,
+          "min_spoof_frames": 3,
+          "min_spoof_ms": 250,
+          "spoof_hold_ms": 500,
+          "window_ms": 1000
+        },
+        "tracking": true
+      },
+      "sha256": "f952033d065ee65ca8ae808dff3008d568ccf3211a184dd74d34875be567a7c2"
+    },
+    "pad": {
+      "crop_scale": 2.7,
+      "live_threshold": 0.9,
+      "min_crop_scale": 2.0,
+      "model_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/MiniFASNetV2.onnx",
+      "model_sha256": "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907",
+      "spoof_threshold": 0.2,
+      "stable_frames": 3
+    },
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "processor": "",
+    "python": "3.12.15 (main, Oct  3 2026, 01:03:07) [Clang 22.1.3 ]",
+    "python_executable": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/.venv/bin/python",
+    "raw_capture": false,
+    "score_meaning": "MiniFASNet softmax class 1, higher=LIVE; not a calibrated probability",
+    "smoothing": "Explicit frozen optimization profile; model score/quality thresholds and MiniFASNet preprocessing unchanged; validation candidate, not an accuracy pass",
+    "source_sha256": {
+      "evaluation/__init__.py": "28c415f3d0205d3808b4fdb042d3418c7907157fef22ec1fbbd45ab3c448548e",
+      "evaluation/cli.py": "68e2c57a5d2920f60ed11cf3e19b7dd5ea8472208f0b8f6c38d3748c4ecfe03b",
+      "evaluation/pad_ablation.py": "8be03e7d3961c62b2fb642010d0e45f7ee854c50b4d1041c44c9ba1e156594d3",
+      "evaluation/pad_audit_cli.py": "d1178b56727107496eaf4694e2011a5c322732c7f87f8415601d538defdcae2d",
+      "evaluation/pad_confirmation_ablation.py": "fdb01759fe89dd5a28c15b9a6d83168425c86c2bbcda46cb6f0faf9919b9f0b5",
+      "evaluation/pad_crop_capture.py": "a13b461d937639d3a122c813e67f9b506ce2a4429b55b40e1396f7471734699e",
+      "evaluation/pad_distance_audit.py": "d25464f2fca33eb18434442b52f0d134eca7b3000b4435ec9e47dd29e60a3db9",
+      "evaluation/pad_metrics.py": "1bbccf6396be68861750477769e14c991aecb7acea59146a7aa02c5cba43d92e",
+      "evaluation/pad_protocol.py": "29d822377d2167e37d08d5501ef4349f6cd9b64d41bfcd4c4bf87dc370b49509",
+      "evaluation/pad_report.py": "2603705656ba4f674e254ebad4e3193c668c71115cebbadf7a6714004b16ff01",
+      "evaluation/pad_runner.py": "2aba076b18c45f58e56b56e92a11ddcf30c62687d817e868a945d49a88da23da",
+      "evaluation/pad_score_audit.py": "cd39e661fe1da22e9b8db0f02d6f466def674340d1789271d2154905d93c4df3",
+      "evaluation/pad_settings.py": "fda4bc3087c046c8b086c886058bc09f66afb2653e2b9b970e29a659f1bcc522",
+      "evaluation/pad_trial_diagnosis.py": "2d7ed0327603107e750b39c4b4b6be9bc314b5d5d07d817cc0f576a01b0cdd7b",
+      "evaluation/team_protocol.py": "8fb3f203268b8644933dd7690be9938ef5bc5d8931b74492496a1b517a932fa7",
+      "scripts/eval_pad.sh": "5111cf08772f4256a1a6f06626aad65380217e45dc57d8ed1c9c36f81a3331c5",
+      "scripts/pad_audit.sh": "5d4ba3ab27d2bfe3eb69dc7aeff264dcfce402595cd47079433ff2473580b381",
+      "src/__init__.py": "3d9213ea14b5cd6ca6e4059d13eed5deb8ebdd1fb2b367eab5840fdb28cc8493",
+      "src/app.py": "def0800db4fdcdb94735205698a2dbdd0e90adc010a842735c7cb1576c12df3d",
+      "src/auth/__init__.py": "08bc707ad133c8296036465608e33c6bc1cf34c5e4c2e16941193968563986c2",
+      "src/auth/policy.py": "7c02323746d3c6d29803200d0d720213f86ec0e0f4fcdc521a5dd95940b3e1c0",
+      "src/camera/__init__.py": "46123bbc8d37b1116ff1bdee0dce674765734cab07bb1ed36ac8d8c1383ea874",
+      "src/camera/base.py": "c55933dab3225dd9d2e9db8948f73fdaa22c764a407f115f9774937da4780dff",
+      "src/camera/latest.py": "098098320f8485e31ac307e68ac9df0f3867c36b72e30d2f8c80bdf19759edfb",
+      "src/camera/rtsp.py": "c3044cd7d8e5c26f65ddc3f1c20743e6a1a5a482407a9aeb400ea7eaf0980ebf",
+      "src/camera/webcam.py": "67c66a7e608b30fad744dfac8f4f6c027c6c393e9766e69613ba480749f22033",
+      "src/config.py": "e45e8bf52ba167e840636a0c4d2145e72286cbb3f585e3e84adf02ed90253c6f",
+      "src/control/__init__.py": "3d71372d2c10e95971743a796ce9bbec6aa3dd01ba8e568ceb505e21aab2ebcc",
+      "src/control/ownership.py": "03f61d767fe2be38e191d70a94671291eb8961c302fa313e7e70cbcc684df52b",
+      "src/control/transport.py": "4149fe1c6613abd63eee2a18298af558b4a977ecb563c15951cb09f7711e80d6",
+      "src/core/__init__.py": "0eaaa66414c7f4f7d58c43f65913ced6b267282b938cc13699502311a9479488",
+      "src/core/types.py": "b0b68b7291901bb0d284d20a5ac73fb3f8a4da7d8c1f1e5fb949878bd9ab3cc2",
+      "src/dataset.py": "d616f28cfff4e6c1403ee58410a34584c38b8f679a03f08cd34bdb6f15230a5f",
+      "src/diagnostics.py": "6da62c510b26fa55ebf941c1e637411b40e51b3ec09ceddfc800d74f81d3f789",
+      "src/event_log.py": "7c61c0966f44ce38f46c6e4e18ce6d83ddedadf9f152439705fd12bb1d5c38d7",
+      "src/private_capture.py": "725756a70629a2a08a1bebc758d79f3689ba664fe1619515ff713b13e14f8c39",
+      "src/registry.py": "96ddf628cbf4461300e3efda3c5dd9d49a4f7d40a8454a52bd1aad914652e39a",
+      "src/session.py": "e93b1e84530db85b7e21d3dc9440ffb46125c42842131bdc47aef3a1a787497f",
+      "src/ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/ui/overlay.py": "f2683820890e88a3adedb11998b9006291847ddcb88e2c4a33dc125eb4f3c442",
+      "src/vision/__init__.py": "d50d1a52c604cba41efc9c464c8e4bb2b04a62b316c4e92fd4b186c83bcd80d1",
+      "src/vision/active_challenge.py": "8d424ebdd8af389d2ae3919ccf3e94af4ff6d1159690444e166311ac6a2d94bf",
+      "src/vision/adaptive_quality.py": "ecc396b08fa288bbc86f25456d93b7a26f78a9f4b9564876a57a9efca3efb738",
+      "src/vision/confirmed_temporal.py": "c35a45372b4bc0ee6c04fde4dfbadee61cadd3329a752e02457167470c33ad2c",
+      "src/vision/enrollment.py": "333cd70b811243a35648fd89c6dd5e3d2b1944f70999ce50b397580d25d45def",
+      "src/vision/face_detector.py": "8d4326d35ef5350c1a6f24462ae85348a89be4381185420708b3dde37e5d6fd1",
+      "src/vision/face_recognizer.py": "da06643ce63d6eae97d62f30865d5c49297494e454c8864a9f263a7e58e540d9",
+      "src/vision/liveness.py": "0da4a97a267919653658c7cb960f8a80fb6ccfec016318d69abadec8d7499060",
+      "src/vision/observation.py": "20d3d6e0de16e67888f55dfa78e03ceadcd53442aa4b1c24e7f973bfec2c288f",
+      "src/vision/passive_pad.py": "918ec8d76b4329c5c0dd1db79ff778bed7f5955ebbf3954e0c97316a53ed5546",
+      "src/vision/pipeline.py": "e4295d30d2fad2e5b1c669684ccdc7f6861c0559ae417b1fdca00e7e0cbe6d6f",
+      "src/vision/temporal_decision.py": "17dc73b68384b836b6132b248a8c8653f0123ce29bc418582d3e2a85eecb0246",
+      "src/vision/track_liveness.py": "cdcb9ecfba2746ffca2d9e4cc97cf4c77ff43b21c96f4303130ccacf05cdd51c",
+      "src/vision/tracker.py": "70920e533e0ac153f051ad4b63e2e1b7399e23c376703da7c5748da07cb2a066"
+    },
+    "valid_processed_definition": "Final LIVE/SPOOF only; UNKNOWN (including gray zone), NO_FACE, ERROR are non-response"
+  },
+  "fingerprint_sha256": "270edf54078622fb11442635c02ccead217c73d61934528eab6d13573d4e3794",
+  "manifest_sha256": "0a715431ad7b4424899d3abbbf9b0e2608cd0bab196a9be97869d2a9d05f9bfa",
+  "validation": null,
+  "source_split_declaration": "Operator must use new test assets/sessions, never pilot/training material",
+  "conditions": "Planned values, must be set physically before each trial; use notes for deviations",
+  "optimization": {
+    "path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/config/pad_optimization.yaml",
+    "profile": "temporal_negative_latch",
+    "settings": {
+      "decision_policy": "temporal_v2",
+      "profile": "temporal_negative_latch",
+      "quality": {
+        "max_retry_pixels": 8000000,
+        "merge_iou": 0.5,
+        "multiscale_retry": false,
+        "retry_scales": [
+          1.5,
+          2.0
+        ]
+      },
+      "temporal": {
+        "final_negative_latch": true,
+        "hold_spoof": true,
+        "keep_scored_gray": true,
+        "max_gap_ms": 500,
+        "min_live_frames": 3,
+        "min_live_ms": 250,
+        "min_spoof_frames": 3,
+        "min_spoof_ms": 250,
+        "spoof_hold_ms": 500,
+        "window_ms": 1000
+      },
+      "tracking": true
+    },
+    "sha256": "f952033d065ee65ca8ae808dff3008d568ccf3211a184dd74d34875be567a7c2"
+  }
+}

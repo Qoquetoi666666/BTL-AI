@@ -1,0 +1,16 @@
+{
+  "recorded_at_utc": "2026-12-10T12:13:07.398766+00:00",
+  "trial_ids": [
+    "T04_P01_009",
+    "T04_P01_010",
+    "T04_P01_011",
+    "T04_P01_012"
+  ],
+  "operator_reply": "Đúng, cả 4 lượt đều như vậy",
+  "status": "OPERATOR_CONFIRMED_CONTINUOUS_REPLAY_ONLY",
+  "raw_csv_sha256": {
+    "trials.csv": "dc8ed906030d051bc85504afcca706da470330100c887a87c150dbe14445d06f",
+    "frame_predictions.csv": "db1c62ad1e189958cbf7b5074b7d8cdcd92bb3985bec07970d57c6780b2be563"
+  },
+  "interpretation": "Operator confirms continuously moving video and real face outside throughout all four previous trials; no independent raw recording. Numeric outcomes and all nonresponses retained unchanged."
+}

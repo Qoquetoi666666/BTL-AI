@@ -1,0 +1,9 @@
+{
+  "case_id": "C03",
+  "confirmed_at_utc": "2026-12-12T01:40:50.285120+00:00",
+  "track_1_role": "REAL_FACE",
+  "phone_quality_issue": true,
+  "description": "Phone photo small, glare, blurred or out of frame",
+  "source": "User post-trial review; no pixel recording available",
+  "status": "MIXED_SCENARIO_NOT_VALIDATED"
+}

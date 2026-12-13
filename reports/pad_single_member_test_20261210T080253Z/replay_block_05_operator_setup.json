@@ -1,0 +1,21 @@
+{
+  "recorded_at_utc": "2026-12-10T12:16:07.421452+00:00",
+  "operator_reply": "Đã bố trí xong và PLAY từ đầu, chạy 4 lượt cuối",
+  "trial_ids": [
+    "T04_P01_017",
+    "T04_P01_018",
+    "T04_P01_019",
+    "T04_P01_020"
+  ],
+  "setup": "Same held-out video_TEST_T01_120s.webm restarted from beginning on phone; continuous motion; real face outside throughout; normal light; phone turned right approximately15deg, approximately80cm from webcam",
+  "measurements": "Operator-declared content/playback/physical setup; distance/angle/illumination not independently measured; numeric logs cannot independently verify on-device continuous motion",
+  "source_id": "sha256_263e6cbaf92fb6727fb5f4d369032abdb17d4458971dd7e8451b5dcc5db59420",
+  "local_source_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/video_TEST_T01_120s.webm",
+  "local_source_sha256": "244a3afe8ac88b36f2167385a820a5de217efdbc5c625ec5e6329aca2dae0162",
+  "derivation": "Repeated stream-copy helper from same original test source; not independent new media",
+  "countdown_seconds": 5,
+  "duration_seconds": 8,
+  "raw_camera_capture": false,
+  "model_threshold_changes": false,
+  "stop_on_error": true
+}

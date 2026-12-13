@@ -1,0 +1,68 @@
+{
+  "scope": "Prespecified replay retries with120s helper, same source; post-series operator confirmation pending",
+  "trials": [
+    {
+      "trial_id": "T04_P01_001_R001",
+      "final": "SPOOF",
+      "fps": 18.560337292898556,
+      "frames": 149,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "LOW_QUALITY": 118,
+        "SPOOF_THRESHOLD_MET": 31
+      }
+    },
+    {
+      "trial_id": "T04_P01_002_R001",
+      "final": "SPOOF",
+      "fps": 20.542458018190054,
+      "frames": 165,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "LOW_QUALITY": 145,
+        "SPOOF_THRESHOLD_MET": 20
+      }
+    },
+    {
+      "trial_id": "T04_P01_003_R001",
+      "final": "SPOOF",
+      "fps": 17.358906093051637,
+      "frames": 140,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "LOW_QUALITY": 103,
+        "SPOOF_THRESHOLD_MET": 37
+      }
+    },
+    {
+      "trial_id": "T04_P01_004_R001",
+      "final": "SPOOF",
+      "fps": 16.489162981999456,
+      "frames": 132,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "SPOOF_THRESHOLD_MET": 132
+      }
+    },
+    {
+      "trial_id": "T04_P01_005_R001",
+      "final": "SPOOF",
+      "fps": 16.553328519663108,
+      "frames": 133,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "SPOOF_THRESHOLD_MET": 133
+      }
+    }
+  ],
+  "raw_outcomes": {
+    "SPOOF": 5
+  },
+  "old_five_replay_unverified": true,
+  "model_threshold_unchanged": true
+}

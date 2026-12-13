@@ -1,0 +1,15 @@
+benchmark:
+  duration_seconds: 10
+  warmup_frames: 10
+camera:
+  backend: auto
+  device: 999
+  fps: 30
+  height: 480
+  width: 640
+logging:
+  directory: logs/private
+preview:
+  mirror: true
+  window_title: BTL AI - Webcam baseline
+stage: 0

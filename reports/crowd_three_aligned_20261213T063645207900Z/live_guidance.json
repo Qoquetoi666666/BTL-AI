@@ -1,0 +1,19 @@
+{
+  "created_utc": "2026-12-13T06:37:17.172583+00:00",
+  "observed_frames": 191,
+  "last_face_sizes": {
+    "ID1": [
+      127,
+      167
+    ],
+    "ID2": [
+      76,
+      95
+    ],
+    "ID3": [
+      46,
+      58
+    ]
+  },
+  "advice": "ID3 move closer to reach 80px face width; avoid standing behind other people; adaptive operator guidance during trial, not controlled layout."
+}

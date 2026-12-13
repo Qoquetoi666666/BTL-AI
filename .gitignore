@@ -4,15 +4,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-data/raw/
-data/processed/
-models/private/
-models/public_models/*.part
-/logs/
-/outputs/
-/reports/
-.env
-.env.*
 .DS_Store
-web/face-collection/dist/server/*
-!web/face-collection/dist/server/index.js

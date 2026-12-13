@@ -1,0 +1,24 @@
+{
+  "checks": {
+    "frozen_fingerprint_matches_current_code_config_model_environment": true,
+    "planned_originals_attempted": true,
+    "retained_attempts_and_retries": true,
+    "every_recorded_frame_causally_replayed": true,
+    "no_pending_trial": true,
+    "review_excludes_only_five_procedurally_unverified_replay_originals": true,
+    "review_retains_all_four_nonresponses": true,
+    "all_five_confirmed_replay_retries_present": true,
+    "original_trial_frame_metadata_and_operator_evidence_hashes_unchanged": true
+  },
+  "input_sha256": {
+    "trials.csv": "6c9d5eadcc1f16fe6d74b3077594e56eb9cb2745aa06a6c5b9202578f5297b3e",
+    "frame_predictions.csv": "8b04368ce01a596579e30f9a92cda9f93feb3d046ac140e3ff1575f9eccb97f1",
+    "config.json": "4629d9715327ef45bb6b1c90a6dc1e43fd0326bb5b2b4697523de7da14cd506b",
+    "manifest.json": "e22b6dddb6e86dcdf1da84261d31b389c87d534bbede3cf47dc38c289d357e75",
+    "replay_operator_review_final.json": "954d5a9ae23f148d9a81744fca562ec40cee60e6e4ab2662ca405ec615ccb4f0",
+    "replay_continuous_operator_review.json": "39093e1cbb2cd59177904b27e389527bae8a8009168050610e639682ccebbfd0",
+    "print_operator_review.json": "bf826e9db43a9cfbf413f1bec234f09ece75252f75d5eea97d52d96037fa24d8",
+    "print_source_binding.json": "c71c029a2b86d3ab3a46c0936bbb975cd090a5fa79f74b974f4aa7e1de65cccd",
+    "replay_retry_predeclaration.json": "85e8fcb8a9bf6b361d61b484e2a6ac11316f69d2553453d3523c7e53a3906168"
+  }
+}

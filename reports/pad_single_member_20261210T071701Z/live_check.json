@@ -1,0 +1,104 @@
+{
+  "scope": "ONE_OPERATOR_DIRECT_LIVE_CHECK_ONLY; ground truth operator-declared; no identity/authentication/attack evaluation",
+  "run_id": "pad_pilot_20261210T071701_b088a361",
+  "attempts": 4,
+  "planned_original_ids_completed": 3,
+  "planned_trial_total": 20,
+  "frames": 636,
+  "final_outcomes": {
+    "UNKNOWN": 1,
+    "LIVE": 3
+  },
+  "raw_images_saved": false,
+  "raw_video_saved": false,
+  "model_or_threshold_changes": false,
+  "results": [
+    {
+      "trial_id": "T01_P01_001",
+      "final_decision": "UNKNOWN",
+      "frames": 180,
+      "avg_fps": 22.35814080220861,
+      "pad_labels": {
+        "UNKNOWN": 180
+      },
+      "pad_reasons": {
+        "INSUFFICIENT_CONTEXT": 180
+      },
+      "temporal_labels": {
+        "UNKNOWN": 180
+      },
+      "first_live_from_first_quality_arrival_ms": null,
+      "spoof_veto": false,
+      "camera_closed": true
+    },
+    {
+      "trial_id": "T01_P01_001_R001",
+      "final_decision": "LIVE",
+      "frames": 126,
+      "avg_fps": 15.67329010651818,
+      "pad_labels": {
+        "LIVE": 125,
+        "UNKNOWN": 1
+      },
+      "pad_reasons": {
+        "LIVE_THRESHOLD_MET": 125,
+        "INCONCLUSIVE_SCORE": 1
+      },
+      "temporal_labels": {
+        "UNKNOWN": 6,
+        "LIVE": 120
+      },
+      "first_live_from_first_quality_arrival_ms": 322,
+      "spoof_veto": false,
+      "camera_closed": true
+    },
+    {
+      "trial_id": "T01_P01_002",
+      "final_decision": "LIVE",
+      "frames": 185,
+      "avg_fps": 23.05406666269551,
+      "pad_labels": {
+        "LIVE": 172,
+        "UNKNOWN": 13
+      },
+      "pad_reasons": {
+        "LIVE_THRESHOLD_MET": 172,
+        "INSUFFICIENT_CONTEXT": 13
+      },
+      "temporal_labels": {
+        "UNKNOWN": 38,
+        "LIVE": 147
+      },
+      "first_live_from_first_quality_arrival_ms": 317,
+      "spoof_veto": false,
+      "camera_closed": true
+    },
+    {
+      "trial_id": "T01_P01_003",
+      "final_decision": "LIVE",
+      "frames": 145,
+      "avg_fps": 18.00714299922128,
+      "pad_labels": {
+        "LIVE": 143,
+        "UNKNOWN": 2
+      },
+      "pad_reasons": {
+        "LIVE_THRESHOLD_MET": 143,
+        "INSUFFICIENT_CONTEXT": 2
+      },
+      "temporal_labels": {
+        "UNKNOWN": 11,
+        "LIVE": 134
+      },
+      "first_live_from_first_quality_arrival_ms": 296,
+      "spoof_veto": false,
+      "camera_closed": true
+    }
+  ],
+  "limitations": [
+    "Single subject and session, not independent generalization evidence",
+    "Distance after repositioning was not measured; manifest 60cm is a planned condition only",
+    "Trial CSV decision_latency_ms measures deadline; first-live delay is recorded separately here",
+    "No attack trials yet; APCER and APNRR not evaluated; pilot incomplete"
+  ]
+}

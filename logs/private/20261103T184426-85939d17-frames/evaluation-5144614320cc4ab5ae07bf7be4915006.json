@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "private_passive_pad_capture_evaluation",
+  "created_at_utc": "2026-11-03T18:46:51.633295+00:00",
+  "source_index": "index.jsonl",
+  "source_index_sha256": "9cb4034c7df4da8c5aae37a8726a70048399e5729e1938dd1f95cf027f0c278d",
+  "pad_config": {
+    "model_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/MiniFASNetV2.onnx",
+    "model_sha256": "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907",
+    "crop_scale": 2.7,
+    "min_crop_scale": 2.0,
+    "live_threshold": 0.9,
+    "spoof_threshold": 0.2,
+    "stable_frames": 3
+  },
+  "pad_backend": "PassivePAD",
+  "injected_pad": false,
+  "image_count": 1,
+  "prediction_count": 1,
+  "case_image_counts": {
+    "replay_video": 1
+  },
+  "case_prediction_counts": {
+    "replay_video": {
+      "LIVE": 0,
+      "SPOOF": 1,
+      "UNCERTAIN": 0
+    }
+  },
+  "recorded_passive_status_counts": {
+    "LIVE": 0,
+    "SPOOF": 1,
+    "UNCERTAIN": 0
+  },
+  "reevaluated_passive_status_counts": {
+    "LIVE": 0,
+    "SPOOF": 1,
+    "UNCERTAIN": 0
+  },
+  "reevaluated_scored_count": 1,
+  "reevaluated_live_score_range": {
+    "min": 0.006103471941069777,
+    "max": 0.006103471941069777
+  },
+  "images": [
+    {
+      "image": "frame-000000.png",
+      "frame_id": 112,
+      "timestamp_ms": 17084672,
+      "test_case": "replay_video",
+      "image_sha256": "92dcd61ecf5193df2de99eb6899986d403894eaa406113fbb6eef9a06ff8dbe0",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.006103471941069777,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.006103471941069777,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    }
+  ],
+  "auth_status": "LOCKED",
+  "decision": "DENY",
+  "commands_emitted": 0,
+  "interpretation": "Passive PAD reevaluation only; no identity, active challenge or authorization is reevaluated. These are selected previously PAD-scored frames, not independent trials or an accuracy estimate. Test-case labels are supplied by the operator, not inferred ground truth. A passive LIVE result does not establish liveness or grant motor permission."
+}

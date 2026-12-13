@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-10T08:04:38.395980+00:00",
+  "operator_reply": "Đã bố trí xong, bắt đầu 4 lượt LIVE",
+  "trial_ids": [
+    "T01_P01_001",
+    "T01_P01_002",
+    "T01_P01_003",
+    "T01_P01_004"
+  ],
+  "setup": "Direct real face only; phone/paper removed; normal lighting; frontal; approximately60cm with headroom",
+  "measurements": "Operator-declared physical setup; distance/angle/illumination not independently measured",
+  "countdown_seconds": 5,
+  "duration_seconds": 8,
+  "raw_camera_capture": false,
+  "model_threshold_changes": false,
+  "stop_on_error": true
+}

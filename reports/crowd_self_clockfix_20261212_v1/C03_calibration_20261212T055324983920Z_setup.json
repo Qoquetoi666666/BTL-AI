@@ -1,0 +1,10 @@
+{
+  "scope": "FRAMING_ONLY_NOT_PAD_TRIAL",
+  "repeat_of": "C03_calibration_20261212T055143543618Z",
+  "duration_seconds": 30,
+  "operator_ready": true,
+  "operator_statement": "Đã đóng OBS, chạy lại preview",
+  "save_media": false,
+  "declared_at_utc": "2026-12-12T05:53:24.983941+00:00",
+  "runtime_changes": false
+}

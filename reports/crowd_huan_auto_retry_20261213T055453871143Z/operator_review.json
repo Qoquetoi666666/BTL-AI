@@ -1,0 +1,9 @@
+{
+  "true_track_2_confirmed_real_huan": true,
+  "no_head_turn_sequence_required_confirmed": true,
+  "real_people_declared": 2,
+  "phone_present_declared": false,
+  "exact_statement_true": "Đúng, TRUE bám Huấn và không cần quay đầu",
+  "exact_statement_composition": "Chỉ Huấn và một người thật khác",
+  "per_frame_outsider_track_mapping": "NOT_INDEPENDENTLY_CONFIRMED"
+}

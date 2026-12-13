@@ -1,0 +1,47 @@
+{
+  "created_at_utc": "2026-12-10T07:33:12.510456+00:00",
+  "scope": "P01 partial pilot; includes all setup failures; no train or authorization",
+  "attempts": 13,
+  "planned_ids_completed": 11,
+  "planned_total": 20,
+  "groups": {
+    "NONE": {
+      "attempts": 4,
+      "outcomes": {
+        "UNKNOWN": 1,
+        "LIVE": 3
+      },
+      "ever_temporal_live": 3,
+      "ever_passive_live": 3,
+      "frames": 636
+    },
+    "PHONE_PHOTO": {
+      "attempts": 4,
+      "outcomes": {
+        "NO_FACE": 1,
+        "SPOOF": 3
+      },
+      "ever_temporal_live": 0,
+      "ever_passive_live": 0,
+      "frames": 551
+    },
+    "REPLAY_VIDEO": {
+      "attempts": 5,
+      "outcomes": {
+        "SPOOF": 5
+      },
+      "ever_temporal_live": 0,
+      "ever_passive_live": 0,
+      "frames": 658
+    },
+    "PRINT": {
+      "attempts": 0,
+      "outcomes": {},
+      "ever_temporal_live": 0,
+      "ever_passive_live": 0,
+      "frames": 0
+    }
+  },
+  "post_replay_attestation": "PENDING_OPERATOR_REPLY",
+  "raw_capture": false
+}

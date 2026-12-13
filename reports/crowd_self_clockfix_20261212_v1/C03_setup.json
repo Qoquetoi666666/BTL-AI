@@ -1,0 +1,20 @@
+{
+  "case_id": "C03",
+  "presentation": "REAL_SELF_PLUS_PHONE_PHOTO_SELF",
+  "declared_ground_truth": "MIXED_NOT_A_SOLO_PAD_TRIAL",
+  "face_identities": [
+    "xuan_huan",
+    "xuan_huan"
+  ],
+  "expected_presentations": [
+    "REAL_FACE",
+    "STATIC_PHONE_PHOTO"
+  ],
+  "operator_ready": true,
+  "declaration_source": "User confirmed ready with real face and phone photo both visible",
+  "declared_at_utc": "2026-12-12T01:37:02.537498+00:00",
+  "duration_seconds": 60,
+  "save_media": false,
+  "per_track_ground_truth": "NOT_ASSIGNED; needs operator review of IDs/positions",
+  "code_commit": "9315ff8ca8f5f0195737f161b408203db053868c"
+}

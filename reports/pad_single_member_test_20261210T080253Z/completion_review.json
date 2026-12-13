@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-10T12:24:08.018683+00:00",
+  "run_id": "pad_test_20261210T080254_5c124bd3",
+  "input_sha256": {
+    "trials.csv": "d238fa99c8e7f8e66b9b5ac2d70a343a99f4ba760025f6d562ebf72e5982a1e2",
+    "frame_predictions.csv": "1db83ab4580b0d59dd74d36ecfb72f65861b82996805937d14bc3fc150181745",
+    "config.json": "da7f31aacb58cbd9dbfb36e6ffd0707ac7f7c95ce9f1a39561033112e88523f9",
+    "manifest.json": "ef6af02b88bc5ff34524f3166f729a4f3592de6fefd1a186dccaffea8111e1d7"
+  },
+  "fingerprint_sha256": "2e7925703b90236e68e11f0f329f896c77909133a6a1551df897713447eaa99a",
+  "measurement_commit": "e856e18bb1790b4543ec62f9447ec39a605a5ef8",
+  "meaning": "All80 planned IDs attempted, no retries, numeric evidence sealed by hashes; not an accuracy/standards/grade pass",
+  "protocol_unverified_trial_ids": [
+    "T03_P01_018"
+  ],
+  "all_replay_blocks_confirmed_by_operator": true
+}

@@ -1,0 +1,99 @@
+{
+  "scope": "One participant, one static phone-photo source, one session; operator-declared presentation",
+  "attempts": 4,
+  "results": [
+    {
+      "trial_id": "T03_P01_001",
+      "decision": "NO_FACE",
+      "frames": 152,
+      "fps": 18.958271898008714,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "NO_FACE": 152
+      },
+      "temporal_reasons": {
+        "NO_CURRENT_FACE": 152
+      },
+      "first_spoof_from_first_quality_arrival_ms": null
+    },
+    {
+      "trial_id": "T03_P01_001_R001",
+      "decision": "SPOOF",
+      "frames": 132,
+      "fps": 16.45843856050057,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "LOW_QUALITY": 76,
+        "SPOOF_THRESHOLD_MET": 56
+      },
+      "temporal_reasons": {
+        "LOW_QUALITY": 70,
+        "SPOOF_STABILIZING": 40,
+        "SUSTAINED_SPOOF": 16,
+        "RECENT_SPOOF_DURING_QUALITY_SKIP": 6
+      },
+      "first_spoof_from_first_quality_arrival_ms": 808
+    },
+    {
+      "trial_id": "T03_P01_002",
+      "decision": "SPOOF",
+      "frames": 138,
+      "fps": 17.137539868781563,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "SPOOF_THRESHOLD_MET": 77,
+        "LOW_QUALITY": 60,
+        "NO_FACE": 1
+      },
+      "temporal_reasons": {
+        "SPOOF_STABILIZING": 48,
+        "SUSTAINED_SPOOF": 29,
+        "RECENT_SPOOF_DURING_QUALITY_SKIP": 29,
+        "NO_CURRENT_FACE": 1,
+        "LOW_QUALITY": 31
+      },
+      "first_spoof_from_first_quality_arrival_ms": 294
+    },
+    {
+      "trial_id": "T03_P01_003",
+      "decision": "SPOOF",
+      "frames": 129,
+      "fps": 16.069445226177464,
+      "ever_temporal_live": false,
+      "ever_passive_live": false,
+      "reasons": {
+        "NO_FACE": 32,
+        "LOW_QUALITY": 46,
+        "SPOOF_THRESHOLD_MET": 51
+      },
+      "temporal_reasons": {
+        "NO_CURRENT_FACE": 32,
+        "LOW_QUALITY": 34,
+        "TRACK_REACQUIRED": 1,
+        "SPOOF_STABILIZING": 27,
+        "SUSTAINED_SPOOF": 24,
+        "RECENT_SPOOF_DURING_QUALITY_SKIP": 11
+      },
+      "first_spoof_from_first_quality_arrival_ms": 1494
+    }
+  ],
+  "final_outcomes": {
+    "NO_FACE": 1,
+    "SPOOF": 3
+  },
+  "non_response_attempts": 1,
+  "ever_temporal_live_attempts": 0,
+  "ever_passive_live_attempts": 0,
+  "model_or_threshold_changes": false,
+  "raw_media_saved": false,
+  "setup_preview": "logs/private/20261210T072518-d76ff3bc.json",
+  "limits": [
+    "Initial NO_FACE retained, not a correct SPOOF classification",
+    "Position and zoom changed during setup; distance/brightness not independently measured",
+    "Repeated same source is not independent or formal accuracy evidence",
+    "Replay and PRINT not measured in this stage; no training or authorization"
+  ]
+}

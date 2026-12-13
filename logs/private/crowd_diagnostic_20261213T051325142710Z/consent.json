@@ -1,0 +1,11 @@
+{
+  "kind": "CONSENTED_CROWD_DIAGNOSTIC_V1",
+  "all_visible_participants_consented": true,
+  "operator_statement": "Mọi người đồng ý, đã sẵn sàng chụp chẩn đoán",
+  "maximum_images": 10,
+  "maximum_seconds": 20,
+  "local_only": true,
+  "upload_allowed": false,
+  "purpose": "Inspect multi-face PAD context; not accuracy or enrollment data",
+  "config_sha256": "900a3c5766e48942813b7bd54a2f21ac99a01e63cdd360c9012d8901ab8bc277"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "pad_distance_20261104T092610_1851ea36",
+  "trial_id": "T02_P01_D100_003",
+  "recorded_at_utc": "2026-11-04T13:26:16.708207+00:00",
+  "source": "OPERATOR_CONFIRMATION_IN_CHAT",
+  "operator_confirmation": "Real face briefly entered the webcam frame during the printed-photo presentation.",
+  "numeric_observation": {
+    "multi_face_frames": 5,
+    "frame_indices": [
+      107,
+      108,
+      109,
+      110,
+      111
+    ],
+    "max_faces": 2,
+    "arrival_ms_from_first_frame": [
+      5872,
+      6082
+    ]
+  },
+  "limits": "Operator confirmation, not independent pixel verification or identification of each detected face.",
+  "retained_original_result": "UNKNOWN / MULTI_FACE_CONTAMINATION",
+  "data_policy": "Separate procedural annotation; no ground truth, CSV, notes, fingerprint or decision changed.",
+  "original_input_sha256": {
+    "config.json": "0ef59230551243a13eb0fd6dbb86ed66aa3aa531c12c5b6a62008c1b6712c881",
+    "manifest.json": "70aa982f4403eac22e5961cacae420d4200dab3cd9c5d6d3a5773a5145cba631",
+    "trials.csv": "bbc6c3bf2db0980accf416a743afc4e663d587a36fc6a5f715052d26e1facc79",
+    "frame_predictions.csv": "cd6e9fb760d5494d7c917b8b9f57e4e935bd386f8ea50ab5fa707d73c3f015e7"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "case_id": "C01_R001",
+  "repeat_of": "C01",
+  "status": "MEASURED_CHALLENGE_PASSED_AUTH_BLOCKED_CLOCK_BUG",
+  "session_id": "20261212T012318-e6d68c99",
+  "operator_declared_ground_truth": "LIVE",
+  "expected_identity": "xuan_huan",
+  "frames": 1275,
+  "measured_seconds": 90.035341,
+  "fps": 14.161,
+  "verdict_counts": {
+    "TRUE": 0,
+    "FALSE": 0,
+    "SPOOF": 0,
+    "PENDING": 1271,
+    "UNKNOWN": 4
+  },
+  "identity_counts": {
+    "UNKNOWN": 4,
+    "xuan_huan": 1271
+  },
+  "passive_counts": {
+    "LIVE": 1275
+  },
+  "challenge_counts": {
+    "NOT_STARTED": 7,
+    "ACTIVE": 892,
+    "FAILED": 2,
+    "COOLDOWN": 92,
+    "PASSED": 280,
+    "EXPIRED": 2
+  },
+  "liveness_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 4,
+    "WAITING_FOR_POSE": 784,
+    "HOLDING_POSE": 92,
+    "STEP_COMPLETED": 16,
+    "STEP_TIMEOUT": 2,
+    "CHALLENGE_REQUIRED": 95,
+    "PAD_AND_CHALLENGE_PASSED": 280,
+    "VALIDITY_EXPIRED": 2
+  },
+  "authorization_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 4,
+    "CHALLENGE_PENDING": 892,
+    "LIVENESS_NOT_CONFIRMED": 99,
+    "INVALID_LIVENESS_DEADLINE": 2,
+    "REAUTH_REQUIRED": 278
+  },
+  "ever_armed": false,
+  "max_challenge_step": 7,
+  "max_faces": 1,
+  "final_verdicts": [
+    {
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "label": "PENDING",
+      "identity": "xuan_huan",
+      "reason": "LIVENESS_NOT_CONFIRMED"
+    }
+  ],
+  "root_cause": {
+    "first_passed_frame_id": 672,
+    "frame_timestamp_ms": 3237010,
+    "published_deadline_ms": 3247052,
+    "source_deadline_upper_bound_ms": 3247010,
+    "excess_ms": 42,
+    "policy_reason": "INVALID_LIVENESS_DEADLINE"
+  },
+  "commands_emitted": 0,
+  "errors": [],
+  "camera_closed": true,
+  "media_saved": false,
+  "raw_paths": {
+    "summary": "logs/private/20261212T012318-e6d68c99.json",
+    "frames": "logs/private/20261212T012318-e6d68c99.jsonl"
+  },
+  "raw_sha256": {
+    "summary": "8f2fe9d73fefb7c254e7a3a8b688d3ca0d4b5267ca3030824cdb916d5c195224",
+    "frames": "d97a3d0076e30ce6549e206134c8423183d1d6ac18fef59c6280c99cc7331a94"
+  },
+  "scope": "Single genuine validation; no outsider/attack/crowd performance measured; raw results retained"
+}

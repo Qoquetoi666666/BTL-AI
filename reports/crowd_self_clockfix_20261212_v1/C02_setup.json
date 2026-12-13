@@ -1,0 +1,17 @@
+{
+  "case_id": "C02",
+  "presentation": "PHONE_PHOTO_SELF",
+  "declared_ground_truth": "SPOOF",
+  "face_identity": "xuan_huan",
+  "operator_ready": true,
+  "operator_declaration": "Static enlarged phone photo only; real face outside webcam",
+  "declaration_source": "User confirmation in chat",
+  "declared_at_utc": "2026-12-12T01:33:44.408683+00:00",
+  "approximate_distance_cm": [
+    60,
+    80
+  ],
+  "duration_seconds": 60,
+  "save_media": false,
+  "code_commit": "9315ff8ca8f5f0195737f161b408203db053868c"
+}

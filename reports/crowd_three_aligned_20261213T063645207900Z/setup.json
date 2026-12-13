@@ -1,0 +1,14 @@
+{
+  "source_commit": "22372a0",
+  "operator_ready_statement": "Đã đủ ba mặt cùng hàng, chạy 30 giây",
+  "requested_layout": "three frontal, nonoverlapping faces; each approximately 80-120 px wide and 100-160 px tall",
+  "capture_media": false,
+  "command": [
+    "bash",
+    "scripts/crowd_huan_auto.sh",
+    "--seconds",
+    "30",
+    "--webcam-format",
+    "YUYV"
+  ]
+}

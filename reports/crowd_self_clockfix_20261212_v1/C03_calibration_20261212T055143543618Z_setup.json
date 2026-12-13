@@ -1,0 +1,9 @@
+{
+  "scope": "FRAMING_ONLY_NOT_PAD_TRIAL",
+  "duration_seconds": 30,
+  "operator_ready": true,
+  "operator_statement": "oke chạy tiếp đi",
+  "save_media": false,
+  "declared_at_utc": "2026-12-12T05:51:43.544209+00:00",
+  "runtime_changes": false
+}

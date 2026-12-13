@@ -1,0 +1,16 @@
+{
+  "recorded_at_utc": "2026-12-10T07:48:12.704534+00:00",
+  "operator_ready": "Video đang chạy từ đầu, mặt thật ngoài khung — bắt đầu đo",
+  "parents": [
+    "T04_P01_001",
+    "T04_P01_002",
+    "T04_P01_003",
+    "T04_P01_004",
+    "T04_P01_005"
+  ],
+  "planned_retries": 5,
+  "helper_derivation": "outputs/pad_replay_continuous_20261210/derivation.json",
+  "source_asset_id": "sha256_d3ceb4237c566f441934a96cd397cc4b65342b51b7fff6252107d4bdcdff3757",
+  "scope": "Five prespecified linked retries; same underlying source, not new independent assets; no deletion/relabelling of originals",
+  "post_series_confirmation": "REQUIRED"
+}

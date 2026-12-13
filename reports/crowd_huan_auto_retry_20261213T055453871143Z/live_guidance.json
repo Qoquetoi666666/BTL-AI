@@ -1,0 +1,5 @@
+{
+  "instruction": "Lùi nhẹ, để mặt nhỏ hơn và chừa khoảng trống quanh đầu; không yêu cầu quay đầu",
+  "trigger": "Current matched track reported INSUFFICIENT_CONTEXT",
+  "source_configuration_changed": false
+}

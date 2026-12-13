@@ -1,0 +1,20 @@
+{
+  "recorded_at_utc": "2026-12-10T11:58:38.280806+00:00",
+  "operator_reply": "Đã bố trí xong, bắt đầu 4 lượt ảnh tĩnh cuối",
+  "trial_ids": [
+    "T03_P01_017",
+    "T03_P01_018",
+    "T03_P01_019",
+    "T03_P01_020"
+  ],
+  "setup": "Same held-out photo_TEST_T01.jpg displayed statically on phone; direct real face outside throughout; normal light; phone turned right approximately15deg, approximately80cm from webcam",
+  "measurements": "Operator-declared phone content/physical setup; distance/angle/illumination not independently measured; local source hash does not independently verify phone display contents",
+  "source_id": "sha256_5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+  "local_source_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/photo_TEST_T01.jpg",
+  "local_source_sha256": "5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+  "countdown_seconds": 5,
+  "duration_seconds": 8,
+  "raw_camera_capture": false,
+  "model_threshold_changes": false,
+  "stop_on_error": true
+}

@@ -1,0 +1,23 @@
+{
+  "declared_participants": 3,
+  "purpose": "UI crop guidance and requested side-by-side layout retry; no acceptance policy changes",
+  "requested_layout": "face heights approximately 100-160 px in 640x480; separate faces horizontally",
+  "record_media": false,
+  "source_sha256": {
+    "src/ui/overlay.py": "348d5d99e02cfad109e211d145579189c56a96e80d3eb8427ed0c5ffdcf126a5",
+    "src/vision/observation.py": "e2fb853019bde1787161bfb5508440fa2caa7cb7b019afb04e51d10d961f72eb",
+    "src/vision/pipeline.py": "58ec9402aa4d71626eb627e0cfc850475299f79c8e0774a7fec5fe786798a7bd",
+    "src/core/types.py": "7ebe932e0418fee87006c0b4355fe4d2323635215082aeb8d02111296fc22850",
+    "src/camera/webcam.py": "c130d27f0fcfca87485d04fabaa3f59e30efbe0fe757402eb3560064dab2718e",
+    "src/app.py": "803bd55a64d3617b81258e5e7ffa470fe190e341e57597eef3cb2300be62dbba",
+    "config/crowd_huan_recovery_candidate.yaml": "f21542a959c9b8bd9829dbe267ad9c39695f03bb007c675d9b3895af1090aa66"
+  },
+  "command": [
+    "bash",
+    "scripts/crowd_huan_auto.sh",
+    "--seconds",
+    "60",
+    "--webcam-format",
+    "YUYV"
+  ]
+}

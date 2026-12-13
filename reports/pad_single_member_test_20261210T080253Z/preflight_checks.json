@@ -1,0 +1,20 @@
+{
+  "recorded_at_utc": "2026-12-10T08:03:21.518445+00:00",
+  "planned": 80,
+  "attempted": 0,
+  "groups_and_condition_blocks": "PASS",
+  "frozen_fingerprint": "MATCH",
+  "pilot_raw_csv_hashes": "UNCHANGED",
+  "held_out_source_bytes": "MATCH",
+  "source_media_decoded": false,
+  "source_person_confirmation": "REQUIRED_BEFORE_ATTACK_PRESENTATION",
+  "physical_live_setup": "AWAIT_OPERATOR",
+  "first_block": [
+    "T01_P01_001",
+    "T01_P01_002",
+    "T01_P01_003",
+    "T01_P01_004"
+  ],
+  "no_raw_camera_capture": true,
+  "no_model_or_threshold_changes": true
+}

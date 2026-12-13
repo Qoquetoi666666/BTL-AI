@@ -1,0 +1,17 @@
+{
+  "recorded_at_utc": "2026-12-10T08:12:34.913876+00:00",
+  "operator_reply": "Đã bố trí xong, bắt đầu 4 lượt tiếp",
+  "trial_ids": [
+    "T01_P01_009",
+    "T01_P01_010",
+    "T01_P01_011",
+    "T01_P01_012"
+  ],
+  "setup": "Direct real face only; reduced frontal lighting but face visible; approximately60cm; head turned right approximately15deg per planned +15",
+  "measurements": "Operator-declared setup; distance/angle/illumination not independently measured",
+  "countdown_seconds": 5,
+  "duration_seconds": 8,
+  "raw_camera_capture": false,
+  "model_threshold_changes": false,
+  "stop_on_error": true
+}

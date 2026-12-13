@@ -1,0 +1,176 @@
+{
+  "stage": 4,
+  "mode": "auth_preview",
+  "status": "completed",
+  "auth_status": "LOCKED",
+  "decision": "DENY",
+  "protocol_status": "NOT_CONFIGURED",
+  "commands_emitted": 0,
+  "requested_duration_seconds": 60.0,
+  "warmup_frames_requested": 10,
+  "warmup_frames_read": 10,
+  "frames_read": 734,
+  "measured_seconds": 60.080814,
+  "measured_fps": 12.217,
+  "read_latency_ms": {
+    "p50": 0.6379594997270033,
+    "p95": 1.1568205003641197
+  },
+  "actual_frame_sizes": [
+    [
+      640,
+      480
+    ]
+  ],
+  "camera": {
+    "device": 0,
+    "backend": {
+      "requested": "auto",
+      "reported": "V4L2"
+    },
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "reported": {
+      "width": 640.0,
+      "height": 480.0,
+      "fps": 30.0
+    },
+    "warnings": [],
+    "is_open": true
+  },
+  "errors": [],
+  "timestamp_semantics": "Monotonic host arrival after read; not sensor exposure time",
+  "latency_semantics": "Time spent in read(), not camera-to-command latency",
+  "vision": {
+    "frames_processed": 734,
+    "max_faces_in_frame": 2,
+    "max_retained_tracks": 2,
+    "uncertain_detections": 51,
+    "track_ids_seen": [
+      1,
+      2
+    ],
+    "processing_latency_ms": {
+      "p50": 61.24738949984021,
+      "p95": 74.97425259934973
+    },
+    "identity_status": "TEMPLATE_MATCHING",
+    "liveness_status": "PAD_AND_RANDOM_CHALLENGE",
+    "member_match_observations": 1359,
+    "liveness_observations": {
+      "LIVE": 0,
+      "SPOOF": 1,
+      "UNCERTAIN": 1445
+    },
+    "passive_pad_observations": {
+      "LIVE": 92,
+      "SPOOF": 8,
+      "UNCERTAIN": 0,
+      "NOT_SCORED": 1346
+    },
+    "challenge_observations": {
+      "NOT_STARTED": 4,
+      "ACTIVE": 88,
+      "CANCELLED": 1354
+    },
+    "liveness_reason_counts": {
+      "IDENTITY_NOT_CONFIRMED": 29,
+      "LIVE_STABILIZING": 24,
+      "HOLDING_POSE": 7,
+      "STEP_COMPLETED": 2,
+      "WAITING_FOR_POSE": 55,
+      "PAD_CROP_OTHER_FACE": 716,
+      "LOW_QUALITY": 51,
+      "INSUFFICIENT_CONTEXT": 556,
+      "SPOOF_STABILIZING": 5,
+      "SUSTAINED_SPOOF": 1
+    }
+  },
+  "test_case": "unspecified",
+  "test_case_source": "Operator label; not inferred ground truth",
+  "authorization": {
+    "observations": {
+      "LOCKED": 1386,
+      "CHALLENGE": 60,
+      "VERIFIED": 0,
+      "ARMED": 0,
+      "EXPIRED": 0
+    },
+    "ever_armed": false,
+    "safe_stop_requests": 0,
+    "transitions": 10,
+    "policy_config": {
+      "max_frame_age_ms": 500,
+      "max_observation_gap_ms": 500,
+      "session_max_ms": 10000
+    },
+    "scope": "Per-track eligibility only; no gesture command or transport is implemented",
+    "clock_semantics": "Monotonic time after inference, in the same domain as camera arrival timestamps"
+  },
+  "crowd": {
+    "observations": {
+      "TRUE": 0,
+      "FALSE": 0,
+      "SPOOF": 1,
+      "PENDING": 52,
+      "UNKNOWN": 1393
+    },
+    "scope": "Per-face labels; FALSE is a stable gallery nonmatch, not proof of outsider ground truth",
+    "physical_crowd_test": "OPERATOR_CONFIRMATION_REQUIRED"
+  },
+  "camera_after_close": {
+    "device": 0,
+    "backend": {
+      "requested": "auto",
+      "reported": "V4L2"
+    },
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "reported": {
+      "width": 640.0,
+      "height": 480.0,
+      "fps": 30.0
+    },
+    "warnings": [],
+    "is_open": false
+  },
+  "environment": {
+    "created_at_utc": "2026-12-12T06:01:57.140892+00:00",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "python": "3.12.15 (main, Oct  3 2026, 01:03:07) [Clang 22.1.3 ]",
+    "python_executable": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/.venv/bin/python",
+    "cpu_logical_count": 8,
+    "packages": {
+      "opencv-python": "4.13.0.92",
+      "numpy": "2.4.2",
+      "PyYAML": "6.0.3"
+    },
+    "camera_devices": [
+      "/dev/video0",
+      "/dev/video1"
+    ],
+    "kernel_camera_devices": [
+      "/sys/class/video4linux/video0",
+      "/sys/class/video4linux/video1"
+    ],
+    "display": {
+      "DISPLAY": ":0",
+      "WAYLAND_DISPLAY": "wayland-0",
+      "XDG_SESSION_TYPE": "wayland"
+    },
+    "nvidia_smi_available": false,
+    "gpu_compute": "NOT_BENCHMARKED",
+    "camera_access": "OPENED",
+    "note": "Không có /dev/video* có thể do sandbox; không kết luận laptop không có webcam."
+  },
+  "session_id": "20261212T060055-2056fec4",
+  "config_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/config/crowd_auth.yaml",
+  "event_log_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/logs/private/20261212T060055-2056fec4.jsonl"
+}

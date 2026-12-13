@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "status": "PLANNED_NOT_MEASURED",
+  "scope": "Single enrolled participant and displayed source; not outsider/crowd accuracy",
+  "code_commit": "87a74e9a20619cfec95e83dba2d26359bcef9a60",
+  "config_path": "config/crowd_auth.yaml",
+  "config_sha256": "2361cc3f1a39a42b8ca080c18d24d1122ac12ffe9cdbd24dd4ef230177666999",
+  "gallery_path": "data/processed/gallery_crowd_v1/members.npz",
+  "gallery_sha256": "809c7dc9fef6d80945d37a84eb63c1b02ce0ca2f7851249c2d2b38ef67920d6f",
+  "temporal_profile": "temporal_negative_latch",
+  "save_media": false,
+  "commands_enabled": false,
+  "planned_cases": [
+    {
+      "id": "C01",
+      "presentation": "LIVE_SELF",
+      "duration_seconds": 60,
+      "readiness": "PENDING",
+      "measured": false
+    },
+    {
+      "id": "C02",
+      "presentation": "PHONE_PHOTO_SELF",
+      "duration_seconds": 60,
+      "readiness": "PENDING",
+      "measured": false
+    },
+    {
+      "id": "C03",
+      "presentation": "REAL_SELF_PLUS_PHONE_PHOTO_SELF",
+      "duration_seconds": 60,
+      "readiness": "PENDING",
+      "measured": false
+    }
+  ],
+  "not_measured": [
+    "outsider_FALSE",
+    "multiple_real_people",
+    "gesture_ownership",
+    "camera_IP",
+    "SPI"
+  ]
+}

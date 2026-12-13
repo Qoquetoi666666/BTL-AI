@@ -1,0 +1,14 @@
+{
+  "trial_id": "T01_P01_001",
+  "ground_truth": "LIVE",
+  "operator_ready": true,
+  "operator_answer": "Đã sẵn sàng, chạy lượt LIVE",
+  "lighting": "normal",
+  "distance_cm_approx": 60,
+  "angle_deg_approx": 0,
+  "only_real_face_declared": true,
+  "declared_at_utc": "2026-12-10T15:08:33.953694+00:00",
+  "verification": "Operator declaration; not independently measured",
+  "purpose": "DEMO_ONLY; separate from original 80-trial test",
+  "raw_capture": false
+}

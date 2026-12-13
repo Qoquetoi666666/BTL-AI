@@ -1,0 +1,16 @@
+{
+  "recorded_at_utc": "2026-12-10T07:36:35.186082+00:00",
+  "prior_review": "replay_operator_review.json",
+  "operator_detail_reply": "không nhớ",
+  "affected_trial_ids": [
+    "T04_P01_001",
+    "T04_P01_002",
+    "T04_P01_003",
+    "T04_P01_004",
+    "T04_P01_005"
+  ],
+  "status": "ALL_FIVE_PROTOCOL_UNVERIFIED",
+  "raw_csv_and_ground_truth_unchanged": true,
+  "qualified_replay_trial_ids": [],
+  "interpretation": "Cannot identify which attempts had paused video or a real face. Retain all raw predictions/counts; none of these five establishes a compliant continuously moving replay test. A new linked retry series is needed."
+}

@@ -1,0 +1,252 @@
+{
+  "scope": "GEOMETRIC_TRACKING_REPLAY_NOT_IDENTITY_ACCURACY_NOT_DEPLOYED",
+  "runs": [
+    {
+      "session_id": "20261213T060329-38b326cf",
+      "frames": 323,
+      "variants": [
+        {
+          "window_ms": 500,
+          "distinct_display_ids": 7,
+          "states": {
+            "ACTIVE": 848,
+            "OCCLUDED": 25
+          },
+          "baseline_exact": true,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        },
+        {
+          "window_ms": 1000,
+          "distinct_display_ids": 8,
+          "states": {
+            "ACTIVE": 847,
+            "OCCLUDED": 67,
+            "AMBIGUOUS": 1
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        },
+        {
+          "window_ms": 1500,
+          "distinct_display_ids": 8,
+          "states": {
+            "ACTIVE": 847,
+            "OCCLUDED": 99,
+            "AMBIGUOUS": 1
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        }
+      ]
+    },
+    {
+      "session_id": "20261213T060401-846095b8",
+      "frames": 356,
+      "variants": [
+        {
+          "window_ms": 500,
+          "distinct_display_ids": 5,
+          "states": {
+            "ACTIVE": 781,
+            "OCCLUDED": 22,
+            "REACQUIRED": 3
+          },
+          "baseline_exact": true,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 3
+        },
+        {
+          "window_ms": 1000,
+          "distinct_display_ids": 5,
+          "states": {
+            "ACTIVE": 781,
+            "OCCLUDED": 41,
+            "REACQUIRED": 3
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 3
+        },
+        {
+          "window_ms": 1500,
+          "distinct_display_ids": 5,
+          "states": {
+            "ACTIVE": 781,
+            "OCCLUDED": 53,
+            "REACQUIRED": 3
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 3
+        }
+      ]
+    },
+    {
+      "session_id": "20261213T060432-08010482",
+      "frames": 484,
+      "variants": [
+        {
+          "window_ms": 500,
+          "distinct_display_ids": 5,
+          "states": {
+            "ACTIVE": 1303,
+            "OCCLUDED": 5
+          },
+          "baseline_exact": true,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        },
+        {
+          "window_ms": 1000,
+          "distinct_display_ids": 5,
+          "states": {
+            "ACTIVE": 1303,
+            "OCCLUDED": 10
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        },
+        {
+          "window_ms": 1500,
+          "distinct_display_ids": 5,
+          "states": {
+            "ACTIVE": 1303,
+            "OCCLUDED": 15
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        }
+      ]
+    },
+    {
+      "session_id": "20261213T061235-0059b5e7",
+      "frames": 732,
+      "variants": [
+        {
+          "window_ms": 500,
+          "distinct_display_ids": 10,
+          "states": {
+            "ACTIVE": 1689,
+            "OCCLUDED": 63,
+            "REACQUIRED": 5
+          },
+          "baseline_exact": true,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 5
+        },
+        {
+          "window_ms": 1000,
+          "distinct_display_ids": 9,
+          "states": {
+            "ACTIVE": 1688,
+            "OCCLUDED": 111,
+            "REACQUIRED": 6
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 6
+        },
+        {
+          "window_ms": 1500,
+          "distinct_display_ids": 8,
+          "states": {
+            "ACTIVE": 1687,
+            "OCCLUDED": 154,
+            "REACQUIRED": 7
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 7
+        }
+      ]
+    },
+    {
+      "session_id": "20261213T061635-c679dde3",
+      "frames": 694,
+      "variants": [
+        {
+          "window_ms": 500,
+          "distinct_display_ids": 6,
+          "states": {
+            "ACTIVE": 1419,
+            "OCCLUDED": 27
+          },
+          "baseline_exact": true,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        },
+        {
+          "window_ms": 1000,
+          "distinct_display_ids": 6,
+          "states": {
+            "ACTIVE": 1419,
+            "OCCLUDED": 51
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        },
+        {
+          "window_ms": 1500,
+          "distinct_display_ids": 6,
+          "states": {
+            "ACTIVE": 1419,
+            "OCCLUDED": 79
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 0
+        }
+      ]
+    },
+    {
+      "session_id": "20261213T062249-97b0b5f1",
+      "frames": 545,
+      "variants": [
+        {
+          "window_ms": 500,
+          "distinct_display_ids": 11,
+          "states": {
+            "ACTIVE": 1415,
+            "OCCLUDED": 55,
+            "REACQUIRED": 3
+          },
+          "baseline_exact": true,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 3
+        },
+        {
+          "window_ms": 1000,
+          "distinct_display_ids": 10,
+          "states": {
+            "ACTIVE": 1414,
+            "OCCLUDED": 104,
+            "REACQUIRED": 4
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 4
+        },
+        {
+          "window_ms": 1500,
+          "distinct_display_ids": 9,
+          "states": {
+            "ACTIVE": 1413,
+            "OCCLUDED": 151,
+            "REACQUIRED": 5
+          },
+          "baseline_exact": null,
+          "all_reacquisitions_have_new_epoch": true,
+          "reacquisitions": 5
+        }
+      ]
+    }
+  ],
+  "acceptance_policy_changed": false,
+  "annotated_identity_switches": "NOT_MEASURED"
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "C01",
+  "presentation": "LIVE_SELF",
+  "expected_identity": "xuan_huan",
+  "declared_ground_truth": "LIVE",
+  "operator_ready": true,
+  "operator_declaration": "Only my real face, no photo/phone in frame; ready to follow random challenge",
+  "declaration_source": "User confirmation in chat",
+  "declared_at_utc": "2026-12-12T01:19:40.291813+00:00",
+  "approximate_distance_cm": [
+    60,
+    80
+  ],
+  "lighting": "even_front_declared",
+  "save_media": false
+}

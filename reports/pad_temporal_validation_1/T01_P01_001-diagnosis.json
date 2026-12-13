@@ -1,0 +1,59 @@
+{
+  "run_id": "pad_pilot_20261104T051328_61b1ed77",
+  "trial_id": "T01_P01_001",
+  "scope": "Single operator-labelled LIVE presentation; no raw images saved; no causal lighting/crop claim",
+  "frames": 143,
+  "raw_labels": {
+    "UNKNOWN": 76,
+    "SPOOF": 27,
+    "LIVE": 40
+  },
+  "raw_reasons": {
+    "INCONCLUSIVE_SCORE": 76,
+    "SPOOF_THRESHOLD_MET": 27,
+    "LIVE_THRESHOLD_MET": 40
+  },
+  "temporal_labels": {
+    "UNKNOWN": 143
+  },
+  "temporal_reasons": {
+    "INCONCLUSIVE_SCORE": 60,
+    "SPOOF_STABILIZING": 11,
+    "CONFLICTING_PAD_EVIDENCE": 72
+  },
+  "track_keys": {
+    "1:0": 143
+  },
+  "quality_states": {
+    "GOOD": 143
+  },
+  "context_states": {
+    "AVAILABLE": 143
+  },
+  "tracking_states": {
+    "ACTIVE": 143
+  },
+  "raw_live_score_range": {
+    "minimum": 0.05480534667691022,
+    "maximum": 0.9942032017725764
+  },
+  "detector_confidence": {
+    "minimum": 0.9285954833030701,
+    "maximum": 0.9385724067687988
+  },
+  "blur_variance": {
+    "minimum": 113.9443535037695,
+    "maximum": 148.95005006055382
+  },
+  "frame_age_ms": {
+    "minimum": 21,
+    "maximum": 39
+  },
+  "input_sha256": {
+    "config.json": "f75bba740a0d3c155898d05355b7effcf9aaa5103df4ec5427494561db847693",
+    "manifest.json": "2ddbcd64b73e4fb20fce476a83517ea186811833018dec3762cc4f85268e5934",
+    "trials.csv": "143904a4de45adeb453d4366e44838bdbc9630f259b1279e37a9afa1a200d01f",
+    "frame_predictions.csv": "18d262495994a4f07c3385693715a1e0c5f279af33af3c9082d5b0f81685cab8"
+  },
+  "conclusion": "Raw model conflict despite current GOOD quality/context and stable track; temporal UNKNOWN by spoof veto; not a successful genuine acceptance; thresholds/checkpoint unchanged."
+}

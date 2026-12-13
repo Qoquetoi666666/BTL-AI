@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "case_id": "C01",
+  "status": "MEASURED_TRUE_OBSERVED_AFTER_CLOCK_FIX",
+  "session_id": "20261212T013019-da5cf8c5",
+  "operator_declared_ground_truth": "LIVE",
+  "expected_identity": "xuan_huan",
+  "measured_seconds": 90.01653,
+  "frames": 1231,
+  "fps": 13.675,
+  "verdict_counts": {
+    "TRUE": 409,
+    "FALSE": 0,
+    "SPOOF": 0,
+    "PENDING": 818,
+    "UNKNOWN": 4
+  },
+  "identity_counts": {
+    "UNKNOWN": 4,
+    "xuan_huan": 1227
+  },
+  "passive_counts": {
+    "LIVE": 1231
+  },
+  "challenge_counts": {
+    "NOT_STARTED": 5,
+    "ACTIVE": 731,
+    "PASSED": 409,
+    "EXPIRED": 3,
+    "COOLDOWN": 83
+  },
+  "liveness_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 4,
+    "WAITING_FOR_POSE": 598,
+    "HOLDING_POSE": 112,
+    "STEP_COMPLETED": 21,
+    "PAD_AND_CHALLENGE_PASSED": 409,
+    "VALIDITY_EXPIRED": 3,
+    "CHALLENGE_REQUIRED": 84
+  },
+  "authorization_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 4,
+    "CHALLENGE_PENDING": 731,
+    "FRESH_CHALLENGE_VERIFIED": 3,
+    "AUTHENTICATED_CURRENT_TRACK": 406,
+    "LIVENESS_NOT_CONFIRMED": 87
+  },
+  "ever_armed": true,
+  "verification_sessions": 3,
+  "safe_stop_requests": 3,
+  "final_verdicts": [
+    {
+      "track_id": 1,
+      "continuity_epoch": 0,
+      "label": "PENDING",
+      "identity": "xuan_huan",
+      "reason": "CHALLENGE_PENDING"
+    }
+  ],
+  "first_true_frame": 242,
+  "first_true_arrival_delta_ms": 17020,
+  "latency_scope": "Difference between host arrival timestamps of first logged and first TRUE frame; not camera exposure/display/command latency",
+  "first_true_deadline_ms": 3638717,
+  "first_true_timestamp_ms": 3628717,
+  "max_faces": 1,
+  "commands_emitted": 0,
+  "errors": [],
+  "camera_closed": true,
+  "media_saved": false,
+  "raw_paths": {
+    "summary": "logs/private/20261212T013019-da5cf8c5.json",
+    "frames": "logs/private/20261212T013019-da5cf8c5.jsonl"
+  },
+  "raw_sha256": {
+    "summary": "25df7addb9e3250cdcef48706c200261f6e1e07af36f155dfb5ca333ee5b5e7d",
+    "frames": "03288061bd834f48e5c60fd492e68b78693e46a115770a947e42d9219a7732dd"
+  },
+  "scope": "One genuine validation session, three expiring authentications; not 409 independent tests, no attack/outsider/crowd accuracy"
+}

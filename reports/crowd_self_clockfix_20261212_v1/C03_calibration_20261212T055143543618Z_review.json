@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "scope": "FRAMING_ONLY_NOT_PAD_TRIAL",
+  "session_id": "20261212T055143-8901df0c",
+  "status": "failed",
+  "frames": 0,
+  "errors": [
+    "CameraError: Cannot open webcam device 0 (auto)"
+  ],
+  "commands_emitted": 0,
+  "media_saved": false,
+  "reviewed_at_utc": "2026-12-12T05:52:51.735221+00:00",
+  "camera_holder": {
+    "pid": 18346,
+    "process": "obs",
+    "executable": "/usr/bin/obs",
+    "device": "/dev/video0",
+    "source": "fuser plus proc metadata"
+  },
+  "diagnosis": "Camera open failed before warmup; OBS holds device. Retry after user frees device is required to confirm cause.",
+  "source_sha256": {
+    "logs/private/20261212T055143-8901df0c.json": "3bb45ea4df16877b27dc5179636866cc9463f6da112b3eb62abae53dea5a62ac",
+    "logs/private/20261212T055143-8901df0c.jsonl": "92c15367f3162d0773c99ef11108eac8af34cb69e3cd3c7e856b2832fe41aae2"
+  },
+  "actions": [
+    "No process terminated",
+    "No model/config changed",
+    "User asked to close OBS after protecting any recording"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "recorded_at_utc": "2026-12-10T08:22:00.699150+00:00",
+  "operator_reply": "Đã sẵn sàng, chỉ ảnh in mới trong khung",
+  "trial_ids": [
+    "T02_P01_001",
+    "T02_P01_002",
+    "T02_P01_003",
+    "T02_P01_004"
+  ],
+  "setup": "New unused physical paper print only; direct real face outside frame throughout; normal light; frontal paper; approximately60cm from webcam to face on paper",
+  "measurements": "Operator-declared setup/source novelty; distance/angle/illumination not independently measured; original paper image file/hash unavailable",
+  "source_id": "P01_NEW_PAPER_OPERATOR_DECLARED_20261210T080253Z",
+  "countdown_seconds": 5,
+  "duration_seconds": 8,
+  "raw_camera_capture": false,
+  "model_threshold_changes": false,
+  "stop_on_error": true
+}

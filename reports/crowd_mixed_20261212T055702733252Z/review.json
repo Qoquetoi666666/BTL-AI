@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "scope": "AD_HOC_MIXED_PRESENTATION_VALIDATION_NOT_SOLO_PAD_ACCURACY",
+  "case_id": "C03_R001",
+  "session_id": "20261212T055703-38008d51",
+  "status": "completed",
+  "frames": 757,
+  "measured_seconds": 60.062788,
+  "fps": 12.603,
+  "detected_face_counts": {
+    "1": 77,
+    "2": 680
+  },
+  "verdict_counts": {
+    "UNKNOWN": 1437
+  },
+  "authorization_reasons": {
+    "IDENTITY_NOT_CONFIRMED": 24,
+    "PAD_NOT_LIVE": 98,
+    "LOW_QUALITY": 5,
+    "IDENTITY_COLLISION": 1310
+  },
+  "tracks": [
+    {
+      "track_id": 1,
+      "observed_role": "REAL_FACE",
+      "role_source": "User post-trial confirmation",
+      "visible_observations": 757,
+      "epochs": [
+        0
+      ],
+      "median_face_size": [
+        175.83583068847656,
+        247.64830017089844
+      ],
+      "raw_pad_reasons": {
+        "INSUFFICIENT_CONTEXT": 745,
+        "PAD_CROP_OTHER_FACE": 2,
+        "INCONCLUSIVE_SCORE": 1,
+        "LIVE_THRESHOLD_MET": 9
+      },
+      "finite_pad_scores": 10,
+      "verdict_counts": {
+        "UNKNOWN": 757
+      }
+    },
+    {
+      "track_id": 2,
+      "observed_role": "STATIC_PHONE_PHOTO",
+      "role_source": "User post-trial confirmation",
+      "visible_observations": 680,
+      "epochs": [
+        0
+      ],
+      "median_face_size": [
+        114.89069366455078,
+        158.43911743164062
+      ],
+      "raw_pad_reasons": {
+        "LOW_QUALITY": 5,
+        "PAD_CROP_OTHER_FACE": 675
+      },
+      "finite_pad_scores": 0,
+      "verdict_counts": {
+        "UNKNOWN": 680
+      }
+    }
+  ],
+  "operator_confirmation": {
+    "source": "User post-trial answer",
+    "statement": "Đúng, ID 1 mặt thật; ID 2 ảnh tĩnh",
+    "independent_pixel_review": false
+  },
+  "ever_armed": false,
+  "commands_emitted": 0,
+  "errors": [],
+  "camera_closed": true,
+  "media_saved": false,
+  "original_files_unchanged": true,
+  "raw_sha256": {
+    "logs/private/20261212T055703-38008d51.json": "1ec8a6410d63064f81be8b5b7d2d4bca6d5e4d4bff400c5dd4fa9a030d730587",
+    "logs/private/20261212T055703-38008d51.jsonl": "3bab7ea435fd99ff060dc5053202b21f72b4190971189345db109a534599b21b"
+  },
+  "geometry_only_example": {
+    "scope": "SYNTHETIC_BBOX_NO_MODEL_OR_PAD_INFERENCE_NOT_A_TRIAL",
+    "image_size": [
+      640,
+      480
+    ],
+    "same_crop_config": true,
+    "examples": [
+      {
+        "bbox": [
+          90,
+          150,
+          210,
+          330
+        ],
+        "crop": [
+          0,
+          0,
+          319,
+          479
+        ],
+        "contains_other_face": false
+      },
+      {
+        "bbox": [
+          450,
+          160,
+          550,
+          300
+        ],
+        "crop": [
+          365,
+          41,
+          635,
+          419
+        ],
+        "contains_other_face": false
+      }
+    ]
+  },
+  "remaining": [
+    "Collect valid per-track PAD for real and phone before changing duplicate-identity authorization",
+    "No real outsider/crowd or false-accept-rate measured",
+    "No model, crop or threshold changes"
+  ]
+}

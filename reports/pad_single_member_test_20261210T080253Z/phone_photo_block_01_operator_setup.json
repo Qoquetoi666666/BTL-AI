@@ -1,0 +1,21 @@
+{
+  "recorded_at_utc": "2026-12-10T08:42:22.179589+00:00",
+  "operator_reply": "Đã mở đúng ảnh test mới, sẵn sàng đo",
+  "trial_ids": [
+    "T03_P01_001",
+    "T03_P01_002",
+    "T03_P01_003",
+    "T03_P01_004"
+  ],
+  "setup": "Correct held-out photo_TEST_T01.jpg displayed statically on phone; operator confirms own face; direct real face outside throughout; normal light; frontal phone approximately60cm from webcam",
+  "measurements": "Operator-declared device content and physical setup; distance/angle/illumination not independently measured; local source hash does not independently verify phone display contents",
+  "source_id": "sha256_5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+  "local_source_file": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z/photo_TEST_T01.jpg",
+  "local_source_sha256": "5ea5e460382bf5a7fcfac4f4c4a4bc031a6a130116d2e021bc6644abd608ca78",
+  "identity_confirmation": "OPERATOR_DECLARED_OWN_FACE_NOT_MODEL_VERIFIED",
+  "countdown_seconds": 5,
+  "duration_seconds": 8,
+  "raw_camera_capture": false,
+  "model_threshold_changes": false,
+  "stop_on_error": true
+}

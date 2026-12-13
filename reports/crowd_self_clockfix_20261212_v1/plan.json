@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "status": "PLANNED_NEW_CODE_VALIDATION",
+  "parent_run": "reports/crowd_self_pilot_20261212T011906656235Z",
+  "code_commit": "9315ff8ca8f5f0195737f161b408203db053868c",
+  "config_sha256": "2361cc3f1a39a42b8ca080c18d24d1122ac12ffe9cdbd24dd4ef230177666999",
+  "gallery_sha256": "809c7dc9fef6d80945d37a84eb63c1b02ce0ca2f7851249c2d2b38ef67920d6f",
+  "scope": "Single participant validation, not crowd/outsider accuracy",
+  "save_media": false,
+  "pending_cases": [
+    "LIVE_SELF",
+    "PHONE_PHOTO_SELF",
+    "REAL_SELF_PLUS_PHONE_PHOTO_SELF"
+  ]
+}

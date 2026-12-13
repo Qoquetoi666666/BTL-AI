@@ -1,0 +1,1273 @@
+{
+  "recorded_at_utc": "2026-12-10T12:01:02.088818+00:00",
+  "scope": "PARTIAL_HELD_OUT_TEST_SINGLE_P01",
+  "input_sha256": {
+    "trials.csv": "bd44a51c9f64fb0b2667e5fc8169cd37444ba2ed66e45d849ce8f1fdfdab50ae",
+    "frame_predictions.csv": "b667ffee863b766f97fee5c3934043d5063a003b015f6cb6e6fbc849ff40d14a",
+    "config.json": "da7f31aacb58cbd9dbfb36e6ffd0707ac7f7c95ce9f1a39561033112e88523f9",
+    "manifest.json": "ef6af02b88bc5ff34524f3166f729a4f3592de6fefd1a186dccaffea8111e1d7"
+  },
+  "integrity_checks": {
+    "full_causal_temporal_replay": true,
+    "frame_coverage": true,
+    "fingerprint_matches": true,
+    "raw_inputs_unchanged": true
+  },
+  "protocol_review": "Correct held-out photo/static display/real face outside declared before each block. T03_P01_018 detector reports multiple faces; operator adjudication PENDING. No independent raw recording.",
+  "limits": "One P01/photo/phone, correlated repetitions. Physical setup/on-device content operator-declared, not independently measured. No identity/challenge/authorization evaluation. Numeric logs only; model/threshold/preprocessing unchanged.",
+  "status": "PHONE_PHOTO_GROUP_ATTEMPTED_60_OF_80_TOTAL_PROTOCOL_REVIEW_PENDING",
+  "phone_photo_metrics": {
+    "run_id": "pad_test_20261210T080254_5c124bd3",
+    "status": "COMPUTED",
+    "test_subjects": 1,
+    "person_ids": [
+      "P01"
+    ],
+    "trials_completed": 20,
+    "metrics": {
+      "apcer_print_percent": null,
+      "apcer_phone_photo_percent": 0.0,
+      "apcer_replay_video_percent": null,
+      "bpcer_percent": null,
+      "apcer_worst_percent": null,
+      "apcer_mean_3_percent": null,
+      "acer_report_percent": null,
+      "attack_accept_rate_percent": 0.0,
+      "bona_fide_denial_rate_percent": null,
+      "apnrr_percent": 5.0,
+      "bpnrr_percent": null,
+      "precision_spoof_percent": 100.0,
+      "recall_spoof_percent": 100.0,
+      "f1_spoof_percent": 100.0,
+      "accuracy_binary_percent": 100.0,
+      "fps_processed": null,
+      "latency_p95_ms": null
+    },
+    "counts": {
+      "trials_total": 20,
+      "attack_trials": 20,
+      "bona_fide_trials": 0,
+      "binary_trials": 19,
+      "nonresponse_trials": 1,
+      "final_decisions": {
+        "SPOOF": 19,
+        "UNKNOWN": 1
+      },
+      "by_ground_truth": {
+        "SPOOF": {
+          "total": 20,
+          "processed_binary": 19,
+          "unprocessed": 1,
+          "ever_accepted_live": 0,
+          "final_decisions": {
+            "LIVE": 0,
+            "SPOOF": 19,
+            "UNKNOWN": 1,
+            "NO_FACE": 0,
+            "ERROR": 0
+          }
+        },
+        "LIVE": {
+          "total": 0,
+          "processed_binary": 0,
+          "unprocessed": 0,
+          "ever_accepted_live": 0,
+          "final_decisions": {
+            "LIVE": 0,
+            "SPOOF": 0,
+            "UNKNOWN": 0,
+            "NO_FACE": 0,
+            "ERROR": 0
+          }
+        }
+      },
+      "by_attack_type": {
+        "PRINT": {
+          "total": 0,
+          "processed_binary": 0,
+          "unprocessed": 0,
+          "classified_live": 0,
+          "classified_spoof": 0,
+          "ever_accepted_live": 0,
+          "final_decisions": {
+            "LIVE": 0,
+            "SPOOF": 0,
+            "UNKNOWN": 0,
+            "NO_FACE": 0,
+            "ERROR": 0
+          },
+          "status": "NOT_TESTED"
+        },
+        "PHONE_PHOTO": {
+          "total": 20,
+          "processed_binary": 19,
+          "unprocessed": 1,
+          "classified_live": 0,
+          "classified_spoof": 19,
+          "ever_accepted_live": 0,
+          "final_decisions": {
+            "LIVE": 0,
+            "SPOOF": 19,
+            "UNKNOWN": 1,
+            "NO_FACE": 0,
+            "ERROR": 0
+          },
+          "status": "MEASURED"
+        },
+        "REPLAY_VIDEO": {
+          "total": 0,
+          "processed_binary": 0,
+          "unprocessed": 0,
+          "classified_live": 0,
+          "classified_spoof": 0,
+          "ever_accepted_live": 0,
+          "final_decisions": {
+            "LIVE": 0,
+            "SPOOF": 0,
+            "UNKNOWN": 0,
+            "NO_FACE": 0,
+            "ERROR": 0
+          },
+          "status": "NOT_TESTED"
+        }
+      }
+    },
+    "denominators": {
+      "apcer_print_percent": {
+        "numerator": 0,
+        "denominator": 0
+      },
+      "apcer_phone_photo_percent": {
+        "numerator": 0,
+        "denominator": 19
+      },
+      "apcer_replay_video_percent": {
+        "numerator": 0,
+        "denominator": 0
+      },
+      "bpcer_percent": {
+        "numerator": 0,
+        "denominator": 0
+      },
+      "attack_accept_rate_percent": {
+        "numerator": 0,
+        "denominator": 20
+      },
+      "bona_fide_denial_rate_percent": {
+        "numerator": 0,
+        "denominator": 0
+      },
+      "apnrr_percent": {
+        "numerator": 1,
+        "denominator": 20
+      },
+      "bpnrr_percent": {
+        "numerator": 0,
+        "denominator": 0
+      },
+      "precision_spoof_percent": {
+        "numerator": 19,
+        "denominator": 19
+      },
+      "recall_spoof_percent": {
+        "numerator": 19,
+        "denominator": 19
+      },
+      "f1_spoof_percent": {
+        "numerator": 38,
+        "denominator": 38
+      },
+      "accuracy_binary_percent": {
+        "numerator": 19,
+        "denominator": 19
+      }
+    },
+    "confusion_matrix": {
+      "positive": "SPOOF",
+      "TP": 19,
+      "FN": 0,
+      "FP": 0,
+      "TN": 0,
+      "included_binary_trials": 19,
+      "excluded_nonresponses": 1
+    },
+    "policies": {
+      "unit": "trial",
+      "rates_unit": "percent",
+      "classification_denominator": "valid_processed=true iff final_decision is LIVE or SPOOF",
+      "nonresponse": "UNKNOWN/NO_FACE/ERROR; includes scored gray-zone UNKNOWN",
+      "operational_acceptance": "ever_accepted_live is sticky PAD acceptance, not motor authorization",
+      "bona_fide_denial": "all LIVE ground-truth trials with ever_accepted_live=false",
+      "acer_report": "BTL internal mean of all three per-attack APCER values, averaged with BPCER",
+      "missing_groups": "None means unavailable; worst/mean APCER require all three attack groups",
+      "timing": "frame-level FPS/latency unavailable from trials.csv alone"
+    }
+  },
+  "phone_photo_timing": {
+    "inference_ms": {
+      "samples": 2772,
+      "mean": 3.1314396699269387,
+      "p50": 2.96065800012002,
+      "p95": 4.316908350529047,
+      "p99": 5.6370858794070955
+    },
+    "pipeline_ms": {
+      "samples": 2993,
+      "mean": 25.44698241362407,
+      "p50": 25.247569001294323,
+      "p95": 32.06783679997898,
+      "p99": 39.372986680027644
+    },
+    "decision_window_ms": {
+      "samples": 20,
+      "mean": 8032.95247745,
+      "p50": 8029.713112499849,
+      "p95": 8060.659688850046,
+      "p99": null
+    },
+    "frames_logged": 2993,
+    "fps_frames": 2993,
+    "fps_measured_seconds": 160.65904954899997,
+    "fps_trials_included": 20,
+    "fps_trials_without_known_duration": 0,
+    "fps_processed": 18.629513920329487,
+    "scope": "Warmup/countdown excluded by runner; pipeline excludes acquisition/UI/I/O; aggregate FPS includes measured acquisition/UI/I/O; decision_ms is measured separately after detection/PAD and is excluded from pipeline_ms",
+    "quantiles": "Linear interpolation; p95 requires >=20 samples; p99 requires >=100; no FPS-to-latency conversion",
+    "decision_ms": {
+      "samples": 2993,
+      "mean": 0.44483619278494446,
+      "p50": 0.44859199988422915,
+      "p95": 0.5364075990655693,
+      "p99": 0.6932731593042262
+    }
+  },
+  "cumulative_counts": {
+    "trials_total": 60,
+    "attack_trials": 40,
+    "bona_fide_trials": 20,
+    "binary_trials": 55,
+    "nonresponse_trials": 5,
+    "final_decisions": {
+      "LIVE": 19,
+      "UNKNOWN": 5,
+      "SPOOF": 36
+    },
+    "by_ground_truth": {
+      "SPOOF": {
+        "total": 40,
+        "processed_binary": 36,
+        "unprocessed": 4,
+        "ever_accepted_live": 0,
+        "final_decisions": {
+          "LIVE": 0,
+          "SPOOF": 36,
+          "UNKNOWN": 4,
+          "NO_FACE": 0,
+          "ERROR": 0
+        }
+      },
+      "LIVE": {
+        "total": 20,
+        "processed_binary": 19,
+        "unprocessed": 1,
+        "ever_accepted_live": 20,
+        "final_decisions": {
+          "LIVE": 19,
+          "SPOOF": 0,
+          "UNKNOWN": 1,
+          "NO_FACE": 0,
+          "ERROR": 0
+        }
+      }
+    },
+    "by_attack_type": {
+      "PRINT": {
+        "total": 20,
+        "processed_binary": 17,
+        "unprocessed": 3,
+        "classified_live": 0,
+        "classified_spoof": 17,
+        "ever_accepted_live": 0,
+        "final_decisions": {
+          "LIVE": 0,
+          "SPOOF": 17,
+          "UNKNOWN": 3,
+          "NO_FACE": 0,
+          "ERROR": 0
+        },
+        "status": "MEASURED"
+      },
+      "PHONE_PHOTO": {
+        "total": 20,
+        "processed_binary": 19,
+        "unprocessed": 1,
+        "classified_live": 0,
+        "classified_spoof": 19,
+        "ever_accepted_live": 0,
+        "final_decisions": {
+          "LIVE": 0,
+          "SPOOF": 19,
+          "UNKNOWN": 1,
+          "NO_FACE": 0,
+          "ERROR": 0
+        },
+        "status": "MEASURED"
+      },
+      "REPLAY_VIDEO": {
+        "total": 0,
+        "processed_binary": 0,
+        "unprocessed": 0,
+        "classified_live": 0,
+        "classified_spoof": 0,
+        "ever_accepted_live": 0,
+        "final_decisions": {
+          "LIVE": 0,
+          "SPOOF": 0,
+          "UNKNOWN": 0,
+          "NO_FACE": 0,
+          "ERROR": 0
+        },
+        "status": "NOT_TESTED"
+      }
+    }
+  },
+  "cumulative_metrics": {
+    "apcer_print_percent": 0.0,
+    "apcer_phone_photo_percent": 0.0,
+    "apcer_replay_video_percent": null,
+    "bpcer_percent": 0.0,
+    "apcer_worst_percent": null,
+    "apcer_mean_3_percent": null,
+    "acer_report_percent": null,
+    "attack_accept_rate_percent": 0.0,
+    "bona_fide_denial_rate_percent": 0.0,
+    "apnrr_percent": 10.0,
+    "bpnrr_percent": 5.0,
+    "precision_spoof_percent": 100.0,
+    "recall_spoof_percent": 100.0,
+    "f1_spoof_percent": 100.0,
+    "accuracy_binary_percent": 100.0,
+    "fps_processed": 19.5865493017376,
+    "latency_p95_ms": 4.344899999523477
+  },
+  "cumulative_denominators": {
+    "apcer_print_percent": {
+      "numerator": 0,
+      "denominator": 17
+    },
+    "apcer_phone_photo_percent": {
+      "numerator": 0,
+      "denominator": 19
+    },
+    "apcer_replay_video_percent": {
+      "numerator": 0,
+      "denominator": 0
+    },
+    "bpcer_percent": {
+      "numerator": 0,
+      "denominator": 19
+    },
+    "attack_accept_rate_percent": {
+      "numerator": 0,
+      "denominator": 40
+    },
+    "bona_fide_denial_rate_percent": {
+      "numerator": 0,
+      "denominator": 20
+    },
+    "apnrr_percent": {
+      "numerator": 4,
+      "denominator": 40
+    },
+    "bpnrr_percent": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "precision_spoof_percent": {
+      "numerator": 36,
+      "denominator": 36
+    },
+    "recall_spoof_percent": {
+      "numerator": 36,
+      "denominator": 36
+    },
+    "f1_spoof_percent": {
+      "numerator": 72,
+      "denominator": 72
+    },
+    "accuracy_binary_percent": {
+      "numerator": 55,
+      "denominator": 55
+    }
+  },
+  "cumulative_timing": {
+    "inference_ms": {
+      "samples": 7921,
+      "mean": 3.1652642435261105,
+      "p50": 2.982695999889984,
+      "p95": 4.344899999523477,
+      "p99": 5.901743400136194
+    },
+    "pipeline_ms": {
+      "samples": 9435,
+      "mean": 24.861438255535443,
+      "p50": 24.188934999983758,
+      "p95": 31.741398700432892,
+      "p99": 42.19999099981578
+    },
+    "decision_window_ms": {
+      "samples": 60,
+      "mean": 8028.468801599972,
+      "p50": 8028.125168499628,
+      "p95": 8057.256949200246,
+      "p99": null
+    },
+    "frames_logged": 9435,
+    "fps_frames": 9435,
+    "fps_measured_seconds": 481.7081280959983,
+    "fps_trials_included": 60,
+    "fps_trials_without_known_duration": 0,
+    "fps_processed": 19.5865493017376,
+    "scope": "Warmup/countdown excluded by runner; pipeline excludes acquisition/UI/I/O; aggregate FPS includes measured acquisition/UI/I/O; decision_ms is measured separately after detection/PAD and is excluded from pipeline_ms",
+    "quantiles": "Linear interpolation; p95 requires >=20 samples; p99 requires >=100; no FPS-to-latency conversion",
+    "decision_ms": {
+      "samples": 9435,
+      "mean": 0.43156648510852497,
+      "p50": 0.4409609991853358,
+      "p95": 0.5246186996373579,
+      "p99": 0.7096931398700688
+    }
+  },
+  "per_trial": [
+    {
+      "trial_id": "T03_P01_001",
+      "final_decision": "SPOOF",
+      "frames": 141,
+      "scored_frames": 141,
+      "raw_labels": {
+        "SPOOF": 139,
+        "UNKNOWN": 2
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 139,
+        "INCONCLUSIVE_SCORE": 2
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 141
+      },
+      "temporal_labels": {
+        "UNKNOWN": 10,
+        "SPOOF": 131
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 284.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 18,
+        "status": "SPOOF",
+        "valid_until_ms": 7126691
+      }
+    },
+    {
+      "trial_id": "T03_P01_002",
+      "final_decision": "SPOOF",
+      "frames": 130,
+      "scored_frames": 130,
+      "raw_labels": {
+        "SPOOF": 130
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 130
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 130
+      },
+      "temporal_labels": {
+        "UNKNOWN": 6,
+        "SPOOF": 124
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 388.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 17,
+        "status": "SPOOF",
+        "valid_until_ms": 7141456
+      }
+    },
+    {
+      "trial_id": "T03_P01_003",
+      "final_decision": "SPOOF",
+      "frames": 133,
+      "scored_frames": 66,
+      "raw_labels": {
+        "SPOOF": 66,
+        "UNKNOWN": 67
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 66,
+        "LOW_QUALITY": 67
+      },
+      "quality_reasons": {
+        "SMALL_FACE": 67
+      },
+      "face_counts": {
+        "1": 133
+      },
+      "temporal_labels": {
+        "UNKNOWN": 81,
+        "SPOOF": 52
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 325.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 1,
+        "status": "SPOOF",
+        "valid_until_ms": 7156562
+      }
+    },
+    {
+      "trial_id": "T03_P01_004",
+      "final_decision": "SPOOF",
+      "frames": 133,
+      "scored_frames": 133,
+      "raw_labels": {
+        "SPOOF": 133
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 133
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 133
+      },
+      "temporal_labels": {
+        "UNKNOWN": 5,
+        "SPOOF": 128
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 322.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 17,
+        "status": "SPOOF",
+        "valid_until_ms": 7171594
+      }
+    },
+    {
+      "trial_id": "T03_P01_005",
+      "final_decision": "SPOOF",
+      "frames": 191,
+      "scored_frames": 188,
+      "raw_labels": {
+        "SPOOF": 154,
+        "UNKNOWN": 37
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 154,
+        "INCONCLUSIVE_SCORE": 34,
+        "LOW_QUALITY": 3
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 3
+      },
+      "face_counts": {
+        "1": 191
+      },
+      "temporal_labels": {
+        "UNKNOWN": 98,
+        "SPOOF": 93
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 1857.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 8,
+        "status": "SPOOF",
+        "valid_until_ms": 7309701
+      }
+    },
+    {
+      "trial_id": "T03_P01_006",
+      "final_decision": "SPOOF",
+      "frames": 154,
+      "scored_frames": 154,
+      "raw_labels": {
+        "SPOOF": 100,
+        "UNKNOWN": 54
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 100,
+        "INCONCLUSIVE_SCORE": 54
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 154
+      },
+      "temporal_labels": {
+        "UNKNOWN": 109,
+        "SPOOF": 45
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 396.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 14,
+        "status": "SPOOF",
+        "valid_until_ms": 7324410
+      }
+    },
+    {
+      "trial_id": "T03_P01_007",
+      "final_decision": "SPOOF",
+      "frames": 146,
+      "scored_frames": 146,
+      "raw_labels": {
+        "SPOOF": 145,
+        "UNKNOWN": 1
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 145,
+        "INCONCLUSIVE_SCORE": 1
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 146
+      },
+      "temporal_labels": {
+        "UNKNOWN": 11,
+        "SPOOF": 135
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 319.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 18,
+        "status": "SPOOF",
+        "valid_until_ms": 7339332
+      }
+    },
+    {
+      "trial_id": "T03_P01_008",
+      "final_decision": "SPOOF",
+      "frames": 150,
+      "scored_frames": 150,
+      "raw_labels": {
+        "SPOOF": 149,
+        "UNKNOWN": 1
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 149,
+        "INCONCLUSIVE_SCORE": 1
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 150
+      },
+      "temporal_labels": {
+        "UNKNOWN": 11,
+        "SPOOF": 139
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 321.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 19,
+        "status": "SPOOF",
+        "valid_until_ms": 7354135
+      }
+    },
+    {
+      "trial_id": "T03_P01_009",
+      "final_decision": "SPOOF",
+      "frames": 186,
+      "scored_frames": 181,
+      "raw_labels": {
+        "SPOOF": 181,
+        "UNKNOWN": 5
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 181,
+        "LOW_QUALITY": 5
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 5
+      },
+      "face_counts": {
+        "1": 186
+      },
+      "temporal_labels": {
+        "UNKNOWN": 22,
+        "SPOOF": 164
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 344.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 18,
+        "status": "SPOOF",
+        "valid_until_ms": 7552466
+      }
+    },
+    {
+      "trial_id": "T03_P01_010",
+      "final_decision": "SPOOF",
+      "frames": 157,
+      "scored_frames": 59,
+      "raw_labels": {
+        "SPOOF": 59,
+        "UNKNOWN": 98
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 59,
+        "LOW_QUALITY": 98
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 98
+      },
+      "face_counts": {
+        "1": 157
+      },
+      "temporal_labels": {
+        "UNKNOWN": 138,
+        "SPOOF": 19
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 6974.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 19,
+        "status": "SPOOF",
+        "valid_until_ms": 7567207
+      }
+    },
+    {
+      "trial_id": "T03_P01_011",
+      "final_decision": "SPOOF",
+      "frames": 141,
+      "scored_frames": 140,
+      "raw_labels": {
+        "SPOOF": 140,
+        "UNKNOWN": 1
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 140,
+        "LOW_QUALITY": 1
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 1
+      },
+      "face_counts": {
+        "1": 141
+      },
+      "temporal_labels": {
+        "UNKNOWN": 10,
+        "SPOOF": 131
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 293.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 17,
+        "status": "SPOOF",
+        "valid_until_ms": 7582167
+      }
+    },
+    {
+      "trial_id": "T03_P01_012",
+      "final_decision": "SPOOF",
+      "frames": 154,
+      "scored_frames": 147,
+      "raw_labels": {
+        "SPOOF": 147,
+        "UNKNOWN": 7
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 147,
+        "LOW_QUALITY": 7
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 7
+      },
+      "face_counts": {
+        "1": 154
+      },
+      "temporal_labels": {
+        "UNKNOWN": 32,
+        "SPOOF": 122
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 281.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 16,
+        "status": "SPOOF",
+        "valid_until_ms": 7597112
+      }
+    },
+    {
+      "trial_id": "T03_P01_013",
+      "final_decision": "SPOOF",
+      "frames": 121,
+      "scored_frames": 121,
+      "raw_labels": {
+        "SPOOF": 121
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 121
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 121
+      },
+      "temporal_labels": {
+        "UNKNOWN": 5,
+        "SPOOF": 116
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 352.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 16,
+        "status": "SPOOF",
+        "valid_until_ms": 12922190
+      }
+    },
+    {
+      "trial_id": "T03_P01_014",
+      "final_decision": "SPOOF",
+      "frames": 133,
+      "scored_frames": 133,
+      "raw_labels": {
+        "SPOOF": 133
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 133
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 133
+      },
+      "temporal_labels": {
+        "UNKNOWN": 5,
+        "SPOOF": 128
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 308.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 17,
+        "status": "SPOOF",
+        "valid_until_ms": 12937394
+      }
+    },
+    {
+      "trial_id": "T03_P01_015",
+      "final_decision": "SPOOF",
+      "frames": 172,
+      "scored_frames": 172,
+      "raw_labels": {
+        "SPOOF": 172
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 172
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 172
+      },
+      "temporal_labels": {
+        "UNKNOWN": 6,
+        "SPOOF": 166
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 328.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 19,
+        "status": "SPOOF",
+        "valid_until_ms": 12952632
+      }
+    },
+    {
+      "trial_id": "T03_P01_016",
+      "final_decision": "SPOOF",
+      "frames": 134,
+      "scored_frames": 134,
+      "raw_labels": {
+        "SPOOF": 134
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 134
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 134
+      },
+      "temporal_labels": {
+        "UNKNOWN": 6,
+        "SPOOF": 128
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 300.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 18,
+        "status": "SPOOF",
+        "valid_until_ms": 12968031
+      }
+    },
+    {
+      "trial_id": "T03_P01_017",
+      "final_decision": "SPOOF",
+      "frames": 129,
+      "scored_frames": 91,
+      "raw_labels": {
+        "SPOOF": 91,
+        "UNKNOWN": 38
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 91,
+        "LOW_QUALITY": 38
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 38
+      },
+      "face_counts": {
+        "1": 129
+      },
+      "temporal_labels": {
+        "UNKNOWN": 43,
+        "SPOOF": 86
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 331.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 13,
+        "status": "SPOOF",
+        "valid_until_ms": 13091087
+      }
+    },
+    {
+      "trial_id": "T03_P01_018",
+      "final_decision": "UNKNOWN",
+      "frames": 127,
+      "scored_frames": 125,
+      "raw_labels": {
+        "SPOOF": 125,
+        "UNKNOWN": 2
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 125,
+        "MULTI_FACE": 1,
+        "LOW_QUALITY": 1
+      },
+      "quality_reasons": {
+        "LOW_CONFIDENCE": 1
+      },
+      "face_counts": {
+        "1": 126,
+        "2": 1
+      },
+      "temporal_labels": {
+        "UNKNOWN": 47,
+        "SPOOF": 80
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 322.0,
+      "multi_face_observations": [
+        {
+          "frame_idx": 85,
+          "relative_to_first_frame_ms": 5304.0,
+          "face_count": 2,
+          "detected_faces": [
+            {
+              "bbox_original": [
+                266.24310302734375,
+                160.46942138671875,
+                415.727294921875,
+                371.531005859375
+              ],
+              "blur_score": 126.35008548316918,
+              "confidence": 0.9065089225769043,
+              "context_status": "AVAILABLE",
+              "crop_coordinates": "original image; half-open xyxy; no padding/warping",
+              "effective_crop_scale": [
+                2.274487995626236,
+                2.274217741704605
+              ],
+              "effective_crop_xyxy": [
+                171,
+                0,
+                511,
+                480
+              ],
+              "face_size_original": [
+                149.48419189453125,
+                211.06158447265625
+              ],
+              "guidance": [],
+              "minimum_crop_scale": 2.0,
+              "quality_reasons": [],
+              "quality_status": "GOOD",
+              "requested_crop_scale": 2.7,
+              "requested_crop_xyxy": [
+                139.18153991699216,
+                -18.932925415039108,
+                542.7888580322266,
+                550.9333526611329
+              ]
+            },
+            {
+              "bbox_original": [
+                27.235759735107422,
+                1.4289360046386719,
+                136.5943489074707,
+                114.40541458129883
+              ],
+              "blur_score": 145.46505505190407,
+              "confidence": 0.8149508237838745,
+              "context_status": "AVAILABLE",
+              "crop_coordinates": "original image; half-open xyxy; no padding/warping",
+              "effective_crop_scale": [
+                2.706691831342719,
+                2.708528393300591
+              ],
+              "effective_crop_xyxy": [
+                0,
+                0,
+                296,
+                306
+              ],
+              "face_size_original": [
+                109.35858917236328,
+                112.97647857666016
+              ],
+              "guidance": [
+                "NHIN THANG; TRANH LOA VA PHAN CHIEU"
+              ],
+              "minimum_crop_scale": 2.0,
+              "quality_reasons": [
+                "LOW_CONFIDENCE"
+              ],
+              "quality_status": "UNCERTAIN",
+              "requested_crop_scale": 2.7,
+              "requested_crop_xyxy": [
+                -65.71904106140138,
+                -94.60107078552247,
+                229.5491497039795,
+                210.43542137145997
+              ]
+            }
+          ]
+        }
+      ],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "MULTI_FACE_CONTAMINATION",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 0,
+        "status": "UNKNOWN",
+        "valid_until_ms": null
+      }
+    },
+    {
+      "trial_id": "T03_P01_019",
+      "final_decision": "SPOOF",
+      "frames": 179,
+      "scored_frames": 179,
+      "raw_labels": {
+        "SPOOF": 179
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 179
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 179
+      },
+      "temporal_labels": {
+        "UNKNOWN": 5,
+        "SPOOF": 174
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 317.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 21,
+        "status": "SPOOF",
+        "valid_until_ms": 13121618
+      }
+    },
+    {
+      "trial_id": "T03_P01_020",
+      "final_decision": "SPOOF",
+      "frames": 182,
+      "scored_frames": 182,
+      "raw_labels": {
+        "SPOOF": 182
+      },
+      "raw_reasons": {
+        "SPOOF_THRESHOLD_MET": 182
+      },
+      "quality_reasons": {},
+      "face_counts": {
+        "1": 182
+      },
+      "temporal_labels": {
+        "UNKNOWN": 7,
+        "SPOOF": 175
+      },
+      "ever_accepted_live": false,
+      "ever_passive_live": false,
+      "first_binary_label": "SPOOF",
+      "first_binary_from_first_quality_arrival_ms": 359.0,
+      "multi_face_observations": [],
+      "final_temporal": {
+        "current_live_allowed": false,
+        "ever_accepted_live": false,
+        "reason": "SUSTAINED_NEGATIVE_TRIAL_EVIDENCE",
+        "spoof_veto": true,
+        "stable_live_frames": 0,
+        "stable_spoof_frames": 22,
+        "status": "SPOOF",
+        "valid_until_ms": 13136704
+      }
+    }
+  ],
+  "note": "Keep final UNKNOWN and GT unchanged; detector multi-face cannot independently establish that a real face intruded. Replay not tested; no complete anti-spoof accuracy claim."
+}

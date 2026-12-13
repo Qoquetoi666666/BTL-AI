@@ -1,0 +1,14 @@
+{
+  "trial_id": "T04_P01_001",
+  "operator_ready": true,
+  "operator_answer": "Đã PLAY từ đầu, mặt thật ngoài khung — chạy lượt cuối",
+  "video_playing_from_start_declared": true,
+  "real_face_outside_declared": true,
+  "lighting": "normal",
+  "distance_cm_approx": 60,
+  "angle_deg_approx": 0,
+  "declared_at_utc": "2026-12-10T15:13:40.733808+00:00",
+  "verification": "Operator declaration; continuity to be confirmed after trial",
+  "purpose": "DEMO_ONLY; reused attack sources; not independent test accuracy",
+  "raw_capture": false
+}

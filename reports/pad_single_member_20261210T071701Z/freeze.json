@@ -1,0 +1,10 @@
+{
+  "run_id": "pad_pilot_20261210T071701_b088a361",
+  "fingerprint_sha256": "2e7925703b90236e68e11f0f329f896c77909133a6a1551df897713447eaa99a",
+  "trials_sha256": "6c9d5eadcc1f16fe6d74b3077594e56eb9cb2745aa06a6c5b9202578f5297b3e",
+  "frames_sha256": "8b04368ce01a596579e30f9a92cda9f93feb3d046ac140e3ff1575f9eccb97f1",
+  "manifest_sha256": "c3eb3e555c89a4e249c0c53b7490abb079fea0b3627c85b16aaf53a9a465641a",
+  "review_note": "Reviewed complete 20 planned IDs and 9 retained retries; causal replay 4387 frames matched. No checkpoint/model/threshold/preprocessing changes. Retain four nonresponses, including genuine crop failure. Five original replay attempts protocol-unverified after operator report; confirmed five linked replay retries recorded separately. See REVIEWED_REPORT.md and reviewed_metrics.json; no accuracy pass, no active challenge/auth/identity claim. Freeze is read-only provenance for next independent test, not a declaration that internal accuracy targets were met.",
+  "review_time": "2026-12-10T08:02:54.440391+00:00",
+  "meaning": "Operator reviewed labels, logging and decision policy; not an accuracy pass"
+}

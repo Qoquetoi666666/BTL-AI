@@ -1,0 +1,16 @@
+{
+  "recorded_at_utc": "2026-12-10T07:42:28.978108+00:00",
+  "trial_ids": [
+    "T02_P01_001",
+    "T02_P01_002",
+    "T02_P01_003",
+    "T02_P01_004",
+    "T02_P01_005",
+    "T02_P01_004_R001",
+    "T02_P01_005_R001"
+  ],
+  "operator_reply": "Đúng, chỉ ảnh in trong khung",
+  "status": "OPERATOR_CONFIRMED_PAPER_ONLY",
+  "limits": "Self-report, no raw video independently proving presentation; source file and physical distance unverified",
+  "raw_csv_unchanged": true
+}

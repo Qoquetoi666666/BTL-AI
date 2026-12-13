@@ -1,0 +1,15 @@
+{
+  "case_id": "C01",
+  "presentation": "LIVE_SELF",
+  "expected_identity": "xuan_huan",
+  "declared_ground_truth": "LIVE",
+  "operator_ready": true,
+  "approximate_distance_cm": [
+    100,
+    120
+  ],
+  "duration_seconds": 90,
+  "declaration_source": "User explicitly confirmed ready for retry after clock fix",
+  "declared_at_utc": "2026-12-12T01:30:19.108187+00:00",
+  "save_media": false
+}

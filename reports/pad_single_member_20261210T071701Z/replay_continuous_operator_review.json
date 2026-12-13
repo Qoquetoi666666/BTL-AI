@@ -1,0 +1,16 @@
+{
+  "recorded_at_utc": "2026-12-10T07:51:47.380749+00:00",
+  "operator_reply": "Đúng, cả5 lượt video chạy liên tục và mặt thật ngoài khung",
+  "trial_ids": [
+    "T04_P01_001_R001",
+    "T04_P01_002_R001",
+    "T04_P01_003_R001",
+    "T04_P01_004_R001",
+    "T04_P01_005_R001"
+  ],
+  "status": "OPERATOR_CONFIRMED_CONTINUOUS_REPLAY_ONLY",
+  "underlying_source_unchanged": true,
+  "old_originals_remain_protocol_unverified": true,
+  "limits": "Participant self-report, no raw capture independently proving motion; one source repeated, no formal accuracy/generalization evidence",
+  "raw_csv_unchanged": true
+}

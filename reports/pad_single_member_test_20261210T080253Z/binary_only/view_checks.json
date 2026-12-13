@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "source_attempts": 80,
+  "included": 74,
+  "excluded": 6,
+  "verification": [
+    "exact predicate and all selected/excluded IDs",
+    "disjoint complete partition",
+    "CSV columns and every source value preserved",
+    "binary metric values and denominators recalculated",
+    "source APNRR and BPNRR retained",
+    "original trial/frame and runtime YAML SHA256 unchanged",
+    "full source summary SHA256 unchanged",
+    "private exports mode 0600 and hashes match",
+    "report links resolve",
+    "public summary contains no face files, user paths or access URLs"
+  ],
+  "runtime_tests": "Not rerun: no runtime code/config/model change; existing 640 PASS evidence remains linked",
+  "source_trials_sha256": "d238fa99c8e7f8e66b9b5ac2d70a343a99f4ba760025f6d562ebf72e5982a1e2",
+  "source_frames_sha256": "1db83ab4580b0d59dd74d36ecfb72f65861b82996805937d14bc3fc150181745",
+  "view_summary_sha256": "88887f86cfa332da9c9aaab2e4dbf1f9ab2ea255a65dd543a853e6dbcd371613"
+}

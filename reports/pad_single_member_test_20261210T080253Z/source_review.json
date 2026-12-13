@@ -1,0 +1,11 @@
+{
+  "packet": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/outputs/pad_test_sources_20261210T080253Z",
+  "source_manifest_sha256": "c5656b82e13350e9ad9a9fe4345cbabbae94690982a545ab772aeda1b3a99c06",
+  "photo_video_confirmation": "PENDING_BEFORE_PRESENTATION",
+  "print_confirmation": "Operator declares new unused paper",
+  "print_source_file_hash_available": false,
+  "readiness": "AWAIT_PHYSICAL_SETUP_BEFORE_EACH_CONDITION_BLOCK",
+  "no_raw_camera_capture": true,
+  "model_config_threshold_changes": false,
+  "note": "Source cloud E/T session names T01/T02 are not evaluation trial IDs T01 LIVE/T02 PRINT. Do not confuse the two."
+}

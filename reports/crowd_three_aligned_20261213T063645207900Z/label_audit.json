@@ -1,0 +1,170 @@
+{
+  "scope": "RECORDED_LABEL_STABILITY_NOT_ACCURACY",
+  "source_logs_modified": false,
+  "model_inference": false,
+  "runs": [
+    {
+      "frames": 305,
+      "label_observations": {
+        "UNKNOWN": 649,
+        "TRUE": 204,
+        "FALSE": 15
+      },
+      "label_observation_rates": {
+        "UNKNOWN": 0.7476958525345622,
+        "TRUE": 0.2350230414746544,
+        "FALSE": 0.01728110599078341
+      },
+      "all_verdict_reasons": {
+        "IDENTITY_NOT_CONFIRMED": 20,
+        "LIVE_STABILIZING": 20,
+        "AUTOMATIC_MEMBER_PAD_LIVE_NO_CONTROL": 204,
+        "INCONCLUSIVE_SCORE": 2,
+        "PAD_CROP_OTHER_FACE": 457,
+        "LOW_QUALITY": 136,
+        "ASSOCIATION_UNCERTAIN": 12,
+        "STALE_OR_MISSING_TRACK": 2,
+        "STABLE_NONMATCH_TO_ENROLLED_GALLERY": 15
+      },
+      "by_display_track": {
+        "1": {
+          "UNKNOWN": 101,
+          "TRUE": 204
+        },
+        "2": {
+          "UNKNOWN": 225,
+          "FALSE": 14
+        },
+        "3": {
+          "UNKNOWN": 146
+        },
+        "4": {
+          "UNKNOWN": 105,
+          "FALSE": 1
+        },
+        "5": {
+          "UNKNOWN": 4
+        },
+        "6": {
+          "UNKNOWN": 5
+        },
+        "7": {
+          "UNKNOWN": 63
+        }
+      },
+      "detector_face_histogram": {
+        "1": 67,
+        "2": 28,
+        "3": 107,
+        "4": 103
+      },
+      "member_current_match_labels": {
+        "NO_CURRENT_MATCH": 4,
+        "UNKNOWN": 97,
+        "TRUE": 204
+      },
+      "member_current_match_reasons": {
+        "LIVE_STABILIZING": 20,
+        "AUTOMATIC_MEMBER_PAD_LIVE_NO_CONTROL": 204,
+        "INCONCLUSIVE_SCORE": 2,
+        "PAD_CROP_OTHER_FACE": 75
+      },
+      "member_raw_pad_reasons": {
+        "LIVE_THRESHOLD_MET": 224,
+        "INCONCLUSIVE_SCORE": 2,
+        "PAD_CROP_OTHER_FACE": 75
+      },
+      "adjacent_member_true_unknown_changes_same_epoch": 15,
+      "longest_member_true_sampled_span_ms": 6979,
+      "frames_at_least_three_detections_and_true": 124,
+      "frames_true_and_false": 14,
+      "frames_true_and_two_false": 0,
+      "control_capable_observations": 0,
+      "ui_projection_ablation": {
+        "three_current_labels": {
+          "main_label_observations": {
+            "FALSE": 664,
+            "TRUE": 204
+          },
+          "current_display_observations": {
+            "FALSE": 664,
+            "TRUE": 204
+          },
+          "adjacent_main_label_changes_same_epoch": 15,
+          "historical_true_but_currently_not_accepted": 0,
+          "additional_current_true_observations": 0
+        },
+        "positive_confirmation_500ms": {
+          "main_label_observations": {
+            "FALSE": 713,
+            "TRUE": 155
+          },
+          "current_display_observations": {
+            "FALSE": 713,
+            "TRUE": 155
+          },
+          "adjacent_main_label_changes_same_epoch": 13,
+          "historical_true_but_currently_not_accepted": 0,
+          "additional_current_true_observations": 0
+        },
+        "confirmed_result_with_current_status": {
+          "main_label_observations": {
+            "FALSE": 575,
+            "TRUE": 293
+          },
+          "current_display_observations": {
+            "FALSE": 713,
+            "TRUE": 155
+          },
+          "adjacent_main_label_changes_same_epoch": 1,
+          "historical_true_but_currently_not_accepted": 138,
+          "additional_current_true_observations": 0
+        }
+      },
+      "session_id": "20261213T063645-74982871",
+      "source_sha256": "b0db4b39c217400b8ac4d0a24a0609fbd679a7fc2af6cfe885067e5e1a141c68",
+      "report_sha256": "e6d1b89b8ab1ac83a53b5e91095b0803b8a24a4815499bbdae029c208463e2d2",
+      "measured_seconds": 30.107531,
+      "fps": 10.13,
+      "pipeline_latency_ms": {
+        "p50": 74.53261200043926,
+        "p95": 99.14925500033861
+      },
+      "read_latency_ms": {
+        "p50": 0.684335000187275,
+        "p95": 1.273298799787881
+      },
+      "camera": {
+        "device": 0,
+        "backend": {
+          "requested": "auto",
+          "reported": "V4L2"
+        },
+        "requested": {
+          "width": 640,
+          "height": 480,
+          "fps": 30.0
+        },
+        "reported": {
+          "width": 640.0,
+          "height": 480.0,
+          "fps": 30.0
+        },
+        "warnings": [],
+        "pixel_format": {
+          "requested": "YUYV",
+          "reported": "YUYV"
+        },
+        "is_open": false
+      },
+      "actual_frame_sizes": [
+        [
+          640,
+          480
+        ]
+      ],
+      "errors": [],
+      "commands_emitted": 0
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "source_id": "P01_PRINT_NOT_PREPARED_20261210T071701Z",
+  "planned_slot_was_unprepared": true,
+  "operator_confirmation": "Có ảnh in, có thể thử tiếp",
+  "physical_source": "Existing paper print of operator own face, operator-declared; original file/hash not supplied",
+  "provenance": "UNVERIFIED; possible reuse of previous pilot paper, not an independent new attack source",
+  "manifest_unchanged": true,
+  "source_bound_at_utc": "2026-12-10T07:35:20.425530+00:00"
+}

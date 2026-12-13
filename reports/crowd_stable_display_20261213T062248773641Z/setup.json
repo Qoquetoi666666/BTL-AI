@@ -1,0 +1,19 @@
+{
+  "purpose": "Three-color display acceptance, confirmed result separated from current safety evidence; no media",
+  "tests_passed": 736,
+  "source_sha256": {
+    "src/ui/overlay.py": "c5ddc82f1f78813d488fe7a752610063dfd1f8823359171ac503b83d8b44ac78",
+    "src/ui/crowd_labels.py": "3c8308ea903097edc1db71cb1c644ce8a3e89a257d33c4a78e21425d1a70e08e",
+    "src/vision/observation.py": "e2fb853019bde1787161bfb5508440fa2caa7cb7b019afb04e51d10d961f72eb",
+    "src/vision/pipeline.py": "58ec9402aa4d71626eb627e0cfc850475299f79c8e0774a7fec5fe786798a7bd",
+    "config/crowd_huan_recovery_candidate.yaml": "f21542a959c9b8bd9829dbe267ad9c39695f03bb007c675d9b3895af1090aa66"
+  },
+  "command": [
+    "bash",
+    "scripts/crowd_huan_auto.sh",
+    "--seconds",
+    "45",
+    "--webcam-format",
+    "YUYV"
+  ]
+}

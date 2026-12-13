@@ -1,0 +1,73 @@
+{
+  "scope": "NUMERIC_AUTOMATIC_LABEL_ABLATION_NOT_NEW_PHYSICAL_TEST",
+  "upstream_detection_identity_pad_frozen": true,
+  "runs": [
+    {
+      "source_session": "20261213T052621-724d9003",
+      "source_sha256": "63f9f6ecf337cc50274d202d28d655c8ee16b00f23d476631971c69f0df97745",
+      "frames": 978,
+      "recorded_raw_pad_calls": 1907,
+      "source_labels": {
+        "UNKNOWN": 200,
+        "FALSE": 935,
+        "PENDING": 767,
+        "TRUE": 54
+      },
+      "automatic_labels": {
+        "UNKNOWN": 200,
+        "FALSE": 935,
+        "TRUE": 769,
+        "PENDING": 52
+      },
+      "automatic_labels_by_track": {
+        "1": {
+          "UNKNOWN": 41,
+          "FALSE": 935,
+          "PENDING": 2
+        },
+        "2": {
+          "UNKNOWN": 159,
+          "TRUE": 769,
+          "PENDING": 50
+        }
+      },
+      "first_true_host_arrival_delta_ms": 372,
+      "active_challenges_created": 0,
+      "control_authority": false,
+      "checkpoint_or_threshold_changed": false
+    },
+    {
+      "source_session": "20261212T063048-c2d66fb5",
+      "source_sha256": "325af1b117841c092ae0fdeae8d0b3143f3fa1c4e0c8821e92551a0719c5a143",
+      "frames": 654,
+      "recorded_raw_pad_calls": 1238,
+      "source_labels": {
+        "UNKNOWN": 132,
+        "PENDING": 397,
+        "SPOOF": 573,
+        "TRUE": 206
+      },
+      "automatic_labels": {
+        "UNKNOWN": 132,
+        "PENDING": 1,
+        "SPOOF": 573,
+        "TRUE": 602
+      },
+      "automatic_labels_by_track": {
+        "1": {
+          "UNKNOWN": 51,
+          "PENDING": 1,
+          "TRUE": 602
+        },
+        "2": {
+          "UNKNOWN": 81,
+          "SPOOF": 573
+        }
+      },
+      "first_true_host_arrival_delta_ms": 445,
+      "active_challenges_created": 0,
+      "control_authority": false,
+      "checkpoint_or_threshold_changed": false
+    }
+  ]
+}

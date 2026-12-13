@@ -1,0 +1,18 @@
+{
+  "case_id": "C01_R001",
+  "repeat_of": "C01",
+  "presentation": "LIVE_SELF",
+  "expected_identity": "xuan_huan",
+  "declared_ground_truth": "LIVE",
+  "operator_ready": true,
+  "operator_declaration": "User requested retry after receiving mirrored head-turn instructions; approximate distance 100–120 cm; only real face",
+  "declaration_source": "User message: đo lại",
+  "declared_at_utc": "2026-12-12T01:23:18.019600+00:00",
+  "approximate_distance_cm": [
+    100,
+    120
+  ],
+  "lighting": "even_front_requested",
+  "save_media": false,
+  "code_commit": "87a74e9a20619cfec95e83dba2d26359bcef9a60"
+}

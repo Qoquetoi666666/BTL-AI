@@ -1,0 +1,56 @@
+{
+  "recorded_at_utc": "2026-12-10T07:44:42.659868+00:00",
+  "attempts": 20,
+  "groups": [
+    {
+      "type": "NONE",
+      "name": "Người thật",
+      "attempts": 4,
+      "outcomes": {
+        "UNKNOWN": 1,
+        "LIVE": 3
+      },
+      "ever_temporal_live": 3
+    },
+    {
+      "type": "PHONE_PHOTO",
+      "name": "Ảnh điện thoại",
+      "attempts": 4,
+      "outcomes": {
+        "NO_FACE": 1,
+        "SPOOF": 3
+      },
+      "ever_temporal_live": 0
+    },
+    {
+      "type": "PRINT",
+      "name": "Ảnh in",
+      "attempts": 7,
+      "outcomes": {
+        "SPOOF": 5,
+        "UNKNOWN": 2
+      },
+      "ever_temporal_live": 0
+    },
+    {
+      "type": "REPLAY_VIDEO",
+      "name": "Video phát lại",
+      "attempts": 5,
+      "outcomes": {
+        "SPOOF": 5
+      },
+      "ever_temporal_live": 0
+    }
+  ],
+  "unverified_replay_ids": [
+    "T04_P01_001",
+    "T04_P01_002",
+    "T04_P01_003",
+    "T04_P01_004",
+    "T04_P01_005"
+  ],
+  "replay_evidence": "NOT_ESTABLISHED; operator cannot identify interrupted/contaminated trials",
+  "waiting_for": "Transfer and start the120s display helper on phone, then linked retries",
+  "print_attestation": "print_operator_review.json",
+  "raw_results_unchanged": true
+}

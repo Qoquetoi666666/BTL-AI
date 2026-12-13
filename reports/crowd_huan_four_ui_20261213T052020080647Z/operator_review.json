@@ -1,0 +1,7 @@
+{
+  "operator_initial": "Thấy rõ đủ 4 mặt thật và mặt trên điện thoại",
+  "operator_later": "Đúng camera; mọi người sẽ đứng ra để lộ đủ mặt",
+  "interpretation": "Earlier declaration and later diagnostic pixels differ in visibility. Do not infer detector recall without frame-level annotation.",
+  "numeric_results_unchanged": true,
+  "per_track_ground_truth": "NOT_ASSIGNED"
+}

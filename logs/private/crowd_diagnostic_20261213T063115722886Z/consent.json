@@ -1,0 +1,12 @@
+{
+  "kind": "CONSENTED_CROWD_DIAGNOSTIC_V1",
+  "all_visible_participants_consented": true,
+  "operator_statement": "Cả ba đồng ý, sẵn sàng chụp lúc đổi ID",
+  "selection": "UNIFORM_PLUS_NEW_TRACK_EPOCH_DIAGNOSTIC",
+  "maximum_images": 10,
+  "maximum_seconds": 20,
+  "local_only": true,
+  "upload_allowed": false,
+  "purpose": "Inspect multi-face PAD context; not accuracy or enrollment data",
+  "config_sha256": "f21542a959c9b8bd9829dbe267ad9c39695f03bb007c675d9b3895af1090aa66"
+}

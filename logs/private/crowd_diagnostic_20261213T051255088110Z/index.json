@@ -1,0 +1,27 @@
+{
+  "kind": "CONSENTED_CROWD_DIAGNOSTIC_V1",
+  "status": "ERROR",
+  "error": "AttributeError: 'AppConfig' object has no attribute 'preview'",
+  "images": [],
+  "frames_read": 0,
+  "elapsed_seconds": 0.011240781999731553,
+  "camera_after_close": {
+    "device": 0,
+    "backend": {
+      "requested": "auto",
+      "reported": null
+    },
+    "requested": {
+      "width": 640,
+      "height": 480,
+      "fps": 30.0
+    },
+    "reported": {
+      "width": null,
+      "height": null,
+      "fps": null
+    },
+    "warnings": [],
+    "is_open": false
+  }
+}

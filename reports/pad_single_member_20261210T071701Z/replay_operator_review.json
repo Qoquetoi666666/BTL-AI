@@ -1,0 +1,14 @@
+{
+  "recorded_at_utc": "2026-12-10T07:35:20.425237+00:00",
+  "operator_reply": "Có lúc video dừng hoặc mặt thật lọt vào",
+  "trial_ids": [
+    "T04_P01_001",
+    "T04_P01_002",
+    "T04_P01_003",
+    "T04_P01_004",
+    "T04_P01_005"
+  ],
+  "status": "PROTOCOL_UNVERIFIED_PENDING_TRIAL_DETAILS",
+  "raw_csv_and_ground_truth_unchanged": true,
+  "interpretation": "All five raw SPOOF predictions retained, but cannot claim five compliant replay trials. No automatic relabelling. Generic metrics remain raw planned-label counts; compliant replay APCER not established."
+}

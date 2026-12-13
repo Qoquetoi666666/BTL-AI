@@ -1,0 +1,25 @@
+{
+  "run_id": "pad_pilot_20261210T150833_bdb9d10f",
+  "purpose": "DEMO_ONLY; reused attack sources; not independent test accuracy",
+  "selected_demo_trials": 4,
+  "completed_demo_trials": 1,
+  "planned_pilot_trials": 20,
+  "unmeasured_pilot_trials": 19,
+  "trial_id": "T01_P01_001",
+  "final_decision": "LIVE",
+  "final_reason": "SUSTAINED_CURRENT_LIVE",
+  "frames": 139,
+  "measured_seconds": 8.039184320001368,
+  "avg_fps": 17.290311363327014,
+  "raw_labels": {
+    "LIVE": 139
+  },
+  "temporal_labels": {
+    "UNKNOWN": 5,
+    "LIVE": 134
+  },
+  "camera_closed": true,
+  "raw_capture": false,
+  "next_trial_id": "T02_P01_001",
+  "next_setup_status": "AWAITING_OPERATOR_READINESS"
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "case_id": "C02",
+  "status": "MEASURED_SPOOF_OBSERVED_NO_TRUE",
+  "session_id": "20261212T013344-09a77893",
+  "operator_declared_ground_truth": "SPOOF",
+  "presentation": "PHONE_PHOTO_SELF",
+  "operator_post_confirmation": "PENDING",
+  "measured_seconds": 60.046985,
+  "frames": 1057,
+  "fps": 17.603,
+  "detected_face_counts": {
+    "0": 392,
+    "1": 665
+  },
+  "verdict_counts": {
+    "TRUE": 0,
+    "FALSE": 0,
+    "SPOOF": 286,
+    "PENDING": 0,
+    "UNKNOWN": 393
+  },
+  "identity_counts": {
+    "UNKNOWN": 302,
+    "xuan_huan": 377
+  },
+  "passive_counts": {
+    "UNCERTAIN": 309,
+    "SPOOF": 370
+  },
+  "challenge_counts": {
+    "CANCELLED": 679
+  },
+  "liveness_reasons": {
+    "LOW_QUALITY": 194,
+    "IDENTITY_NOT_CONFIRMED": 93,
+    "INSUFFICIENT_CONTEXT": 92,
+    "TRACK_OCCLUDED": 14,
+    "TRACK_REACQUIRED": 1,
+    "SUSTAINED_SPOOF": 285
+  },
+  "ever_passive_live": false,
+  "ever_temporal_live": false,
+  "ever_true": false,
+  "ever_armed": false,
+  "final_verdicts": [
+    {
+      "track_id": 2,
+      "continuity_epoch": 1,
+      "label": "SPOOF",
+      "identity": "xuan_huan",
+      "reason": "SUSTAINED_TRACK_SPOOF"
+    }
+  ],
+  "commands_emitted": 0,
+  "errors": [],
+  "camera_closed": true,
+  "media_saved": false,
+  "raw_paths": {
+    "summary": "logs/private/20261212T013344-09a77893.json",
+    "frames": "logs/private/20261212T013344-09a77893.jsonl"
+  },
+  "raw_sha256": {
+    "summary": "9140633ca1a8e04aaa09578f3bc960570ee89174f544d531a6e4af4575646879",
+    "frames": "c24d1752491e7a4cacd4d801e0a1c28a0b9e76c1eb6fb50e0a2d20ea0f71b0b9"
+  },
+  "scope": "One displayed-photo validation session; track observations are not independent trials; no outsider/crowd accuracy"
+}

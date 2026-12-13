@@ -1,0 +1,1191 @@
+{
+  "schema_version": 1,
+  "kind": "private_passive_pad_capture_evaluation",
+  "created_at_utc": "2026-11-03T18:54:30.523611+00:00",
+  "source_index": "index.jsonl",
+  "source_index_sha256": "7b91034a7b68651950301a6caca3d49a30c10b910f39ddc8d9d9fc0f2aef1bf0",
+  "pad_config": {
+    "model_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/MiniFASNetV2.onnx",
+    "model_sha256": "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907",
+    "crop_scale": 2.7,
+    "min_crop_scale": 2.0,
+    "live_threshold": 0.9,
+    "spoof_threshold": 0.2,
+    "stable_frames": 3
+  },
+  "pad_backend": "PassivePAD",
+  "injected_pad": false,
+  "image_count": 60,
+  "prediction_count": 60,
+  "case_image_counts": {
+    "replay_video": 60
+  },
+  "case_prediction_counts": {
+    "replay_video": {
+      "LIVE": 0,
+      "SPOOF": 60,
+      "UNCERTAIN": 0
+    }
+  },
+  "recorded_passive_status_counts": {
+    "LIVE": 0,
+    "SPOOF": 60,
+    "UNCERTAIN": 0
+  },
+  "reevaluated_passive_status_counts": {
+    "LIVE": 0,
+    "SPOOF": 60,
+    "UNCERTAIN": 0
+  },
+  "reevaluated_scored_count": 60,
+  "reevaluated_live_score_range": {
+    "min": 1.6583953777907018e-08,
+    "max": 0.006851168357277817
+  },
+  "images": [
+    {
+      "image": "frame-000000.png",
+      "frame_id": 18,
+      "timestamp_ms": 17546035,
+      "test_case": "replay_video",
+      "image_sha256": "42479b48ee1acfa9c3e9b175f8633ccd7907b67694d28457f6ad24062bd736f3",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.003696837978185545,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.003696837978185545,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000001.png",
+      "frame_id": 144,
+      "timestamp_ms": 17553620,
+      "test_case": "replay_video",
+      "image_sha256": "127aa948bef63d9bab53684503e124d7819e18a4e9c753f1cad90c3b294b108a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.2173051653050433e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.2173051653050433e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000002.png",
+      "frame_id": 177,
+      "timestamp_ms": 17555608,
+      "test_case": "replay_video",
+      "image_sha256": "6320850d8fc52195a1f88f0beb2020d8c7f05492f708ce940f14f3ecfd50799c",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.685158476021128e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.685158476021128e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000003.png",
+      "frame_id": 185,
+      "timestamp_ms": 17556135,
+      "test_case": "replay_video",
+      "image_sha256": "decb17c32c63d4e8bb5a86b560c0798af50ec4ef7593a3d6edc9c646b0780456",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.9539472204967325e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.9539472204967325e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000004.png",
+      "frame_id": 193,
+      "timestamp_ms": 17556664,
+      "test_case": "replay_video",
+      "image_sha256": "eb64d1f836c13a3e045600556cb994e3ea82560bdea00ff5890f3d7dbedb8a04",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 6.198846021412122e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 6.198846021412122e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000005.png",
+      "frame_id": 207,
+      "timestamp_ms": 17557523,
+      "test_case": "replay_video",
+      "image_sha256": "88cfd7f1d825652f92c469534dae4d076db45925a34796803c81c2b54c7e742f",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.8330591516581944e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.8330591516581944e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000006.png",
+      "frame_id": 216,
+      "timestamp_ms": 17558059,
+      "test_case": "replay_video",
+      "image_sha256": "2b9429d43ec2627bfe22730556652a661fad41e368d4821a09a483cd40958247",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 5.374144790259923e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 5.374144790259923e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000007.png",
+      "frame_id": 224,
+      "timestamp_ms": 17558600,
+      "test_case": "replay_video",
+      "image_sha256": "7cd13c2bc4ef20e9c39914a22e4eb26d6de8695dbcbcffaff5cd99c69181dac1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.3597969429499474e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.3597969429499474e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000008.png",
+      "frame_id": 232,
+      "timestamp_ms": 17559129,
+      "test_case": "replay_video",
+      "image_sha256": "430837ecd1feb1b9165b04126c796126a9907b19afafe9b234a8b8104a34b672",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.304264915615536e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.304264915615536e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000009.png",
+      "frame_id": 263,
+      "timestamp_ms": 17560840,
+      "test_case": "replay_video",
+      "image_sha256": "b5cfee457240c0d2bc92d969ba1ff1693b81fa022128e5a5d3cd88f3decc0911",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.946406067838747e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.946406067838747e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000010.png",
+      "frame_id": 271,
+      "timestamp_ms": 17561373,
+      "test_case": "replay_video",
+      "image_sha256": "2839c18b15128221c0dec8186669b71adc0ab0b62ea01a98663fb29897689f5c",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 8.573936780526298e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 8.573936780526298e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000011.png",
+      "frame_id": 281,
+      "timestamp_ms": 17562006,
+      "test_case": "replay_video",
+      "image_sha256": "b4f98c6629341abfc3471104a1588a92e81e3f5ed2cbfceed3d7a60a06af0d97",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 8.495591474816475e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 8.495591474816475e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000012.png",
+      "frame_id": 289,
+      "timestamp_ms": 17562535,
+      "test_case": "replay_video",
+      "image_sha256": "1ea495aefc74fb7d9f87a406b31eea4f50591b7bf4ee52e915cfec66474c594a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.76558492948718e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.76558492948718e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000013.png",
+      "frame_id": 297,
+      "timestamp_ms": 17563060,
+      "test_case": "replay_video",
+      "image_sha256": "8037ae78b6ce7ebfb5622e359dccf8dedab9f4b3153efe0414f35a722541c549",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.00017768330453518018,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.00017768330453518018,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000014.png",
+      "frame_id": 305,
+      "timestamp_ms": 17563579,
+      "test_case": "replay_video",
+      "image_sha256": "05f3ec89fe1720b71f07892ab286a759474ceaa6d338b5bcc8f4a75756b1d8aa",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.00010191076357463198,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.00010191076357463198,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000015.png",
+      "frame_id": 313,
+      "timestamp_ms": 17564090,
+      "test_case": "replay_video",
+      "image_sha256": "b43af764388ef2e504d834c4c4acf639158ddae1eafeb3a8525894068062d5c5",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 3.696501741158333e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 3.696501741158333e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000016.png",
+      "frame_id": 322,
+      "timestamp_ms": 17564646,
+      "test_case": "replay_video",
+      "image_sha256": "95210ef7e188bd42340c797a0882f9b285f8296875033f75f5b36cc6f444c981",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 5.578463873896322e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 5.578463873896322e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000017.png",
+      "frame_id": 330,
+      "timestamp_ms": 17565156,
+      "test_case": "replay_video",
+      "image_sha256": "830c5f664d361b9a0514941a4bba211016558df81e0dc1bc45db8afaac009fce",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.719308897242517e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.719308897242517e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000018.png",
+      "frame_id": 338,
+      "timestamp_ms": 17565678,
+      "test_case": "replay_video",
+      "image_sha256": "38f235ea679f8bd99ea27258718ecb644be02f2203b1f8a1c626785746c8b20b",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.9370461447810598e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.9370461447810598e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000019.png",
+      "frame_id": 346,
+      "timestamp_ms": 17566222,
+      "test_case": "replay_video",
+      "image_sha256": "fd4fcf9c6c7b853b3a97d59391b6561a2b3f3476ab41cc707f09da111c289d4c",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.5143617925387656e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.5143617925387656e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000020.png",
+      "frame_id": 354,
+      "timestamp_ms": 17566744,
+      "test_case": "replay_video",
+      "image_sha256": "e1bb1344476f5c374565c39c85f9002b05a073ead6d5af5dbaa653841226fd0b",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 3.59840152211169e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 3.59840152211169e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000021.png",
+      "frame_id": 393,
+      "timestamp_ms": 17568969,
+      "test_case": "replay_video",
+      "image_sha256": "49c280ead06e2f4bcbd3838e9681627c4e278e82ac613ebc19a6ce0e625c35e6",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.427735126804739e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.427735126804739e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000022.png",
+      "frame_id": 401,
+      "timestamp_ms": 17569494,
+      "test_case": "replay_video",
+      "image_sha256": "b0fd2c1f93051b09c1f6932a70403e6848ba776174896f961bdf9f5f403c25f6",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 6.263963538115425e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 6.263963538115425e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000023.png",
+      "frame_id": 409,
+      "timestamp_ms": 17570036,
+      "test_case": "replay_video",
+      "image_sha256": "2779a19427f33779b4daa2c1a42e02bddedcbfdfbbafa186ffeef34eb8cb0819",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.0424746277611115e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.0424746277611115e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000024.png",
+      "frame_id": 417,
+      "timestamp_ms": 17570554,
+      "test_case": "replay_video",
+      "image_sha256": "be800a548e45f48007340ef1fdd799c89e0c58defc6869594be2c646d43758ad",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.931596213201282e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.931596213201282e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000025.png",
+      "frame_id": 428,
+      "timestamp_ms": 17571225,
+      "test_case": "replay_video",
+      "image_sha256": "11d82c78f76af91ae6dcff3d984078853cb58f37858f0b9b0cbbeaec7b02c2b5",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.5274237708463182e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.5274237708463182e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000026.png",
+      "frame_id": 436,
+      "timestamp_ms": 17571754,
+      "test_case": "replay_video",
+      "image_sha256": "c468ce60b270eff1571983a15af0574169f51de3d9b6584edbf238bdcee24c36",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.27995464688827e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.27995464688827e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000027.png",
+      "frame_id": 444,
+      "timestamp_ms": 17572286,
+      "test_case": "replay_video",
+      "image_sha256": "0a3c450cc8b07f8d213ec438e4d29c6e19377e735cae2ec6260b3eaad2f29c53",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 9.989994495642859e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 9.989994495642859e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000028.png",
+      "frame_id": 452,
+      "timestamp_ms": 17572806,
+      "test_case": "replay_video",
+      "image_sha256": "f5c1f00f715072b15ad095284cf766a001d0409e14fbe2d36986caa46e5fd67f",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.557335788059939e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.557335788059939e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000029.png",
+      "frame_id": 460,
+      "timestamp_ms": 17573324,
+      "test_case": "replay_video",
+      "image_sha256": "7453ad9897cf53e41d48a161269bdf677f30576718935187dd18f222fa17ed41",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 3.387294826831994e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 3.387294826831994e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000030.png",
+      "frame_id": 468,
+      "timestamp_ms": 17573852,
+      "test_case": "replay_video",
+      "image_sha256": "51d803ea91d8a8f9a74f5e2a8c35bc4b82f032b642ca5f13e2d49f5301e1e30d",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 8.663988477611758e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 8.663988477611758e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000031.png",
+      "frame_id": 476,
+      "timestamp_ms": 17574389,
+      "test_case": "replay_video",
+      "image_sha256": "747858dae44753e6c596c29803c31e7b55ace95852ecb9e622876db01957822d",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 5.812087181658147e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 5.812087181658147e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000032.png",
+      "frame_id": 484,
+      "timestamp_ms": 17574943,
+      "test_case": "replay_video",
+      "image_sha256": "a3fe439e68ec035616e997e145798f763be5f5fabc0ce6c6f97a90bebf78df4f",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.076992734093565e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.076992734093565e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000033.png",
+      "frame_id": 492,
+      "timestamp_ms": 17575450,
+      "test_case": "replay_video",
+      "image_sha256": "59816d7d3577eab197dc0928bbf40a71b24be7275d7129d445117f73dd6e454c",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.2887602414908526e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.2887602414908526e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000034.png",
+      "frame_id": 500,
+      "timestamp_ms": 17575957,
+      "test_case": "replay_video",
+      "image_sha256": "4fff9771cdeb42c36e74e35dc2f0bf464e66e05f6c12870a18d023da5e122fbe",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.571387558835443e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.571387558835443e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000035.png",
+      "frame_id": 508,
+      "timestamp_ms": 17576466,
+      "test_case": "replay_video",
+      "image_sha256": "27a061bf01378a8293ad9cc3c1f73f91960d824c6188625ff30539f6399852bb",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.3102761219196925e-08,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.3102761219196925e-08,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000036.png",
+      "frame_id": 516,
+      "timestamp_ms": 17576967,
+      "test_case": "replay_video",
+      "image_sha256": "59dde9e198914930aa18d0187b7c8976547fc91780cfbf2a4b0099a56b7ac795",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.300046745846376e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.300046745846376e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000037.png",
+      "frame_id": 524,
+      "timestamp_ms": 17577517,
+      "test_case": "replay_video",
+      "image_sha256": "9d07b38fca6e88b56e9f74bc341f19ea23b45bf5b2d14ac630ff7027ca884abc",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.0299777762944852e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.0299777762944852e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000038.png",
+      "frame_id": 532,
+      "timestamp_ms": 17578017,
+      "test_case": "replay_video",
+      "image_sha256": "25fb35d74c9977e3de5f2df2258678a19e3a0090c1cef062cc3612828e93c2e0",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 3.7135280054084657e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 3.7135280054084657e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000039.png",
+      "frame_id": 541,
+      "timestamp_ms": 17578578,
+      "test_case": "replay_video",
+      "image_sha256": "2e47c9869f6f445afe7c74507b6c613008ba376da8dcdc2fb988f6555f932072",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 5.687905904212014e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 5.687905904212014e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000040.png",
+      "frame_id": 557,
+      "timestamp_ms": 17579455,
+      "test_case": "replay_video",
+      "image_sha256": "3fb569e86f6e0dd5a0a1ec9eb1b1c8077555ffe8dfbdd216ed996d285660f738",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 7.670607412795355e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 7.670607412795355e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000041.png",
+      "frame_id": 565,
+      "timestamp_ms": 17579977,
+      "test_case": "replay_video",
+      "image_sha256": "7f864b2db536f3752460f0b294bbcf2815d7995a7da0bb176f9068a31c537d9a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.0009469140539554951,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.0009469140539554951,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000042.png",
+      "frame_id": 573,
+      "timestamp_ms": 17580507,
+      "test_case": "replay_video",
+      "image_sha256": "9aacd22743c5f1d40f904fdc1819ed9f6327ca0ae63256754465aa27c913196e",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.0005960014178894919,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.0005960014178894919,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000043.png",
+      "frame_id": 581,
+      "timestamp_ms": 17581013,
+      "test_case": "replay_video",
+      "image_sha256": "8befde01c67a235358ca6a5ff9e9c0c4cb2ee18c97d9be5942b1cc8d3514d958",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.004126615057060094,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.004126615057060094,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000044.png",
+      "frame_id": 589,
+      "timestamp_ms": 17581526,
+      "test_case": "replay_video",
+      "image_sha256": "3a8d036dbf1c43b44c4d8fbe76db51bc29db6f8547b00e253bce0909682665a1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.004159059679278519,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.004159059679278519,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000045.png",
+      "frame_id": 597,
+      "timestamp_ms": 17582060,
+      "test_case": "replay_video",
+      "image_sha256": "0beb3a2f1ba1a691aa8c95d40ecc588c265ff8c384175ef4ce97f06443708944",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.0005948906287883457,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.0005948906287883457,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000046.png",
+      "frame_id": 607,
+      "timestamp_ms": 17582676,
+      "test_case": "replay_video",
+      "image_sha256": "b965c880676d2097fc417d1a155103533e7a2fb0604c2ed41684d35b3a7bce5d",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.003103010135054604,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.003103010135054604,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000047.png",
+      "frame_id": 615,
+      "timestamp_ms": 17583183,
+      "test_case": "replay_video",
+      "image_sha256": "4555dd9fe56393b46bbfb25bb18fd14a2c85c59c6af5b534b22ec3f3c7e29b6c",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.0002933730394768966,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.0002933730394768966,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000048.png",
+      "frame_id": 623,
+      "timestamp_ms": 17583694,
+      "test_case": "replay_video",
+      "image_sha256": "c56d1c7ae4997d4ef888a868112deddc5c36474cafa0427055c18e42b005ac45",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.003417250322090221,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.003417250322090221,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000049.png",
+      "frame_id": 631,
+      "timestamp_ms": 17584221,
+      "test_case": "replay_video",
+      "image_sha256": "705d8c94545fd1a9a2b4fe93636aafc5a907ebc2a43fdf31bdcfb64ee0cda409",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.0014811915479483477,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.0014811915479483477,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000050.png",
+      "frame_id": 639,
+      "timestamp_ms": 17584730,
+      "test_case": "replay_video",
+      "image_sha256": "25fb87973259e107c90d2cad6830f13cacbda0db915fd78a360eae4bbc5bc0ee",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.0008003290796569008,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.0008003290796569008,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000051.png",
+      "frame_id": 647,
+      "timestamp_ms": 17585239,
+      "test_case": "replay_video",
+      "image_sha256": "7654a29523cb2ba20d1a36e283486f9a80a0772f5a5f2852b585ad365d1bacba",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.006851168357277817,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.006851168357277817,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000052.png",
+      "frame_id": 656,
+      "timestamp_ms": 17585797,
+      "test_case": "replay_video",
+      "image_sha256": "6b560c23c189c505a3370939338b6d4f2254f333ec49568e5a487d9b4919f784",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 0.00032768879312411936,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 0.00032768879312411936,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000053.png",
+      "frame_id": 664,
+      "timestamp_ms": 17586321,
+      "test_case": "replay_video",
+      "image_sha256": "6412772e76c615136022199e6bf390f67fcdfa25a0128e86c737ec0e16565f41",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.0836496153359545e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.0836496153359545e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000054.png",
+      "frame_id": 672,
+      "timestamp_ms": 17586832,
+      "test_case": "replay_video",
+      "image_sha256": "80fada047fa71dbd6262d7c587f3bf92e88846e53c790222c7fe8ee5edb0a32f",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.0874955444718612e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.0874955444718612e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000055.png",
+      "frame_id": 680,
+      "timestamp_ms": 17587343,
+      "test_case": "replay_video",
+      "image_sha256": "b9e1be9417413f251cf839fa2a312d47445b14cc6b570fed29a2f9fee43d9791",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.7392145387370367e-05,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.7392145387370367e-05,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000056.png",
+      "frame_id": 688,
+      "timestamp_ms": 17587853,
+      "test_case": "replay_video",
+      "image_sha256": "d5253a1b25267f6438aaf6fbeb98e1a0cca5bd4e2b6ebfed8bdd97fa1fcc89c6",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.80830830840785e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.80830830840785e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000057.png",
+      "frame_id": 696,
+      "timestamp_ms": 17588356,
+      "test_case": "replay_video",
+      "image_sha256": "85bf52b6ab642f2ccaacf329b56a500466a3e55f05bddbdba8c01b036483dd93",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 1.6583953777907018e-08,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 1.6583953777907018e-08,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000058.png",
+      "frame_id": 704,
+      "timestamp_ms": 17588915,
+      "test_case": "replay_video",
+      "image_sha256": "fbdda80df1f7aba5ce7fcfa9a74bbf21b3a470c0fbb1cc3fd68ea05fcd5231cd",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 4.7274745131715345e-07,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 4.7274745131715345e-07,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000059.png",
+      "frame_id": 712,
+      "timestamp_ms": 17589457,
+      "test_case": "replay_video",
+      "image_sha256": "31153f435a84cc703991bb6f250064ad2a5412f6d2ee9509a8e9a348d2f88b92",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "SPOOF",
+          "recorded_live_score": 2.964164721468396e-06,
+          "recorded_liveness_status": "SPOOF",
+          "reevaluated_passive_status": "SPOOF",
+          "reevaluated_live_score": 2.964164721468396e-06,
+          "reason": "SPOOF_THRESHOLD_MET"
+        }
+      ]
+    }
+  ],
+  "auth_status": "LOCKED",
+  "decision": "DENY",
+  "commands_emitted": 0,
+  "interpretation": "Passive PAD reevaluation only; no identity, active challenge or authorization is reevaluated. These are selected previously PAD-scored frames, not independent trials or an accuracy estimate. Test-case labels are supplied by the operator, not inferred ground truth. A passive LIVE result does not establish liveness or grant motor permission."
+}

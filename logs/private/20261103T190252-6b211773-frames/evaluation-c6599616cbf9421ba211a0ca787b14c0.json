@@ -1,0 +1,1191 @@
+{
+  "schema_version": 1,
+  "kind": "private_passive_pad_capture_evaluation",
+  "created_at_utc": "2026-11-03T19:05:06.033527+00:00",
+  "source_index": "index.jsonl",
+  "source_index_sha256": "ab20a8bff980af6a89bcf7c209eaf2cc42830926e25e9cdcdac024ecc65531a2",
+  "pad_config": {
+    "model_path": "/home/xuan-huan/Downloads/HUST- ARTIFICIAL INTELLIGENT/BTL-AI/models/public_models/MiniFASNetV2.onnx",
+    "model_sha256": "b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907",
+    "crop_scale": 2.7,
+    "min_crop_scale": 2.0,
+    "live_threshold": 0.9,
+    "spoof_threshold": 0.2,
+    "stable_frames": 3
+  },
+  "pad_backend": "PassivePAD",
+  "injected_pad": false,
+  "image_count": 60,
+  "prediction_count": 60,
+  "case_image_counts": {
+    "live": 60
+  },
+  "case_prediction_counts": {
+    "live": {
+      "LIVE": 60,
+      "SPOOF": 0,
+      "UNCERTAIN": 0
+    }
+  },
+  "recorded_passive_status_counts": {
+    "LIVE": 60,
+    "SPOOF": 0,
+    "UNCERTAIN": 0
+  },
+  "reevaluated_passive_status_counts": {
+    "LIVE": 60,
+    "SPOOF": 0,
+    "UNCERTAIN": 0
+  },
+  "reevaluated_scored_count": 60,
+  "reevaluated_live_score_range": {
+    "min": 0.9659854648487943,
+    "max": 0.9996567112153174
+  },
+  "images": [
+    {
+      "image": "frame-000000.png",
+      "frame_id": 14,
+      "timestamp_ms": 18184814,
+      "test_case": "live",
+      "image_sha256": "059715380a65550a877b43c6fd7abe8d069c5ea1a2a08e7237458b2b84cd46a7",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 0,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9956724644204195,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9956724644204195,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000001.png",
+      "frame_id": 56,
+      "timestamp_ms": 18189017,
+      "test_case": "live",
+      "image_sha256": "7db6a07333a780d7a963522c96ebd6c723b11762fee4977cee045bbe598ac787",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9996567112153174,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9996567112153174,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000002.png",
+      "frame_id": 61,
+      "timestamp_ms": 18189521,
+      "test_case": "live",
+      "image_sha256": "795ebb8346cdce1ad9c2c45de1afed1ed6ee6dec60252d8efd0c3b9b740f9730",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9989266778954173,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9989266778954173,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000003.png",
+      "frame_id": 70,
+      "timestamp_ms": 18190421,
+      "test_case": "live",
+      "image_sha256": "54686c7f9d999c1c758b7260e1f8403886adbadc47dd1444eeae0ac4b71f020b",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9937248545910279,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9937248545910279,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000004.png",
+      "frame_id": 77,
+      "timestamp_ms": 18191121,
+      "test_case": "live",
+      "image_sha256": "801c0a4419d7de426ff7238ed69ad94a28eba2672618669edc96f2d2833cd3f1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9932400012234305,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9932400012234305,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000005.png",
+      "frame_id": 81,
+      "timestamp_ms": 18191757,
+      "test_case": "live",
+      "image_sha256": "2e9ec13ae7c74556af16c0faf7922639d20d55dcb9f57683ce8b5e2ea5d1561a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9968518919067196,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9968518919067196,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000006.png",
+      "frame_id": 89,
+      "timestamp_ms": 18192325,
+      "test_case": "live",
+      "image_sha256": "1256370851412db035910220462ec4c0779c1112e756e42cc1e8df4e1c93e5b3",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9971027740979436,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9971027740979436,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000007.png",
+      "frame_id": 94,
+      "timestamp_ms": 18192825,
+      "test_case": "live",
+      "image_sha256": "45bd8a22a1c924d581c55c68326682efcff6aa34260f88336a664552e0af5920",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9987153295050759,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9987153295050759,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000008.png",
+      "frame_id": 99,
+      "timestamp_ms": 18193326,
+      "test_case": "live",
+      "image_sha256": "2527c412d927aa5fbc38aa827c476fb4b5f08210e877c37afb29f14788271099",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 1,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9987603321182668,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9987603321182668,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000009.png",
+      "frame_id": 116,
+      "timestamp_ms": 18195029,
+      "test_case": "live",
+      "image_sha256": "c3b3d3fb66d98dc8ff53696ad7a98d0f080c7e04228c6974e8763fc5bf3319bd",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9817980691854308,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9817980691854308,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000010.png",
+      "frame_id": 121,
+      "timestamp_ms": 18195529,
+      "test_case": "live",
+      "image_sha256": "252d8d8d458e970b86fae54574d729932e5d66b784af9a74c92f62ee6c25b586",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9776749752807455,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9776749752807455,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000011.png",
+      "frame_id": 126,
+      "timestamp_ms": 18196029,
+      "test_case": "live",
+      "image_sha256": "5d706299db17bf52e9d1d5100c7f6a99f2c124e3805fe6f95cf3c199e381f5a5",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9902394863063929,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9902394863063929,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000012.png",
+      "frame_id": 131,
+      "timestamp_ms": 18196533,
+      "test_case": "live",
+      "image_sha256": "d8b415339b587590c90022712aaf6e8534c86c60ee855a4af144c37b7db4964d",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9920813012895003,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9920813012895003,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000013.png",
+      "frame_id": 136,
+      "timestamp_ms": 18197033,
+      "test_case": "live",
+      "image_sha256": "4acc359a2bb528f9ed6f830c4c8667b028169deb91ab41826e58662f7f1583e1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9890447387244107,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9890447387244107,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000014.png",
+      "frame_id": 141,
+      "timestamp_ms": 18197533,
+      "test_case": "live",
+      "image_sha256": "405a04f62fcc34653ac32e7f3d5a1a604a84896c794dd19b2528e1333a6a91e7",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9880029524811199,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9880029524811199,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000015.png",
+      "frame_id": 146,
+      "timestamp_ms": 18198033,
+      "test_case": "live",
+      "image_sha256": "8d5ec87c7359fb4ee053a7ce0a06621940314b4e742924ab33df9b45b467fb31",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9961872893349454,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9961872893349454,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000016.png",
+      "frame_id": 167,
+      "timestamp_ms": 18200138,
+      "test_case": "live",
+      "image_sha256": "46c8185c80be0705be04ac1bd187954e69cfe019ef4eebf6de5d8d6af5fbaabf",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.993178072639512,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.993178072639512,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000017.png",
+      "frame_id": 172,
+      "timestamp_ms": 18200642,
+      "test_case": "live",
+      "image_sha256": "0d5bc601adfe22e79d2160fb94c5e3aaf92fb9f609dc6f0d7463d5b243d7760f",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9932206380954355,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9932206380954355,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000018.png",
+      "frame_id": 178,
+      "timestamp_ms": 18201241,
+      "test_case": "live",
+      "image_sha256": "bf71149d8c9dc6d63ffe95d2e33790f8d85ae0901f592e12a60b5c725c80ad1e",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9881898753529742,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9881898753529742,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000019.png",
+      "frame_id": 183,
+      "timestamp_ms": 18201741,
+      "test_case": "live",
+      "image_sha256": "6dd48783fa4e656bf1506f4b211812f2165a7d4f3183868253077397664e1c99",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9659854648487943,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9659854648487943,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000020.png",
+      "frame_id": 188,
+      "timestamp_ms": 18202272,
+      "test_case": "live",
+      "image_sha256": "06adb879b68ebef6e37f41dbb4969f709108c42c68d5d788e2173287d35644fe",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9808945165225298,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9808945165225298,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000021.png",
+      "frame_id": 194,
+      "timestamp_ms": 18202842,
+      "test_case": "live",
+      "image_sha256": "1a7ecb22545b57c63330072df93d1cf19023b0e2f6674bdd9acd71311ea3c449",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9885762163147828,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9885762163147828,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000022.png",
+      "frame_id": 199,
+      "timestamp_ms": 18203345,
+      "test_case": "live",
+      "image_sha256": "c9da569672883ecdb15e7a2d3e180e3499952e667186cdd47fb770252d31d451",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9908627308013578,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9908627308013578,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000023.png",
+      "frame_id": 204,
+      "timestamp_ms": 18203845,
+      "test_case": "live",
+      "image_sha256": "14c57acef749f352cd98fdf3bc3427bf94e1eb170da0d5a8ed906fc049689f30",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.990069451766532,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.990069451766532,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000024.png",
+      "frame_id": 209,
+      "timestamp_ms": 18204345,
+      "test_case": "live",
+      "image_sha256": "1a3c82c41075df377069374abd9712bfe005569cddb0675abe9bc5c9e3f86f96",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9957628051093612,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9957628051093612,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000025.png",
+      "frame_id": 214,
+      "timestamp_ms": 18204846,
+      "test_case": "live",
+      "image_sha256": "b396689bd858f89ce43cfc357548b610d1aa62933e73a0977d102557e5c21163",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9911649906457143,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9911649906457143,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000026.png",
+      "frame_id": 219,
+      "timestamp_ms": 18205346,
+      "test_case": "live",
+      "image_sha256": "0d178c3e5e3620d9f3bb96ae430eda91f5fd1adb4dcb3496e4c2f496816098bc",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9924098557661346,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9924098557661346,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000027.png",
+      "frame_id": 233,
+      "timestamp_ms": 18206750,
+      "test_case": "live",
+      "image_sha256": "f678e49c01f839fee2a2af55fe02f79500ef427784e24e888dca05d3f203167d",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9934436251911573,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9934436251911573,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000028.png",
+      "frame_id": 238,
+      "timestamp_ms": 18207250,
+      "test_case": "live",
+      "image_sha256": "ee64f0b3cf18019578773d7486fc4c652e23f8903fcedcdef42a052889ddd2d5",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9949761820862999,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9949761820862999,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000029.png",
+      "frame_id": 243,
+      "timestamp_ms": 18207753,
+      "test_case": "live",
+      "image_sha256": "795282460c46060503e205c57fa64c9f6a1c51d3709a4cda594532372dac5575",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9953346628564635,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9953346628564635,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000030.png",
+      "frame_id": 248,
+      "timestamp_ms": 18208254,
+      "test_case": "live",
+      "image_sha256": "b0742908bf1803b3eee29b821313fa16695dd3d8fc48c7d1ffa41f6dbc24759a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.986985566347491,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.986985566347491,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000031.png",
+      "frame_id": 255,
+      "timestamp_ms": 18208954,
+      "test_case": "live",
+      "image_sha256": "6781b72d965e9fb133096ba982384357df16065a8cabceafbc03c0a55e7ab137",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9893156225960525,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9893156225960525,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000032.png",
+      "frame_id": 260,
+      "timestamp_ms": 18209454,
+      "test_case": "live",
+      "image_sha256": "21c3052c997d156efa873a7194d8a9bcc0626325ff2404733190ca0e255edd8f",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9953510873412608,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9953510873412608,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000033.png",
+      "frame_id": 265,
+      "timestamp_ms": 18209971,
+      "test_case": "live",
+      "image_sha256": "bb6d81f8bc9680aa26ccbbdee478591a874962ff8a4764db6242b3ee7f581bbc",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9924642335788546,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9924642335788546,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000034.png",
+      "frame_id": 271,
+      "timestamp_ms": 18210557,
+      "test_case": "live",
+      "image_sha256": "d655e002a104af4e9003d57b21df745c5172b1f25f8b211d7d1a39c606c57450",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9673740616389876,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9673740616389876,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000035.png",
+      "frame_id": 276,
+      "timestamp_ms": 18211057,
+      "test_case": "live",
+      "image_sha256": "1ac899f08396fa4e2fa865abc64800f9ee2c32029345e12191629a4f47fc849e",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9816726421487004,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9816726421487004,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000036.png",
+      "frame_id": 281,
+      "timestamp_ms": 18211557,
+      "test_case": "live",
+      "image_sha256": "79d11d6bcbc5ce5dd47f521decf893a8e39c8f71a63fe344acfb506c0ab792c6",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9786775194085399,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9786775194085399,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000037.png",
+      "frame_id": 286,
+      "timestamp_ms": 18212058,
+      "test_case": "live",
+      "image_sha256": "b9059fec9278fe5210d5d673e64a9e88f487b5e9a097729c4e31ddb36f1fb2b9",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.996230984981738,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.996230984981738,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000038.png",
+      "frame_id": 291,
+      "timestamp_ms": 18212561,
+      "test_case": "live",
+      "image_sha256": "c3ac642c2059b5c84ee4e719950b4a1335110e89f493894350f5ff6ec8282b92",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9884104139611395,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9884104139611395,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000039.png",
+      "frame_id": 300,
+      "timestamp_ms": 18213462,
+      "test_case": "live",
+      "image_sha256": "c1ab14a16b7a83df3704f9b95c4d4b522e8bfa3571fae84111c351c43d7607e7",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9801121397398713,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9801121397398713,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000040.png",
+      "frame_id": 306,
+      "timestamp_ms": 18214062,
+      "test_case": "live",
+      "image_sha256": "293fff378d483a11808ae631bc140a6b287e9fb8f111da8a18dcb657d53086b1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9962618833869751,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9962618833869751,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000041.png",
+      "frame_id": 312,
+      "timestamp_ms": 18214666,
+      "test_case": "live",
+      "image_sha256": "d377d6c33be5e1d860dbd596b0f2015f9d5f301e083f0e5fa6a382490889d564",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9972105221298985,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9972105221298985,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000042.png",
+      "frame_id": 318,
+      "timestamp_ms": 18215265,
+      "test_case": "live",
+      "image_sha256": "64ca1fc05f3e03f2b2a0940d142e1dea4beceae4e7905decdd60e865082c06e1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9850949930038797,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9850949930038797,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000043.png",
+      "frame_id": 323,
+      "timestamp_ms": 18215765,
+      "test_case": "live",
+      "image_sha256": "deaab2f7a96ef059ce77719738b199b8393c0bd2cd5df3bfdfd2fa1904fe3078",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9959714939129064,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9959714939129064,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000044.png",
+      "frame_id": 328,
+      "timestamp_ms": 18216292,
+      "test_case": "live",
+      "image_sha256": "5dafc9559dbe0f451e7cce01006f001b3313b50734f5b4e08bd247a91ca92601",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9886958899979905,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9886958899979905,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000045.png",
+      "frame_id": 334,
+      "timestamp_ms": 18216870,
+      "test_case": "live",
+      "image_sha256": "b80c862ea81bd8e12953efc5a05b80c3d4703bc5c35f90a3bc4cef91f5fb97cc",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9908182220785138,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9908182220785138,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000046.png",
+      "frame_id": 339,
+      "timestamp_ms": 18217392,
+      "test_case": "live",
+      "image_sha256": "fd3d6258e6c764dbd19fcaba8ae5e23da624a5bce10a689ebda65e5942b0d561",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9949837658494236,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9949837658494236,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000047.png",
+      "frame_id": 345,
+      "timestamp_ms": 18217969,
+      "test_case": "live",
+      "image_sha256": "1ed98e0142c4fb686837be748ffa1599c562365bcc70848726800fc89038ca87",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9856307802395503,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9856307802395503,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000048.png",
+      "frame_id": 350,
+      "timestamp_ms": 18218469,
+      "test_case": "live",
+      "image_sha256": "d6f6962825f8d3fde7676052db38f63a4bced85d339ccf88439adf97c5a5bee7",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9879805597102802,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9879805597102802,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000049.png",
+      "frame_id": 355,
+      "timestamp_ms": 18218969,
+      "test_case": "live",
+      "image_sha256": "8a181642a46ae588dc44960295edc1ceea36deb8357077c854c169c3cc1abd8b",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.985606698481841,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.985606698481841,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000050.png",
+      "frame_id": 360,
+      "timestamp_ms": 18219474,
+      "test_case": "live",
+      "image_sha256": "535e60c72a61b8a023edc9ed2a3e06ce7b95f22b7dd8f4f7d449ba9bbd233f25",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9781687703701145,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9781687703701145,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000051.png",
+      "frame_id": 365,
+      "timestamp_ms": 18219974,
+      "test_case": "live",
+      "image_sha256": "d86299fbbdbfe3b027d140ae4e4bc9c4969e90b4e6f1a177a8a8407c1931208a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9903917709565137,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9903917709565137,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000052.png",
+      "frame_id": 370,
+      "timestamp_ms": 18220474,
+      "test_case": "live",
+      "image_sha256": "2ebb0815e80b849db86b39d6ce451d15f2acba603cdb6d0ccd77978da41cbcae",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9968782031099288,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9968782031099288,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000053.png",
+      "frame_id": 375,
+      "timestamp_ms": 18220974,
+      "test_case": "live",
+      "image_sha256": "829dbb8d546d97975c50a6991672721888de0ade48be767e687169d22c687bd7",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9905884490657105,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9905884490657105,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000054.png",
+      "frame_id": 380,
+      "timestamp_ms": 18221478,
+      "test_case": "live",
+      "image_sha256": "0d54b7b39ccd744be3909bc62dc1d0400137c75d2a3d76bc8f361787051c41dc",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9917498030015475,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9917498030015475,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000055.png",
+      "frame_id": 386,
+      "timestamp_ms": 18222077,
+      "test_case": "live",
+      "image_sha256": "961d389716c2a75c16ed3282f4a08becae63ca255480fea6e3772b3edca3ebfc",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9943785087566721,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9943785087566721,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000056.png",
+      "frame_id": 391,
+      "timestamp_ms": 18222578,
+      "test_case": "live",
+      "image_sha256": "dc5d4eff47e286bda1ef3c4fd5c2b9dc3a84deaea00e97bac9498fe9edd9bca1",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9918093264478134,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9918093264478134,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000057.png",
+      "frame_id": 396,
+      "timestamp_ms": 18223084,
+      "test_case": "live",
+      "image_sha256": "773ff52f7112a601680e453f7a3545e00ffd0c111b5a7ab9deef8d632d4f6a6a",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9953944869009439,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9953944869009439,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000058.png",
+      "frame_id": 402,
+      "timestamp_ms": 18223678,
+      "test_case": "live",
+      "image_sha256": "40994416387404a232604f8857e0c126eadc4f47b2da0a5eaf5e3764556f944d",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9946590289042151,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9946590289042151,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    },
+    {
+      "image": "frame-000059.png",
+      "frame_id": 407,
+      "timestamp_ms": 18224181,
+      "test_case": "live",
+      "image_sha256": "c6da280ec946b39fb980617526b46f6076eca6a2b782ea157eb789cd6195353e",
+      "predictions": [
+        {
+          "track_id": 1,
+          "continuity_epoch": 3,
+          "recorded_passive_status": "LIVE",
+          "recorded_live_score": 0.9933614450523851,
+          "recorded_liveness_status": "UNCERTAIN",
+          "reevaluated_passive_status": "LIVE",
+          "reevaluated_live_score": 0.9933614450523851,
+          "reason": "LIVE_THRESHOLD_MET"
+        }
+      ]
+    }
+  ],
+  "auth_status": "LOCKED",
+  "decision": "DENY",
+  "commands_emitted": 0,
+  "interpretation": "Passive PAD reevaluation only; no identity, active challenge or authorization is reevaluated. These are selected previously PAD-scored frames, not independent trials or an accuracy estimate. Test-case labels are supplied by the operator, not inferred ground truth. A passive LIVE result does not establish liveness or grant motor permission."
+}
