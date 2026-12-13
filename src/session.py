@@ -41,6 +41,7 @@ def run_capture(
     authorization_clock_ms: Callable | None = None,
     crowd_labels: bool = False,
     isolate_confirmed_spoof: bool = False,
+    automatic_crowd_labels: bool = False,
 ) -> dict:
     if type(duration_seconds) not in (int, float) or not math.isfinite(duration_seconds) or duration_seconds <= 0:
         raise ValueError("Thời gian đo phải hữu hạn và > 0")
@@ -52,6 +53,8 @@ def run_capture(
         raise ValueError("Crowd labels require stage 4 authorization")
     if type(isolate_confirmed_spoof) is not bool or isolate_confirmed_spoof and not crowd_labels:
         raise ValueError('Confirmed spoof isolation requires explicit crowd labels')
+    if type(automatic_crowd_labels) is not bool or automatic_crowd_labels and not crowd_labels:
+        raise ValueError('Automatic display requires explicit crowd labels')
     summary = {
         "stage": config.stage,
         "mode": ({1: "faces", 2: "members", 3: "liveness", 4: "auth"}[config.stage] + ("_preview" if preview else "_headless")) if config.stage >= 1 else ("preview" if preview else "benchmark"),
@@ -111,6 +114,12 @@ def run_capture(
             scope='Per-face labels; FALSE is a stable gallery nonmatch, not proof of outsider ground truth',
             physical_crowd_test='OPERATOR_CONFIRMATION_REQUIRED')
         summary['crowd']['isolate_confirmed_spoof_candidate'] = isolate_confirmed_spoof
+        summary['crowd']['label_mode'] = 'automatic_passive' if automatic_crowd_labels else 'verified'
+    if automatic_crowd_labels:
+        summary['crowd']['scope'] = 'TRUE means stable member match + current passive PAD LIVE; no active challenge or control authority'
+        summary['mode'] = 'crowd_automatic_preview' if preview else 'crowd_automatic_headless'
+        summary['vision']['liveness_status'] = 'PASSIVE_PAD_ONLY_NO_CHALLENGE'
+        summary['authorization']['scope'] = 'DISPLAY_ONLY_NO_CONTROL: no authorization policy is evaluated'
     if capture_directory is not None:
         summary["private_capture"] = {"enabled": True, "directory": str(capture_directory),
                                       "frames_saved": 0, "state": "NOT_STARTED"}
@@ -140,6 +149,8 @@ def run_capture(
                 from src.vision.pipeline import FacePipeline
                 pipeline_factory = FacePipeline
             pipeline = pipeline_factory(config)
+            if automatic_crowd_labels and getattr(getattr(pipeline, 'liveness_checker', None), 'active_challenge_enabled', True) is not False:
+                raise ValueError('Automatic labels require a pipeline with active challenge explicitly disabled')
             log.write("vision_initialized", detector=type(pipeline).__name__,
                       model=str(config.face_detector.model_path),
                       model_sha256=config.face_detector.model_sha256,
@@ -156,15 +167,18 @@ def run_capture(
                     key: str(value) if isinstance(value, Path) else value
                     for key, value in asdict(config.pad).items()
                 }, challenge_config=asdict(config.challenge), test_case=test_case,
+                    active_challenge_enabled=not automatic_crowd_labels,
                     test_case_source="Operator label; not inferred ground truth")
         if config.stage == 4:
-            if policy_factory is None:
+            if policy_factory is None and not automatic_crowd_labels:
                 from src.auth.policy import AuthorizationPolicy
                 policy_factory = AuthorizationPolicy
-            policy = (policy_factory(config, isolate_confirmed_spoof=True)
-                      if isolate_confirmed_spoof else policy_factory(config))
+            if not automatic_crowd_labels:
+                policy = (policy_factory(config, isolate_confirmed_spoof=True)
+                          if isolate_confirmed_spoof else policy_factory(config))
             log.write("authorization_initialized", policy_config=asdict(config.authorization),
                       isolate_confirmed_spoof_candidate=isolate_confirmed_spoof,
+                      automatic_crowd_labels=automatic_crowd_labels,
                       command_status="NO_GESTURE_COMMAND", commands_emitted=0)
         if capture_directory is not None:
             if capture_factory is None:
@@ -196,12 +210,21 @@ def run_capture(
                 analysis = pipeline.process(frame)
                 processing_times.append((clock() - processing_start) * 1000)
                 auth_fields = {}
-                if policy is not None:
+                if policy is not None or automatic_crowd_labels:
                     policy_now_ms = authorization_clock_ms()
+                    if automatic_crowd_labels and (type(policy_now_ms) is not int or policy_now_ms < last_policy_now_ms):
+                        raise ValueError('Automatic display clock must be an increasing integer')
                     if type(policy_now_ms) is int and policy_now_ms >= last_policy_now_ms:
                         last_policy_now_ms = policy_now_ms
-                    authorizations = policy.evaluate(frame.frame_id, frame.timestamp_ms, analysis,
-                                                     now_ms=policy_now_ms)
+                    if automatic_crowd_labels:
+                        if type(policy_now_ms) is not int or policy_now_ms < frame.timestamp_ms:
+                            raise ValueError('Invalid automatic display clock')
+                        from src.core.types import TrackAuthorization
+                        authorizations = tuple(TrackAuthorization(t.track_id, t.continuity_epoch,
+                                              reason='DISPLAY_ONLY_NO_CONTROL') for t in analysis.tracks)
+                    else:
+                        authorizations = policy.evaluate(frame.frame_id, frame.timestamp_ms, analysis,
+                                                         now_ms=policy_now_ms)
                     analysis = replace(analysis, authorizations=authorizations)
                     record_authorizations(authorizations, frame_id=frame.frame_id)
                     summary["auth_status"] = _authorization_status(authorizations)
@@ -211,9 +234,13 @@ def run_capture(
                     if crowd_labels:
                         from src.vision.crowd_verdict import classify_frame
                         verdicts = classify_frame(frame, analysis, config, now_ms=policy_now_ms,
-                                                 isolate_confirmed_spoof=isolate_confirmed_spoof)
-                        analysis = replace(analysis, verdicts=verdicts)
+                                                 isolate_confirmed_spoof=isolate_confirmed_spoof,
+                                                 automatic=automatic_crowd_labels)
+                        analysis = replace(analysis, verdicts=verdicts,
+                                           crowd_label_mode='automatic_passive' if automatic_crowd_labels else 'verified')
                         auth_fields['verdicts'] = [asdict(item) for item in verdicts]
+                        if automatic_crowd_labels:
+                            auth_fields['crowd_label_mode'] = 'automatic_passive'
                         for verdict in verdicts:
                             summary['crowd']['observations'][verdict.label] += 1
                 vision = summary["vision"]

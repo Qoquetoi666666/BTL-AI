@@ -7,7 +7,9 @@ from src.vision.tracker import FaceTracker
 
 
 class FacePipeline:
-    def __init__(self, config: AppConfig, *, optimization=None, decision_clock_ms=None):
+    def __init__(self, config: AppConfig, *, optimization=None, decision_clock_ms=None, active_challenge=True):
+        if type(active_challenge) is not bool or not active_challenge and (config.stage != 4 or optimization is None):
+            raise ValueError('Disabling challenge requires an explicit stage-4 temporal display pipeline')
         if config.stage not in (1, 2, 3, 4) or config.face_detector is None or config.tracker is None:
             raise ValueError("FacePipeline cần stage 1/2/3/4 và detector/tracker")
         self.config = config
@@ -35,7 +37,8 @@ class FacePipeline:
                 self.liveness_checker = LivenessChecker(config)
             else:
                 from src.vision.track_liveness import TrackLivenessChecker
-                self.liveness_checker = TrackLivenessChecker(config,optimization,clock_ms=decision_clock_ms)
+                self.liveness_checker = TrackLivenessChecker(config,optimization,clock_ms=decision_clock_ms,
+                                                            active_challenge=active_challenge)
 
     def process(self, frame: Frame) -> FaceAnalysis:
         try:

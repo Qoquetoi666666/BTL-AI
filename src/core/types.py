@@ -127,3 +127,5 @@ class FaceAnalysis:
     liveness: tuple[TrackLiveness, ...] = ()
     authorizations: tuple[TrackAuthorization, ...] = ()
     verdicts: tuple[TrackVerdict, ...] = ()
+    # Display semantics only. Automatic PAD labels never grant motor authority.
+    crowd_label_mode: str = 'verified'

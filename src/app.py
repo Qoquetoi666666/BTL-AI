@@ -21,6 +21,8 @@ def main(argv=None) -> int:
     parser.add_argument("--gallery", type=Path, help="Chọn gallery version đã review cho members/liveness/auth")
     parser.add_argument("--temporal-profile", help="Candidate realtime riêng track; chọn profile trong config/pad_optimization.yaml")
     parser.add_argument('--crowd-labels', action='store_true', help='TRUE/FALSE/SPOOF per face; requires auth and an explicit temporal profile')
+    parser.add_argument('--automatic-crowd-labels', action='store_true',
+                        help='Automatic member+passive PAD display, no head turns and no control authority; requires --crowd-labels')
     parser.add_argument('--isolate-confirmed-spoof', action='store_true',
                         help='Experimental: isolate only current sustained SPOOF from duplicate member claims; requires --crowd-labels')
     parser.add_argument('--rtsp-env',help='Tên biến môi trường chứa RTSP URI; URI không ghi vào log')
@@ -56,6 +58,8 @@ def main(argv=None) -> int:
             raise ConfigError("--case chỉ dùng trong chế độ liveness/auth")
         if args.crowd_labels and (args.mode != 'auth' or not args.temporal_profile):
             raise ConfigError('--crowd-labels cần auth và --temporal-profile')
+        if args.automatic_crowd_labels and not args.crowd_labels:
+            raise ConfigError('--automatic-crowd-labels cần --crowd-labels và temporal profile; chỉ hiển thị, không cấp quyền')
         if args.isolate_confirmed_spoof and not args.crowd_labels:
             raise ConfigError('--isolate-confirmed-spoof cần --crowd-labels, auth và temporal profile')
         if args.crowd_labels and not config.recognition.database_path.is_file():
@@ -89,7 +93,8 @@ def main(argv=None) -> int:
             from src.config import ROOT
             from src.vision.pipeline import FacePipeline
             record = load_optimization(ROOT/'config/pad_optimization.yaml',args.temporal_profile)
-            pipeline_factory = lambda cfg: FacePipeline(cfg,optimization=record)
+            pipeline_factory = lambda cfg: FacePipeline(cfg,optimization=record,
+                                                       active_challenge=not args.automatic_crowd_labels)
 
         session_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:8]
         log_path = config.log_directory / f"{session_id}.jsonl"
@@ -102,6 +107,7 @@ def main(argv=None) -> int:
                                  **({'pipeline_factory':pipeline_factory} if pipeline_factory is not None else {}),
                                  **({'crowd_labels':True} if args.crowd_labels else {}),
                                  **({'isolate_confirmed_spoof':True} if args.isolate_confirmed_spoof else {}),
+                                 **({'automatic_crowd_labels':True} if args.automatic_crowd_labels else {}),
                                  **({'source_factory':source_factory} if source_factory is not None else {}))
         result["environment"] = environment_report()
         result["environment"]["camera_access"] = "OPENED" if result["camera"] is not None else "NOT_OPENED"

@@ -8,6 +8,31 @@ from src.vision.crowd_verdict import classify_frame
 
 
 class CrowdVerdictTests(unittest.TestCase):
+    def automatic(self, **changes):
+        analysis = replace(self.analysis,
+            liveness=(replace(self.live, status='UNCERTAIN', challenge_status='DISABLED', valid_until_ms=None),),
+            authorizations=(TrackAuthorization(1, 0, reason='DISPLAY_ONLY_NO_CONTROL'),))
+        return classify_frame(self.frame, replace(analysis, **changes), self.config, now_ms=1000, automatic=True)[0]
+
+    def test_automatic_true_needs_no_challenge_but_never_means_control(self):
+        self.assertEqual(self.automatic().label, 'TRUE')
+        self.assertEqual(self.automatic().reason, 'AUTOMATIC_MEMBER_PAD_LIVE_NO_CONTROL')
+        self.assertNotEqual(self.automatic(authorizations=(self.auth,)).label, 'TRUE')
+        self.assertNotEqual(self.automatic(authorizations=()).label, 'TRUE')
+
+    def test_automatic_retains_quality_conflict_gray_and_expiry_refusals(self):
+        for live in (replace(self.live, challenge_status='DISABLED', pad_spoof_veto=True),
+                     replace(self.live, challenge_status='DISABLED', passive_status='UNCERTAIN', live_score=.5),
+                     replace(self.live, challenge_status='DISABLED', pad_valid_until_ms=1000)):
+            self.assertNotEqual(self.automatic(liveness=(live,)).label, 'TRUE')
+        self.assertNotEqual(self.automatic(tracks=(replace(self.track, quality_status='UNCERTAIN'),)).label, 'TRUE')
+
+    def test_automatic_matching_photo_still_spoof_and_nonmember_still_false(self):
+        photo = replace(self.live, status='SPOOF', passive_status='SPOOF', live_score=.01,
+                        pad_temporal_status='SPOOF', pad_spoof_veto=True, challenge_status='CANCELLED')
+        self.assertEqual(self.automatic(liveness=(photo,)).label, 'SPOOF')
+        self.assertEqual(self.automatic(identities=(TrackIdentity(1, 0, 'UNKNOWN', .1, 'BELOW_THRESHOLD', 0, 5),)).label, 'FALSE')
+
     def setUp(self):
         self.config = load_config(ROOT / 'config/crowd_auth.yaml')
         self.frame = Frame(10, 1000, None)

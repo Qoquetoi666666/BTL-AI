@@ -39,6 +39,8 @@ def replay_log(path, config):
     for line in Path(path).read_text().splitlines():
         r = json.loads(line)
         if r.get('event') == 'authorization_initialized':
+            if r.get('automatic_crowd_labels') is True:
+                raise ValueError('Automatic display logs have no authorization policy; do not compare their TRUE with VERIFIED/ARMED')
             recorded_policy = 'candidate' if r.get('isolate_confirmed_spoof_candidate') is True else 'baseline'
         if r.get('event') != 'face_frame':
             continue

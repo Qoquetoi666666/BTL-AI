@@ -4,6 +4,13 @@
 Repo gồm mã AI, web frontend/backend, công cụ, kiểm thử và ba checkpoint công
 khai có giấy phép. [Danh mục nội dung và dữ liệu giữ riêng](docs/github-repository-contents.md).
 
+**13/12/2026 — Huấn tự động, không quay đầu:** chạy
+`bash scripts/crowd_huan_auto.sh --seconds 90`. TRUE là khớp Huấn + passive PAD
+LIVE ổn định, FALSE/SPOOF theo bằng chứng từng track; vẫn giữ PENDING/UNKNOWN.
+Chế độ này chỉ hiển thị, quyền điều khiển luôn khóa. [716 kiểm thử, replay và
+giới hạn phép đo](docs/crowd-huan-auto-20261213.md). Chế độ có challenge bên dưới
+vẫn dùng TRUE theo nghĩa xác thực đầy đủ.
+
 **Cập nhật 12/12/2026 — gallery và nhiều khuôn mặt:** đã publish gallery cục bộ
 ba thành viên được xác nhận, 40 template E/người. Chạy `bash scripts/crowd.sh --seconds 90`
 để hiển thị TRUE/FALSE/SPOOF riêng từng track, giữ PENDING/UNKNOWN và challenge.

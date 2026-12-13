@@ -26,6 +26,21 @@ class FakeOpenCVError(Exception):
 
 
 class OverlayUITest(unittest.TestCase):
+    def test_automatic_true_is_clearly_display_only_and_has_no_verified_green(self):
+        ui = OverlayUI('Automatic', False)
+        self.addCleanup(ui.close)
+        face = FaceDetection((100, 150, 200, 250), .99)
+        track = FaceTrack(1, face.bbox, .99, 'GOOD', (), 1000)
+        analysis = FaceAnalysis((face,), (track,), (TrackIdentity(1, 0, 'xuan_huan', .9, 'MATCHED', 5),),
+                               stage=4, verdicts=(TrackVerdict(1, 0, 'TRUE', 'xuan_huan'),),
+                               crowd_label_mode='automatic_passive')
+        ui.show(Frame(1, 1000, np.zeros((480, 640, 3), np.uint8)), 20, analysis)
+        labels = [call.args[1] for call in self.cv2.putText.call_args_list]
+        self.assertIn('ID 1 | TRUE', labels)
+        self.assertIn('xuan_huan | PAD LIVE; NO CONTROL', labels)
+        self.assertIn('TU DONG: MEMBER + PAD; NO HEAD TURNS', labels)
+        self.assertFalse(any('DA XAC THUC' in label for label in labels))
+        self.assertTrue(all(call.args[3] != (0, 200, 0) for call in self.cv2.rectangle.call_args_list))
     def test_five_face_panel_keeps_each_label_and_member_pending_visible(self):
         ui = OverlayUI('Five faces', False)
         self.addCleanup(ui.close)

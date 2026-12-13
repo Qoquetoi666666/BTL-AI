@@ -9,7 +9,7 @@ import numpy as np
 from evaluation.pad_settings import load_optimization
 from src.auth.policy import AuthorizationPolicy
 from src.config import ROOT, load_config
-from src.core.types import FaceDetection, Frame, PADResult
+from src.core.types import FaceDetection, Frame, PADResult, TrackAuthorization
 from src.vision.crowd_verdict import classify_frame
 from src.vision.pipeline import FacePipeline
 from src.vision.track_liveness import TrackLivenessChecker
@@ -116,6 +116,30 @@ class CrowdPipelineTests(unittest.TestCase):
             self.assertNotIn('TRUE', [v.label for v in verdicts])
             self.assertFalse(any(a.can_control for a in analysis.authorizations))
         self.assertEqual(verdicts[0].label, 'FALSE')
+
+    def test_automatic_labels_without_head_turns_keep_pad_and_duplicate_safety(self):
+        self.pipeline.liveness_checker.active_challenge_enabled = False
+        self.encoder.encode.side_effect = lambda image, face: np.eye(128, dtype=np.float32)[2 if face.bbox[0] == 300 else 0]
+
+        def automatic_frame():
+            self.now += 100
+            frame = Frame(self.now//100, self.now, np.zeros((480, 640, 3), np.uint8))
+            analysis = self.pipeline.process(frame)
+            analysis = replace(analysis, authorizations=tuple(TrackAuthorization(t.track_id, t.continuity_epoch,
+                               reason='DISPLAY_ONLY_NO_CONTROL') for t in analysis.tracks))
+            verdicts = classify_frame(frame, analysis, self.config, now_ms=self.now,
+                                      isolate_confirmed_spoof=True, automatic=True)
+            self.assertFalse(any(a.can_control for a in analysis.authorizations))
+            self.assertFalse(any(l.prompt or l.valid_until_ms for l in analysis.liveness))
+            return verdicts
+
+        for _ in range(8):
+            verdicts = automatic_frame()
+        self.assertEqual([v.label for v in verdicts], ['TRUE', 'FALSE', 'SPOOF'])
+        self.challenge.observe.assert_not_called()
+        self.pad.check.side_effect = lambda image, face: PADResult('UNCERTAIN', None, 'LOW_QUALITY') \
+            if face.bbox[0] == 530 else PADResult('LIVE', .99, 'EXAMPLE_ONLY')
+        self.assertNotIn('TRUE', [v.label for v in automatic_frame()])
 
     def test_candidate_real_leaves_photo_and_outsider_cannot_inherit_permission(self):
         self.isolation = True

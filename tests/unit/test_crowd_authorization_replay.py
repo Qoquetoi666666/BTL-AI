@@ -11,6 +11,14 @@ from tools.replay_crowd_authorization import replay_log
 
 
 class CrowdAuthorizationReplayTests(unittest.TestCase):
+    def test_automatic_true_cannot_be_compared_as_verified_authorization(self):
+        config, record = self.record()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'automatic.jsonl'
+            path.write_text(json.dumps(dict(event='authorization_initialized', automatic_crowd_labels=True))+'\n'
+                            +json.dumps(record)+'\n')
+            with self.assertRaisesRegex(ValueError, 'no authorization policy'):
+                replay_log(path, config)
     def record(self):
         data = fixture.SpoofIsolationTests()
         data.setUp()

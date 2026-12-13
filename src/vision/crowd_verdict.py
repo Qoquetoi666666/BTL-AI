@@ -13,7 +13,9 @@ from src.core.types import TrackVerdict
 LABELS = ('TRUE', 'FALSE', 'SPOOF', 'PENDING', 'UNKNOWN')
 
 
-def classify_frame(frame, analysis, config, *, now_ms, isolate_confirmed_spoof=False):
+def classify_frame(frame, analysis, config, *, now_ms, isolate_confirmed_spoof=False, automatic=False):
+    if type(automatic) is not bool:
+        raise ValueError('automatic must be boolean')
     if type(isolate_confirmed_spoof) is not bool:
         raise ValueError('isolate_confirmed_spoof must be boolean')
     if analysis.stage != 4 or config.stage != 4:
@@ -77,6 +79,15 @@ def classify_frame(frame, analysis, config, *, now_ms, isolate_confirmed_spoof=F
                     or not finite_score(identity.score)
                     or identity.score < config.recognition.similarity_threshold + config.recognition.match_margin):
                 label, reason = 'PENDING', 'IDENTITY_STABILIZING'
+            elif automatic:
+                # Automatic TRUE means member + current stable passive PAD only.
+                # A separate session path must explicitly keep authority locked.
+                if (auth is not None and auth.auth_status == 'LOCKED'
+                        and auth.reason == 'DISPLAY_ONLY_NO_CONTROL' and auth.can_control is False
+                        and auth.valid_until_ms is None and live.challenge_status == 'DISABLED'):
+                    label, reason = 'TRUE', 'AUTOMATIC_MEMBER_PAD_LIVE_NO_CONTROL'
+                else:
+                    reason = 'AUTOMATIC_MODE_AUTH_GUARD'
             elif (live.status == 'LIVE' and live.challenge_status == 'PASSED'
                     and valid_deadline(live.valid_until_ms) and auth is not None and auth.identity == name
                     and auth.auth_status in ('VERIFIED', 'ARMED') and valid_deadline(auth.valid_until_ms)

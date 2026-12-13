@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -51,7 +53,8 @@ class PassedPipeline:
 
 class AuthSessionTests(unittest.TestCase):
     def run_auth(self, *, pipeline=None, source_options=None, ui_factory=None, source_type=AuthSource,
-                 clock_fail_after=None, fps_clock_type=FakeClock, crowd_labels=False, isolate_confirmed_spoof=False):
+                 clock_fail_after=None, fps_clock_type=FakeClock, crowd_labels=False, isolate_confirmed_spoof=False,
+                 automatic_crowd_labels=False):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.path = Path(temporary.name) / "audit.jsonl"
@@ -76,7 +79,8 @@ class AuthSessionTests(unittest.TestCase):
                                  source_factory=lambda **_: self.source, pipeline_factory=lambda _: pipeline,
                                  clock=self.clock, ui_factory=ui_factory,
                                  authorization_clock_ms=authorization_clock_ms, test_case="live", crowd_labels=crowd_labels,
-                                 isolate_confirmed_spoof=isolate_confirmed_spoof)
+                                 isolate_confirmed_spoof=isolate_confirmed_spoof,
+                                 automatic_crowd_labels=automatic_crowd_labels)
         self.events = [json.loads(line) for line in self.path.read_text().splitlines()]
         self.frames = [event for event in self.events if event["event"] == "face_frame"]
         self.assertTrue(self.source.closed)
@@ -85,6 +89,44 @@ class AuthSessionTests(unittest.TestCase):
         self.assertEqual(result["protocol_status"], "NOT_CONFIGURED")
         self.assertTrue(all(event["decision"] == "DENY" for event in self.events))
         return result
+
+    def test_automatic_true_never_constructs_policy_or_arms_even_with_camera_failure(self):
+        class AutomaticPipeline(PassedPipeline):
+            liveness_checker = SimpleNamespace(active_challenge_enabled=False)
+
+            def process(self, frame):
+                analysis = super().process(frame)
+                lives = tuple(replace(l, status='UNCERTAIN', challenge_status='DISABLED', prompt='',
+                              step_index=0, total_steps=0, valid_until_ms=None,
+                              passive_status='LIVE', live_score=.99, pad_temporal_status='LIVE',
+                              pad_valid_until_ms=frame.timestamp_ms+500) for l in analysis.liveness)
+                return replace(analysis, liveness=lives)
+
+        with patch('src.auth.policy.AuthorizationPolicy', side_effect=AssertionError('No control policy in display-only mode')):
+            result = self.run_auth(pipeline=AutomaticPipeline(), crowd_labels=True, automatic_crowd_labels=True)
+            self.assertEqual(result['mode'], 'crowd_automatic_headless')
+            self.assertEqual(result['crowd']['observations']['TRUE'], 8)
+            self.assertFalse(result['authorization']['ever_armed'])
+            self.assertTrue(all(a['auth_status']=='LOCKED' and not a['can_control']
+                                for f in self.frames for a in f['authorizations']))
+            self.assertTrue(all(f['crowd_label_mode']=='automatic_passive' for f in self.frames))
+            result = self.run_auth(pipeline=AutomaticPipeline(), crowd_labels=True, automatic_crowd_labels=True,
+                                   source_options={'fail_at': 3})
+            self.assertEqual(result['status'], 'failed')
+            self.assertFalse(result['authorization']['ever_armed'])
+
+    def test_automatic_refuses_enabled_challenge_before_opening_camera(self):
+        config = load_config(DEFAULT_AUTH_CONFIG)
+        source_factory = Mock()
+        with tempfile.TemporaryDirectory() as directory:
+            with EventLog(Path(directory)/'log.jsonl', stage=4) as log:
+                result = run_capture(config, 1, False, log, source_factory=source_factory,
+                                     pipeline_factory=lambda _: PassedPipeline(), crowd_labels=True,
+                                     automatic_crowd_labels=True)
+        source_factory.assert_not_called()
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('challenge explicitly disabled', result['errors'][0])
+        self.assertEqual(result['commands_emitted'], 0)
 
     def test_candidate_session_records_flag_clock_and_cannot_bypass_missing_temporal(self):
         result = self.run_auth(crowd_labels=True, isolate_confirmed_spoof=True)

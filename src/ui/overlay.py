@@ -185,7 +185,8 @@ class OverlayUI:
                             cv2.FONT_HERSHEY_SIMPLEX, .55 if verdict is not None else .45,
                             color, 2 if verdict is not None else 1, cv2.LINE_AA)
                 if verdict is not None and matched:
-                    member_line = result.identity + (' | DA XAC THUC' if verdict.label == 'TRUE'
+                    automatic_true = analysis.crowd_label_mode == 'automatic_passive' and verdict.label == 'TRUE'
+                    member_line = result.identity + (' | PAD LIVE; NO CONTROL' if automatic_true else ' | DA XAC THUC' if verdict.label == 'TRUE'
                                                      and (track.track_id, track.continuity_epoch) in verified_keys
                                                      else ' | CHUA XAC THUC')
                     cv2.putText(image, member_line, (pt1[0], min(image.shape[0] - 8, pt1[1] + 16)),
@@ -271,8 +272,10 @@ class OverlayUI:
             import numpy as np
             # Compact per-track cards keep four or more faces and instructions
             # readable, instead of repeating all evidence below a long header.
-            lines = [f'PER-FACE STATUS | Faces: {len(analysis.detections)}',
-                     f'Frame {frame.frame_id} | {fps:.1f} FPS | {overall_auth}',
+            automatic = analysis.crowd_label_mode == 'automatic_passive'
+            lines = [('TU DONG: MEMBER + PAD; NO HEAD TURNS' if automatic else 'PER-FACE STATUS'),
+                     f'Faces: {len(analysis.detections)} | Frame {frame.frame_id}',
+                     f'{fps:.1f} FPS | Control: {overall_auth}',
                      'Commands DENY | Q / ESC: quit']
             for track in analysis.tracks:
                 key = (track.track_id, track.continuity_epoch)
@@ -299,9 +302,11 @@ class OverlayUI:
                                   'INSUFFICIENT_CONTEXT': 'LUI RA; CHUA VUNG QUANH MAT',
                                   'LOW_QUALITY': 'MAT MO/NHO/CHOI: CHINH ANH SANG',
                                   'IDENTITY_NOT_CONFIRMED': 'Chua khop gallery; dang kiem tra PAD',
+                                  'PASSIVE_LIVE_NO_CHALLENGE': 'PAD LIVE; NHAN TU DONG; NO CONTROL',
                                   'PAD_AND_CHALLENGE_PASSED': 'Da xac thuc thanh vien'}.get(reason, reason))
             lines = [part for line in lines for part in wrap(line, width=48)]
-            lines.extend(['TRUE: verified member', 'FALSE: stable gallery nonmatch',
+            lines.extend(['TRUE: member + passive PAD; no control' if automatic else 'TRUE: verified member',
+                          'FALSE: stable gallery nonmatch',
                           'SPOOF: sustained PAD evidence', 'PENDING / UNKNOWN: not accepted'])
             line_spacing = 22
             height, width = image.shape[:2]

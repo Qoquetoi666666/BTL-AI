@@ -25,7 +25,9 @@ def crop_has_other_face(face,detections,image,pad_config):
 
 
 class TrackLivenessChecker:
-    def __init__(self,config,optimization,*,pad=None,challenge_factory=None,clock_ms=None):
+    def __init__(self,config,optimization,*,pad=None,challenge_factory=None,clock_ms=None,active_challenge=True):
+        if type(active_challenge) is not bool:raise ValueError('active_challenge must be boolean')
+        self.active_challenge_enabled=active_challenge
         if optimization['settings']['decision_policy']!='temporal_v2':raise ValueError('Select a temporal profile')
         if optimization['settings']['quality']['multiscale_retry']:raise ValueError('Do not combine detector retry with realtime temporal ablation')
         self.config=config;self.optimization=optimization
@@ -85,7 +87,7 @@ class TrackLivenessChecker:
             if state['member']!=member:state['challenge']=None;state['member']=member
             blocked=bool(reason or passive.live_score is None or current.spoof_veto or passive.status=='SPOOF')
             challenge=None
-            if blocked or not confirmed:
+            if blocked or not confirmed or not self.active_challenge_enabled:
                 state['challenge']=None
             elif frame.timestamp_ms>=self._cooldowns.get(key,0):
                 if state['challenge'] is None and passive.status=='LIVE':state['challenge']=self.factory(self.config.challenge)
@@ -109,11 +111,12 @@ class TrackLivenessChecker:
             passed=challenge is not None and challenge.status=='PASSED' and current.current_live_allowed and confirmed and not blocked
             why=(reason or ('IDENTITY_NOT_CONFIRMED' if not confirmed else
                 'PAD_AND_CHALLENGE_PASSED' if passed else current.reason if not current.current_live_allowed else
+                'PASSIVE_LIVE_NO_CHALLENGE' if not self.active_challenge_enabled and passive.status=='LIVE' else
                 challenge.reason if challenge else 'CHALLENGE_REQUIRED'))
             results.append(TrackLiveness(track.track_id,track.continuity_epoch,
                 status='LIVE' if passed else 'SPOOF' if current.status=='SPOOF' else 'UNCERTAIN',
                 passive_status=passive.status,live_score=passive.live_score,
-                challenge_status=challenge.status if challenge else 'CANCELLED' if blocked else 'COOLDOWN' if now<self._cooldowns.get(key,0) else 'NOT_STARTED',
+                challenge_status=challenge.status if challenge else 'CANCELLED' if blocked else 'DISABLED' if not self.active_challenge_enabled else 'COOLDOWN' if now<self._cooldowns.get(key,0) else 'NOT_STARTED',
                 prompt=challenge.prompt if challenge else '',reason=why,
                 step_index=challenge.step_index if challenge else 0,total_steps=challenge.total_steps if challenge else 0,
                 valid_until_ms=challenge.valid_until_ms if passed else None,
@@ -122,7 +125,7 @@ class TrackLivenessChecker:
             diags.append(dict(track_id=track.track_id,continuity_epoch=track.continuity_epoch,identity=member,
                 raw_pad=asdict(passive),temporal=asdict(current),challenge_reset_reason=why if blocked else None,
                 decision_timestamp_ms=now,evidence_age_ms=age,
-                challenge_observation_timestamp_ms=frame.timestamp_ms,
+                challenge_observation_timestamp_ms=frame.timestamp_ms if self.active_challenge_enabled else None,
                 authorization='NOT_MEASURED_IN_THIS_MODULE'))
-        self._diagnostics=dict(profile=self.optimization,tracks=diags)
+        self._diagnostics=dict(profile=self.optimization,active_challenge_enabled=self.active_challenge_enabled,tracks=diags)
         return tuple(results)
