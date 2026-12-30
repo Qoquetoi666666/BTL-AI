@@ -4,6 +4,10 @@
 Repo gồm mã AI, web frontend/backend, công cụ, kiểm thử và ba checkpoint công
 khai có giấy phép. [Danh mục nội dung và dữ liệu giữ riêng](docs/github-repository-contents.md).
 
+**Đồng bộ chương trình nhóm 30/12/2026:** mã AI cũng có trực tiếp tại
+[`external/BTL-AI` trong btl-tonghop](https://github.com/TBAH-IOT/btl-tonghop/tree/main/external/BTL-AI).
+[Phạm vi đồng bộ và yêu cầu gallery cục bộ](docs/code-sync-20261230.md).
+
 **13/12/2026 — Huấn tự động, không quay đầu:** chạy
 `bash scripts/crowd_huan_auto.sh --seconds 90`. TRUE là khớp Huấn + passive PAD
 LIVE ổn định, FALSE/SPOOF theo bằng chứng từng track; vẫn giữ PENDING/UNKNOWN.
