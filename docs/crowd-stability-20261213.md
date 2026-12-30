@@ -168,3 +168,12 @@ Các việc còn lại: tái hiện ba mặt **không bị che và đủ kích t
 log/ảnh đồng bộ; đánh dấu ID-switch trước khi chọn appearance/motion tracker;
 đánh giá lại ảnh in/ảnh điện thoại/video trên bản thay tracking hoặc camera
 mới. Chưa chứng minh ID bám mãi qua che khuất, đổi chỗ hoặc ra/vào hình.
+
+## Lượt đối chiếu 30 giây cuối
+
+Run `20261213T063645-74982871` đo 305 frame, 10,130 FPS. Người thử xác nhận
+TRUE đúng Huấn; chỉ ba người thật, không ảnh/điện thoại. ID 1 ACTIVE đủ 305
+frame, có 204 TRUE. Các ID nhỏ 3/5/6/7 còn SMALL_FACE/LOW_CONFIDENCE; detector
+trả bốn mặt ở 103 frame dù khai ba người, chưa có ảnh đồng bộ để gán đúng mặt
+thừa. Không có frame đồng thời một TRUE và hai FALSE từ lõi. Giữ nguyên log
+và số liệu, chưa kết luận đã sửa lỗi bám ID của mọi người.
